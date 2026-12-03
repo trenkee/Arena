@@ -215,6 +215,8 @@ small{color:var(--mut);font-size:13px}
 .play.side .btns .ic{background:#0006}
 .holdb.finm{background:radial-gradient(circle at 35% 30%,#9dffd0,#19a974)!important;border-color:#3ddc97;color:#04130c;animation:glow 1s infinite alternate}.holdb.finm small{color:#04130cbb}
 .winb{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;text-align:center;padding:12px 22px;border-radius:18px;background:#0a2a1cd9;border:2px solid #3ddc97;color:#d9ffe9;box-shadow:0 0 40px #3ddc9766;white-space:nowrap}.winb b{display:block;font-family:var(--hd);font-size:26px;color:#3ddc97}.winb small{font-size:14px}.winb[hidden]{display:none}
+.winb.top{top:calc(176px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 16px;opacity:.85}.winb.top b{font-size:17px}
+.dheart{position:absolute;z-index:3;pointer-events:none;font-size:76px;line-height:1;color:#ff3d6e;opacity:0;transform:translate(-50%,-50%) scale(.6);animation:dh .8s ease-out forwards;text-shadow:0 2px 12px #0007}@keyframes dh{20%{opacity:.7;transform:translate(-50%,-50%) scale(1.05)}55%{opacity:.6;transform:translate(-50%,-58%) scale(1)}100%{opacity:0;transform:translate(-50%,-85%) scale(.9)}}
 .wov{overflow-y:auto;justify-content:flex-start;padding-top:calc(24px + env(safe-area-inset-top))}
 .wheel.fw{width:min(68vw,290px)}
 .wodds{font-size:18px;font-weight:800;text-align:center}
@@ -236,7 +238,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='5.3',VERD='4 декабря';
+const LS='arena.v1';const VER='5.4',VERD='4 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1086,7 +1088,8 @@ S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
  const cv=$('#cv');let down=null;cv.oncontextmenu=e=>e.preventDefault();
  cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};try{cv.setPointerCapture(e.pointerId)}catch(er){}if(s.mode==='game')scratch(e);down.lp=setTimeout(()=>{if(down&&!down.moved){down.held=true;holdStart()}},s.mode==='game'?750:550)});
  cv.addEventListener('pointermove',e=>{if(!down)return;if(s.P==='apai')s.wiped=Math.min(.9,(s.wiped||0)+.012);if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>12){down.moved=true;clearTimeout(down.lp)}if(s.mode==='game')scratch(e)});
- const up=e=>{if(!down)return;clearTimeout(down.lp);if(down.held)holdEnd();else if(s.mode!=='game'){const dx=e.clientX-down.x;if(Math.abs(dx)>60&&performance.now()-down.t<600)nav(dx<0?1:-1)}down=null;if(sess)sess.lastScratch=performance.now()};
+ let lastTap=null;const dtap=e=>{const n=performance.now();if(lastTap&&n-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<45){lastTap=null;if(!s.frame||s.wheel)return;const pl=$('#play'),r=pl.getBoundingClientRect(),hd=document.createElement('div');hd.className='dheart';hd.textContent='♥';hd.style.left=(e.clientX-r.left)+'px';hd.style.top=(e.clientY-r.top)+'px';pl.append(hd);setTimeout(()=>hd.remove(),850);Tempo.vib(15);if(!D.likes[s.frame.it.id])$('#lk').onclick()}else lastTap={t:n,x:e.clientX,y:e.clientY}};
+ const up=e=>{if(!down)return;clearTimeout(down.lp);if(!down.moved&&!down.held&&performance.now()-down.t<260)dtap(e);if(down.held)holdEnd();else if(s.mode!=='game'){const dx=e.clientX-down.x;if(Math.abs(dx)>60&&performance.now()-down.t<600)nav(dx<0?1:-1)}down=null;if(sess)sess.lastScratch=performance.now()};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  window.onresize=()=>drawFrame();s.restT=performance.now();updPaint();updMood();lockScreen();Tempo.start();fillQ();enterPhase();s.timer=setInterval(tick,200)};
 function setPause(p){if(!sess)return;sess.paused=p;$('#pp')&&($('#pp').textContent=p?'▶':'⏸');const v=$('#stage video');if(v){p?v.pause():v.play().catch(()=>{})}if(p){Tempo.vib(0);try{speechSynthesis.cancel()}catch(e){}}}
@@ -1161,7 +1164,7 @@ function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=p
  if(p.k==='fin'&&p.fake&&s.phT>=p.reveal*1000){$('#fin').classList.remove('go');insertNext([{k:'stop',d:ri(15,25),cut:1},s.respins<3?{k:'wheel'}:{k:'deny',d:7}]);nextPhase();cmd(say('test'),'Стоп.',true,'stop');return}
  if(p.k==='go'&&s.restT&&!s.predDone){const k=curPk(),pp=D.tmP[k],avg=pp&&pp.n>=3?pp.s/pp.n:D.tm.n>=3?D.tm.s/D.tm.n:0,since=n-s.restT;
   if(avg&&since>avg*.72){s.predDone=true;const r=Math.random();if(r<.4){cmd(say('predict',{s:Math.max(5,Math.round((avg-since)/1000))}),'',true,'edge');return}if(r<.75){insertNext([{k:'stop',d:Math.max(6,Math.round(s.t.stopLen*rnd(.5,1))),pre:1}]);nextPhase();cmd(say('preStop'),'',true,'stop');return}}}
- if(p.k==='climax'){const b=Math.min(260,Math.round(p.bpm*(1+.2*Math.min(1,s.phT/60000))));if(Math.abs(b-(Tempo.bpm||0))>3)Tempo.set(b);if(s.phT-(s.clT||0)>14000){s.clT=s.phT;cmd(say('climax'),'Тапни большую зелёную кнопку, когда кончишь',true,'fin')}}
+ if(p.k==='climax'){const b=Math.min(260,Math.round(p.bpm*(1+.2*Math.min(1,s.phT/60000))));if(Math.abs(b-(Tempo.bpm||0))>3)Tempo.set(b);if(s.phT-(s.clT||0)>10000){s.clT=s.phT;cmd(say('climax'),'Тапни большую зелёную кнопку, когда кончишь',true,'fin')}}
  if(p.d&&s.phT>=p.d*1000)return phaseTimeout();
  const rem=p.d?Math.ceil(p.d-s.phT/1000):0;
  $('#clk').textContent=p.k==='fin'||p.k==='climax'?fmtT(p.d*1000-s.phT):fmtT(s.el);
@@ -1270,8 +1273,8 @@ function runTrick(t){const s=sess;
  if(t.k==='close'){if(s.frame&&recover(s.frame,ri(1,2)))cmd(say('close'),'',true);return}
  if(t.k==='fakeFin'||t.k==='realFin'){const w=Math.max(12,Math.min(30,s.t.finWin*rnd(.5,.9)))*1000;s.trick={k:'fin',fake:t.k==='fakeFin'||s.abs,end:s.el+w,reveal:s.el+Math.max(6000,w*rnd(.45,.85))};Tempo.set(0);cmd('ФИНИШ РАЗРЕШЁН','Осталось '+Math.round(w/1000)+' с',true,'fin');$('#fin').classList.add('go');Tempo.alert('fin')}}
 async function finishPress(){const s=sess;if(!s||s.wheel)return;const p=phase(),tr=s.trick;if(p.k==='climax')return endSession(s.relief?'relief':'finished');
- if(tr&&tr.k==='fin'){if(tr.fake)return punish(false);return endSession('finished')}
- if(p.k==='fin'){if(p.fake)return punish(true);return endSession('finished')}
+ if(tr&&tr.k==='fin'){if(tr.fake)return punish(false);return winClimax(s)}
+ if(p.k==='fin'){if(p.fake)return punish(true);return winClimax(s)}
  if(s.P==='rival'&&s.board){const f=s.board.fav||boardTask(2,true,s.t);D.debt+=2;insertNext(JSON.parse(JSON.stringify(f)));nextPhase();cmd(say('youLose'),'+2 в долг · её любимое задание ещё раз',true,'stop');save();return}
  setPause(true);const y=await ask(s.abs?'Ты на замке. Финиш сейчас значит срыв: замок откроется, долг +5.':'Финиш не разрешён. Это срыв: долг +5 краёв.','Да, сорвался','Нет, держусь',absQuote());
  if(!sess)return;if(y)endSession('lose');else setPause(false)}
@@ -1327,10 +1330,11 @@ function startClimax(s){s.climax=true;s.finalStarted=true;s.trick=null;s.reward=
  s.t=Object.assign({},s.t,{slide:Math.max(3,Math.round(s.t.slide*.6))});
  const k=s.opt.src==='mix'||s.opt.src==='favs'?(s.wheelPk||null):s.opt.src==='battle'?s.wheelPk:(s.opt.pk||curPk());const g=hotGen(k)||hotGen(null);if(g){s.gen=()=>g();s.q=[];fillQ()}
  insertNext([{k:'climax',d:Math.max(120,Math.min(240,(s.t.finWin||60)*3)),bpm:Math.min(260,Math.round(s.t.bpmHi*1.05)),I:1}]);nextPhase()}
+function winClimax(s){s.trick=null;$('#fin').classList.remove('go');startClimax(s);cmd(say('climax'),'Тапни зелёную, когда кончишь',true,'fin');Tempo.vib([60,40,200])}
 function updFinUI(s){const p=phase(),tr=s.trick,hb=$('#hb'),wb=$('#winb');if(!hb||!wb)return;let left=0,on=false;const cl=p.k==='climax';
  if(tr&&tr.k==='fin'){on=true;left=tr.end-s.el}else if(p.k==='fin'||cl){on=true;left=p.d*1000-s.phT}
  if(on!==!!s.finUI){s.finUI=on;hb.classList.toggle('finm',on);hb.innerHTML=on?'<b>ФИНИШ</b><small>тап · держи = край</small>':'<b>КРАЙ</b><small>держи</small>'}
- wb.hidden=!on||cl;if(on&&!cl)wb.innerHTML=`<b>ФИНИШ РАЗРЕШЁН</b><small>${Math.max(0,Math.ceil(left/1000))} с · тапни зелёную кнопку</small>`}
+ wb.hidden=!on;wb.classList.toggle('top',cl);if(on)wb.innerHTML=cl?`<b>ФИНИШ РАЗРЕШЁН</b>`:`<b>ФИНИШ РАЗРЕШЁН</b><small>${Math.max(0,Math.ceil(left/1000))} с · тапни зелёную кнопку</small>`}
 function verdict(r){const v=[];if(r.res==='lose')v.push('Слабо. Я ждала большего.','Сорвался. Я запомню.');else if(r.res==='caught')v.push('Ты так легко веришь. Мне это нравится.');else if(r.res==='finished')v.push('Получил своё. Не привыкай.');else v.push('Отказ тебе к лицу.','Мне понравилось, как ты терпел.');
  if(r.holdMax>=15)v.push(`Ты держался на краю ${Math.round(r.holdMax)} секунд. Я впечатлена.`);if(r.edges>=6)v.push(`${r.edges} ${plural(r.edges,'раз','раза','раз')} на краю. Послушный.`);if(r.min>=40)v.push('Так долго со мной. Тебе нравится страдать.');return pick(v)}
 function addLetter(k,txt){D.inbox.unshift({id:Date.now()+''+ri(0,999),k,t:Date.now(),txt,read:false});D.inbox=D.inbox.slice(0,30);save()}
