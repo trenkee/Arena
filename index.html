@@ -240,7 +240,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='5.8',VERD='4 декабря';
+const LS='arena.v1';const VER='5.9',VERD='4 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -963,14 +963,15 @@ function okImg(it){return it.kind==='img'&&!banned(it.m)}
 function okVid(it){const mx=D.set.maxVidMB?D.set.maxVidMB*1048576:Infinity;return it.kind==='vid'&&it.size<=mx&&!banned(it.m)}
 function wItem(list){let t=0;const w=list.map(it=>t+=1+((D.wk.it[it.id]?.sc)||0)*1.5+(D.likes[it.id]?2:0)),x=Math.random()*t;return list[Math.max(0,w.findIndex(v=>v>=x))]}
 function weakFor(k){const W=Object.entries(D.wk.it).filter(([id])=>{const it=BYID.get(id);return it&&it.kind==='img'&&(!k||it.m===k)}).sort((a,b)=>b[1].sc-a[1].sc);if(W.length)return BYID.get(pick(W.slice(0,4))[0]);const lk=likedItems().filter(i=>i.kind==='img'&&(!k||i.m===k));return lk.length?pick(lk):null}
+function vidShare(m){if(!m||!m.items)return 0;const v=m.items.filter(okVid).length,i=(m.imgs||[]).filter(okImg).length;if(!v)return 0;if(v>=i*.5||i<15)return clamp(v/(v+i),.25,.6);return 0}
 function makeGen(opt){const used=new Set();const fr=(src,wt)=>{let it,t=0;do{it=wt?wItem(src):pick(src)}while(used.has(it.id)&&t++<15);used.add(it.id);if(used.size>400)used.clear();return it};
  if(opt.src==='mix'){const ms=visPool().sort((a,b)=>elo(a.k)-elo(b.k));if(!ms.length)return{img:()=>null,vid:()=>null};let cm=null,left=0;
-  return{img:p=>{if(p>.75&&Math.random()<.45){const lk=likedItems().filter(okImg);if(lk.length)return fr(lk,true)}if(!cm||left<=0){cm=ms[clamp(Math.round((p*.95+rnd(-.18,.18))*(ms.length-1)),0,ms.length-1)];left=ri(2,4)}left--;return fr(cm.imgs,p>.6)},
+  return{img:p=>{if(p>.75&&Math.random()<.45){const lk=likedItems().filter(okImg);if(lk.length)return fr(lk,true)}if(!cm||left<=0){cm=ms[clamp(Math.round((p*.95+rnd(-.18,.18))*(ms.length-1)),0,ms.length-1)];left=ri(2,4)}left--;const vs=vidShare(cm);if(vs&&Math.random()<vs){const vv=cm.items.filter(okVid);if(vv.length)return fr(vv,true)}return fr(cm.imgs,p>.6)},
    vid:()=>{const v=(cm||pick(ms)).items.filter(okVid);return v.length?pick(v):null}}}
  if(opt.src==='battle'){const A=PBY.get(opt.pa),B=PBY.get(opt.pb);let turn=0,left=0;
   return{img:p=>{if(left<=0){turn^=1;left=2}left--;return fr((turn?A:B).imgs,p>.5)},vid:()=>{const v=[...A.items,...B.items].filter(okVid);return v.length?pick(v):null}}}
- const pool=opt.src==='favs'?likedItems():(PBY.get(opt.pk)||{items:[]}).items;const imgs=pool.filter(okImg),vids=pool.filter(okVid);
- return{img:p=>imgs.length?fr(imgs,opt.src==='tease'||p>.5):null,vid:()=>vids.length?pick(vids):null}}
+ const pool=opt.src==='favs'?likedItems():(PBY.get(opt.pk)||{items:[]}).items;const imgs=pool.filter(okImg),vids=pool.filter(okVid),vs=opt.src==='favs'?0:vidShare(PBY.get(opt.pk));
+ return{img:p=>{if(vids.length&&(vs&&Math.random()<vs||!imgs.length))return fr(vids,true);return imgs.length?fr(imgs,opt.src==='tease'||p>.5):null},vid:()=>vids.length?pick(vids):null}}
 
 const Tempo={bpm:0,ctx:null,t:null,nx:0,n:0,
  init(){try{if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.ctx.resume()}catch(e){}},
@@ -1071,7 +1072,7 @@ function startSession(opt){dhSync(D.prevSess&&D.prevSess.pk);if(opt.turbo){opt.d
  if(ct==='domme'&&!tease&&!story)sess.plan.splice(1,0,{k:'edge',d:t.edgeTime,bpm:t.bpmHi,ritual:1});sess.lastAct=performance.now();sess.peekT=rnd(50,100)*1000;sess.flipT=rnd(50,90)*1000;sess.dealT=rnd(150,260)*1000;
  D.bonusPaint=0;plantTricks(sess,T);plantEvents(sess,T);if(P){sess.t=t2;pxInit(sess)}sess.dhK=opt.pk&&D.dh&&D.dh[opt.pk]>0&&opt.src!=='tease'?opt.pk:null;if(sess.dhK&&sess.P==='rival')sess.dhDice=60000;if(opt.relief||opt.resume){sess.relief=opt.relief?1:0;sess.abs=false;sess.tricks=[];sess.events=[];sess.mode='free';sess.climax=1;sess.finalStarted=true;const g=hotGen(opt.pk||null);if(g)sess.gen=()=>g();sess.plan=[{k:'climax',d:300,bpm:Math.round((t.bpmLo+t.bpmHi)/2),I:1}]}if(opt.vd){sess.tricks=sess.tricks.filter(x=>x.k!=='fakeFin'&&x.k!=='fakeEnd');const hg=hotGen(opt.vd==='pick'?opt.pk:null),og=sess.gen,w=opt.vd==='pick'?.7:.4;if(hg)sess.gen=p=>Math.random()<w?hg():og(p)}if(opt.turbo){sess.tricks=[];sess.events=[];const hg=hotGen(opt.pk||null),og=sess.gen;if(hg)sess.gen=p=>Math.random()<.55?hg():og(p)}if(opt.sub==='night'){sess.mode='free'}if(opt.pk)markSeen(opt.pk);save();
  if(AI.on()){const ks=opt.pa?[opt.pa,opt.pb]:k0?[k0]:[];const me=sess;ks.forEach(k=>aiSession(k).then(l=>{if(me===sess&&l)sess.ai[k]=l}).catch(e=>console.warn('AI',e)))}
- go('play');if(opt.soft)toast('Тело просило передышки: сессия на четверть короче');if(sess&&sess.dhK)toast('Отработка долга у '+nameOf(sess.dhK)+': края гасят вдвое')}
+ go('play');if(opt.soft)toast('Тело просило передышки: сессия на четверть короче');if(opt.pk&&vidShare(PBY.get(opt.pk))&&!opt.dhNote)toast('У '+nameOf(opt.pk)+' мало фото: чаще будут видео');if(sess&&sess.dhK)toast('Отработка долга у '+nameOf(sess.dhK)+': края гасят вдвое')}
 S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
  app.innerHTML=`<div class="play ${D.set.visual?'':'novis'} ${D.set.hand==='right'?'rh':''} ${D.set.layout==='side'?'side':''} ${s.P?'t-'+s.P:''}" id="play" style="--lift:${D.set.lift||0}px;--ui:${D.set.uiA??.5};${s.P?'--acc:'+CH[s.P].c:''}"><div class="stage" id="stage"><canvas id="cv"></canvas></div><div class="veil"></div>${s.P==='apai'?'<div class="fog" id="fog"></div><div class="peony"></div>':''}${s.P==='rival'?'<div class="board" id="brd"></div>':''}
 <div class="cmd" id="cmd"><b id="ct"></b><small id="cs"></small></div>
@@ -1197,7 +1198,7 @@ function loadEntry(it,front){const s=sess;const e={it,url:null,img:null,err:fals
  fullUrl(it,x=>{e.pr=x}).then(u=>it.kind==='img'?new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u}).then(im=>{e.img=im;e.url=u}):(e.url=u)).catch(err=>{e.err=true;console.warn(err);if(quotaHit&&Date.now()-quotaHit<5000){const c=[...BYID.values()].filter(i=>i.kind==='img'&&Cache.has('f:'+i.id));if(c.length&&sess)sess.gen=()=>pick(c)}if(sess)setTimeout(fillQ,1500)});return e}
 function fillQ(){const s=sess;if(!s)return;let guard=0;
  if(s.reward>0&&!s.q.some(e=>e.it.kind==='vid')){const v=s.vgen();s.reward--;if(v)loadEntry(v,true)}
- while(s.q.filter(e=>e.it.kind==='img').length<2&&guard++<6){const it=s.gen(Math.min(1,s.el/(s.opt.dur*60000)));if(!it)break;loadEntry(it,false)}}
+ while(s.q.filter(e=>!e.err).length<2&&guard++<6){const it=s.gen(Math.min(1,s.el/(s.opt.dur*60000)));if(!it)break;loadEntry(it,false)}}
 function weakStrike(){const s=sess,w=weakFor(s.opt.pk||(s.opt.src==='mix'||s.opt.src==='favs'?null:curPk()));if(!w||(s.frame&&s.frame.it.id===w.id))return;s.weakE=loadEntry(w,null)}
 function makeCover(im){const ar=im.naturalHeight/im.naturalWidth,CW=420,CHh=Math.max(60,Math.round(420*ar)),b=sess.t.blur;const C=document.createElement('canvas');C.width=CW;C.height=CHh;const g=C.getContext('2d');
  if(b>0&&'filter'in g){g.filter=`blur(${b}px)`;g.drawImage(im,-b*2,-b*2,CW+b*4,CHh+b*4);g.filter='none'}else{const sm=document.createElement('canvas');sm.width=Math.max(8,Math.round(60-b*1.6));sm.height=Math.max(6,Math.round(sm.width*ar));sm.getContext('2d').drawImage(im,0,0,sm.width,sm.height);g.imageSmoothingEnabled=b===0;g.drawImage(sm,0,0,CW,CHh)}
@@ -1327,10 +1328,10 @@ function finalDone(s,yes){if(sess!==s)return;const wr=$('#wr');wr.textContent=ye
  const line=say('finNo');s.finLine=line;
  setTimeout(()=>{if(sess!==s)return;const ov=$('#wov');ov.innerHTML=`<div class="wtitle" style="color:var(--acc)">Отказ</div><p class="persona" style="font-size:20px;text-align:center;max-width:380px;margin:0">«${esc(line)}»</p><small class="hint">${esc(nameOf(curPk()))} · шанс был ${s.chance}%</small>${D.tok>=3&&!s.respun&&s.chance>0?`<button class="btn ghost big" id="rsp" style="max-width:360px">Перекрутить за 3 жетона (у тебя ${D.tok})</button>`:''}<button class="btn pri big" id="toR" style="max-width:360px">К итогам</button>`;speak(line);
   $('#toR').onclick=()=>{s.wheel=false;endSession('denied')};const r=$('#rsp');if(r)r.onclick=()=>{D.tok-=3;s.respun=1;s.finLine=null;save();showWheel()}},1300)}
-function hotGen(k){const pool=k?((PBY.get(k)||{imgs:[]}).imgs||[]):visPool().flatMap(p=>p.imgs||[]);const imgs=pool.filter(okImg);if(!imgs.length)return null;
+function hotGen(k){const M=k?PBY.get(k):null,pool=k?((M||{imgs:[]}).imgs||[]):visPool().flatMap(p=>p.imgs||[]);const imgs=pool.filter(okImg),hv=M?vidShare(M):0,vids=hv?M.items.filter(okVid):[];if(!imgs.length&&!vids.length)return null;if(!imgs.length)return()=>wItem(vids);
  const sc=it=>((D.wk.it[it.id]&&D.wk.it[it.id].sc)||0)*3+(D.likes[it.id]?4:0);const top=imgs.filter(it=>sc(it)>0).sort((a,b)=>sc(b)-sc(a)).slice(0,14);const last=[];
  const wp=()=>{let t=0;for(const it of top)t+=sc(it);let x=Math.random()*t;for(const it of top){x-=sc(it);if(x<=0)return it}return top[0]};
- return()=>{const useTop=top.length>=3&&Math.random()<.85;let it,g=0;do{it=useTop?wp():wItem(imgs)}while(last.includes(it.id)&&g++<10);last.push(it.id);if(last.length>Math.max(1,Math.min(4,Math.floor(top.length/2))))last.shift();return it}}
+ return()=>{if(vids.length&&Math.random()<hv*.8)return wItem(vids);const useTop=top.length>=3&&Math.random()<.85;let it,g=0;do{it=useTop?wp():wItem(imgs)}while(last.includes(it.id)&&g++<10);last.push(it.id);if(last.length>Math.max(1,Math.min(4,Math.floor(top.length/2))))last.shift();return it}}
 function startClimax(s){if(!s.relief){D.pc={pk:s.opt.src==='mix'?(s.wheelPk||null):(s.opt.pk||curPk()),until:Date.now()+20*60000};save()}s.climax=true;s.finalStarted=true;s.trick=null;s.reward=0;s.weakE=null;s.weakHold=0;s.mode='free';const f=s.frame;if(f&&f.cover&&!f.full){f.full=performance.now();drawFrame()}
  s.t=Object.assign({},s.t,{slide:Math.max(3,Math.round(s.t.slide*.6))});
  const k=s.opt.src==='mix'||s.opt.src==='favs'?(s.wheelPk||null):s.opt.src==='battle'?s.wheelPk:(s.opt.pk||curPk());const g=hotGen(k)||hotGen(null);if(g){s.gen=()=>g();s.q=[];fillQ()}
@@ -1791,7 +1792,7 @@ async function start(){if(!D.link){go('setup',null,'replace');return}
  try{await Promise.race([loadLib().then(()=>{applyPersonal();persDaily()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('MEGA не ответила за 40 секунд. Проверь интернет и попробуй снова.')),40000))]);Cache.raw('meta:lastVisit',Date.now());if(D.tokDay!==today()){D.tok++;D.tokDay=today()}if(D.abs.on&&D.abs.kh&&D.abs.letterDay!==today()){D.abs.letterDay=today();addLetter(D.abs.kh,pick(LET.abs).replace('{a}',absDay()))}if(D.motd.day!==today()||!PBY.has(D.motd.k)){const pl=PERSONS.filter(p=>p.imgs.length);D.motd={day:today(),k:pl.length?wpick(pl).k:''}}save();absMissCheck();go('home',null,'replace')}catch(e){console.error(e);go('setup',String(e&&e.message||e),'replace')}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(sess)setPause(true);save()}else{if(sess)lockScreen();Cache.raw('meta:lastVisit',Date.now())}});
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
-window.__arena={get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine,weakStrike};
+window.__arena={get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine,weakStrike,vidShare,get PBY(){return PBY},makeGen};
 Cache.init().then(()=>{history.replaceState({name:'home'},'');start()});
 }
 </script>
