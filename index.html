@@ -240,7 +240,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='5.5',VERD='4 декабря';
+const LS='arena.v1';const VER='5.6',VERD='4 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -674,7 +674,7 @@ const LETA={morning:['Доброе утро, зайчик. Апай уже ду�
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),3200)}
 function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mbox">${html}</div>`;document.body.append(m);return m}
 function ask(t,yes='Да',no='Отмена',extra=''){return new Promise(r=>{const m=modal(`<p>${esc(t)}</p>${extra}<div class="row"><button class="btn ghost" data-r="0">${esc(no)}</button><button class="btn pri" data-r="1">${esc(yes)}</button></div>`);m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{m.remove();r(b.dataset.r==='1')})})}
-const back=t=>`<header class="top"><button class="ic" data-back aria-label="Назад">←</button><h1 class="tt">${esc(t)}</h1><button class="ic" data-panic aria-label="Скрыть">✕</button></header>`;
+const back=t=>`<header class="top"><button class="ic" data-back aria-label="Назад">←</button><h1 class="tt">${esc(t)}</h1><span class="ic" style="visibility:hidden"></span></header>`;
 function bind(){app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,b.dataset.arg||null));app.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>history.back());app.querySelectorAll('[data-panic]').forEach(b=>b.onclick=panic)}
 function markSeen(k){D.seen[k]=Date.now();if(PERSONS.length&&PERSONS.every(p=>D.seen[p.k]))ach('all')}
 function toggleLike(it){if(D.likes[it.id])delete D.likes[it.id];else{D.likes[it.id]=1;if(Object.keys(D.likes).length>=50)ach('col50')}save();return!!D.likes[it.id]}
@@ -698,10 +698,10 @@ S.setup=err=>{app.innerHTML=`<div class="wrap"><h1 class="logo">Арена</h1><
  $('#dm').onclick=()=>{D.link='demo';save();start()}};
 S.home=()=>{dhMigrate();dhSync(D.prevSess&&D.prevSess.pk);dhLetters();const l=lvl(),st=D.st,a=D.abs;
  const teaseReady=a.on&&a.lastTease!==today(),mo=D.motd.k&&PBY.get(D.motd.k),unread=D.inbox.filter(x=>!x.read),L=unread[0];
- app.innerHTML=`<header class="top"><div><div class="lv">Ур. ${l.L} · ${esc(l.title)} · ${st.xp} XP</div><div class="bar"><i style="width:${(l.p*100).toFixed(1)}%"></i></div></div><button class="ic" data-panic aria-label="Скрыть">✕</button></header>
+ app.innerHTML=`<header class="top"><div><div class="lv">Ур. ${l.L} · ${esc(l.title)} · ${st.xp} XP</div><div class="bar"><i style="width:${(l.p*100).toFixed(1)}%"></i></div></div></header>
 <main class="wrap"><div class="ver">Арена v${VER} · ${VERD}</div><div class="badges">${st.streak?`<span class="bdg">🔥 ${st.streak} ${plural(st.streak,'день','дня','дней')}</span>`:''}<span class="bdg">Жетоны: ${D.tok}</span>${D.debt?`<span class="bdg r">Долг: ${D.debt}</span>`:''}${a.on?`<span class="bdg g">На замке: день ${absDay()}</span>`:''}<span class="bdg">Пресет: ${D.set.preset==='custom'?'Свой':PRESETS[D.set.preset]?.t||'—'}</span></div>
 ${L?`<button class="banner letter-b" data-go="inbox" style="border-color:var(--acc)"><b>${esc(nameOf(L.k))} пишет${unread.length>1?' · ещё '+(unread.length-1):''}</b><span class="persona">«${esc(L.txt.length>110?L.txt.slice(0,110)+'…':L.txt)}»</span></button>`:''}
-${vdBanner()}${dhBanner()}${teaseReady?`<button class="banner" data-go="abs"><b>Дразнилка дня ждёт</b><small>${esc(nameOf(a.kh))} уже приготовила кое-что</small></button>`:''}
+${pcBanner()}${vdBanner()}${dhBanner()}${teaseReady?`<button class="banner" data-go="abs"><b>Дразнилка дня ждёт</b><small>${esc(nameOf(a.kh))} уже приготовила кое-что</small></button>`:''}
 ${mo?`<button class="banner" data-go="prep" data-arg="${esc(mo.k)}" style="border-color:var(--line)"><b>Модель дня: ${esc(mo.name)}</b><small>С ней краска капает быстрее, +50% XP и жетон за сессию</small></button>`:''}
 ${SUGG.length?`<button class="banner" data-go="sugg" style="border-color:var(--line)"><b>Похоже на одну и ту же: ${SUGG.length}</b><small>Проверь, склеить ли папки</small></button>`:''}
 ${isFri()&&apKey()?`<button class="banner" data-go="prep" data-arg="${esc(apKey())}" style="border-color:#a3284f"><b>Жұма кеші</b><small>Пятница — день дразнения у апай. Наград больше, стопов тоже.</small></button>`:''}<button class="hero" data-go="prep"><span class="hk">Сессия</span><span class="hs">Выбери её или доверься судьбе</span></button>${pxHome()}
@@ -712,7 +712,7 @@ ${isFri()&&apKey()?`<button class="banner" data-go="prep" data-arg="${esc(apKey(
 <button class="tile" data-go="favs"><b>Избранное</b><small>${Object.keys(D.likes).length} шт.</small></button><button class="tile" data-go="cards"><b>Сценарии</b><small>${D.cards.length} шт.</small></button></div>
 <div class="stats"><div><b>${st.sessions}</b><small>сессий</small></div><div><b>${st.denied}</b><small>отказов</small></div><div><b>${st.edges}</b><small>краёв</small></div><div><b>${Math.round(st.minutes)}</b><small>минут</small></div></div>
 <h2>Ачивки · ${Object.keys(D.ach).length}/${ACH.length}</h2><div class="ach">${ACH.map(x=>`<div class="a ${D.ach[x[0]]?'on':''}"><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div>
-<button class="btn ghost" data-go="settings" style="margin-top:20px">Настройки</button>${D.link==='demo'?'<p class="hint">Сейчас демо-режим. Подключить MEGA можно в настройках.</p>':''}${!AI.on()?'<p class="hint">Подключи ИИ в настройках, и модели заговорят живыми фразами.</p>':''}<div style="height:20px"></div></main>`;bind();const wb=$('#wish');if(wb)wb.onclick=pxWish;const vb=$('#vdgo');if(vb)vb.onclick=vdStart};
+<button class="btn ghost" data-go="settings" style="margin-top:20px">Настройки</button>${D.link==='demo'?'<p class="hint">Сейчас демо-режим. Подключить MEGA можно в настройках.</p>':''}${!AI.on()?'<p class="hint">Подключи ИИ в настройках, и модели заговорят живыми фразами.</p>':''}<div style="height:20px"></div></main>`;bind();const wb=$('#wish');if(wb)wb.onclick=pxWish;const vb=$('#vdgo');if(vb)vb.onclick=vdStart;const pc=$('#pcgo');if(pc)pc.onclick=pcResume};
 
 /* ---- турнир (только фото) ---- */
 function pickA(pool){const s=[...pool].sort((a,b)=>(D.games[a.k]||0)-(D.games[b.k]||0));return pick(s.slice(0,Math.max(2,Math.ceil(s.length/4))))}
@@ -1068,7 +1068,7 @@ function startSession(opt){dhSync(D.prevSess&&D.prevSess.pk);if(opt.turbo){opt.d
  const dp=Math.min(.5,(D.debt||0)*.05);
  sess={opt,t,dp,abs:D.abs.on||tease||vdNo(),mode:opt.mode||'game',plan:opt.sub==='night'?buildNight(T,t2):opt.sub==='evening'||opt.sub==='honest'?buildEvening(T,t2):P==='rival'&&!tease?buildBoard():story?buildStory(T,t2):buildPlan(T,t2,debt,tease),P,i:0,phT:0,el:0,edges:0,holds:0,holdMax:0,debtPaid:0,paint:Math.min(100,t.paintStart*c.ps*(1-dp)+(D.bonusPaint||0)),mood:Math.max(5,c.mood-(D.debt||0)*3),lie:0,lieT:60000,paused:false,lt:performance.now(),q:[],frame:null,hist:[],hp:-1,gen:g.img,vgen:g.vid,reward:0,respins:0,trick:null,tricks:[],events:[],extendNext:false,persons:new Set(),waitT:0,lastPk:k0,frames:0,wheel:false,begs:0,begT:-1e9,score:{},tok:0,ai:{},lastScratch:0,motd,focus:null,nextHalf:false,hold:null,restT:0,predDone:false,memSaid:false};
  if(ct==='domme'&&!tease&&!story)sess.plan.splice(1,0,{k:'edge',d:t.edgeTime,bpm:t.bpmHi,ritual:1});sess.lastAct=performance.now();sess.peekT=rnd(50,100)*1000;sess.flipT=rnd(50,90)*1000;sess.dealT=rnd(150,260)*1000;
- D.bonusPaint=0;plantTricks(sess,T);plantEvents(sess,T);if(P){sess.t=t2;pxInit(sess)}sess.dhK=opt.pk&&D.dh&&D.dh[opt.pk]>0&&opt.src!=='tease'?opt.pk:null;if(sess.dhK&&sess.P==='rival')sess.dhDice=60000;if(opt.relief){sess.relief=1;sess.abs=false;sess.tricks=[];sess.events=[];sess.mode='free';sess.climax=1;sess.finalStarted=true;const g=hotGen(opt.pk||null);if(g)sess.gen=()=>g();sess.plan=[{k:'climax',d:300,bpm:Math.round((t.bpmLo+t.bpmHi)/2),I:1}]}if(opt.vd){sess.tricks=sess.tricks.filter(x=>x.k!=='fakeFin'&&x.k!=='fakeEnd');const hg=hotGen(opt.vd==='pick'?opt.pk:null),og=sess.gen,w=opt.vd==='pick'?.7:.4;if(hg)sess.gen=p=>Math.random()<w?hg():og(p)}if(opt.turbo){sess.tricks=[];sess.events=[];const hg=hotGen(opt.pk||null),og=sess.gen;if(hg)sess.gen=p=>Math.random()<.55?hg():og(p)}if(opt.sub==='night'){sess.mode='free'}if(opt.pk)markSeen(opt.pk);save();
+ D.bonusPaint=0;plantTricks(sess,T);plantEvents(sess,T);if(P){sess.t=t2;pxInit(sess)}sess.dhK=opt.pk&&D.dh&&D.dh[opt.pk]>0&&opt.src!=='tease'?opt.pk:null;if(sess.dhK&&sess.P==='rival')sess.dhDice=60000;if(opt.relief||opt.resume){sess.relief=opt.relief?1:0;sess.abs=false;sess.tricks=[];sess.events=[];sess.mode='free';sess.climax=1;sess.finalStarted=true;const g=hotGen(opt.pk||null);if(g)sess.gen=()=>g();sess.plan=[{k:'climax',d:300,bpm:Math.round((t.bpmLo+t.bpmHi)/2),I:1}]}if(opt.vd){sess.tricks=sess.tricks.filter(x=>x.k!=='fakeFin'&&x.k!=='fakeEnd');const hg=hotGen(opt.vd==='pick'?opt.pk:null),og=sess.gen,w=opt.vd==='pick'?.7:.4;if(hg)sess.gen=p=>Math.random()<w?hg():og(p)}if(opt.turbo){sess.tricks=[];sess.events=[];const hg=hotGen(opt.pk||null),og=sess.gen;if(hg)sess.gen=p=>Math.random()<.55?hg():og(p)}if(opt.sub==='night'){sess.mode='free'}if(opt.pk)markSeen(opt.pk);save();
  if(AI.on()){const ks=opt.pa?[opt.pa,opt.pb]:k0?[k0]:[];const me=sess;ks.forEach(k=>aiSession(k).then(l=>{if(me===sess&&l)sess.ai[k]=l}).catch(e=>console.warn('AI',e)))}
  go('play');if(opt.soft)toast('Тело просило передышки: сессия на четверть короче');if(sess&&sess.dhK)toast('Отработка долга у '+nameOf(sess.dhK)+': края гасят вдвое')}
 S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
@@ -1076,7 +1076,7 @@ S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
 <div class="cmd" id="cmd"><b id="ct"></b><small id="cs"></small></div>
 <div class="pulse" id="pulse"></div><div class="track off" id="trk"><i></i></div><div class="ld" id="ld">Загрузка…</div>
 <div class="quote" id="qt" hidden></div><div class="fake" id="fake" hidden></div><div class="wov" id="wov" hidden></div><div class="winb" id="winb" hidden></div>
-<div class="hud t"><button class="ic" id="px" aria-label="Выйти">←</button><div class="tm"><b id="clk">0:00</b><div class="pbar"><i id="pb"></i></div></div><button class="ic" id="sos" aria-label="Дискомфорт" style="font-size:12px;font-weight:800">SOS</button><button class="ic" data-panic aria-label="Скрыть">✕</button></div>
+<div class="hud t"><button class="ic" id="px" aria-label="Выйти">←</button><div class="tm"><b id="clk">0:00</b><div class="pbar"><i id="pb"></i></div></div><button class="ic" id="sos" aria-label="Дискомфорт" style="font-size:12px;font-weight:800">SOS</button></div>
 <div class="dock"><div class="info"><div class="sbar"><span class="pill" id="mood"></span><span class="pill" id="ops"></span><span class="pill" id="sp" hidden></span></div><div class="cap" id="cap"></div></div>
 <div class="ctl"><button class="holdb" id="hb"><b>КРАЙ</b><small>держи</small></button><div class="btns"><button class="ic" id="pv" aria-label="Назад">‹</button><button class="ic" id="nx" aria-label="Вперёд">›</button><button class="ic" id="lk" aria-label="Лайк">♡</button><button class="ic beg" id="bg">Молю</button><button class="ic fin" id="fin">Финиш</button><button class="ic" id="pp" aria-label="Пауза">⏸</button></div></div></div></div>`;bind();
  $('#px').onclick=()=>history.back();$('#sos').onclick=sosPress;$('#pp').onclick=()=>setPause(!s.paused);
@@ -1329,7 +1329,7 @@ function hotGen(k){const pool=k?((PBY.get(k)||{imgs:[]}).imgs||[]):visPool().fla
  const sc=it=>((D.wk.it[it.id]&&D.wk.it[it.id].sc)||0)*3+(D.likes[it.id]?4:0);const top=imgs.filter(it=>sc(it)>0).sort((a,b)=>sc(b)-sc(a)).slice(0,14);const last=[];
  const wp=()=>{let t=0;for(const it of top)t+=sc(it);let x=Math.random()*t;for(const it of top){x-=sc(it);if(x<=0)return it}return top[0]};
  return()=>{const useTop=top.length>=3&&Math.random()<.85;let it,g=0;do{it=useTop?wp():wItem(imgs)}while(last.includes(it.id)&&g++<10);last.push(it.id);if(last.length>Math.max(1,Math.min(4,Math.floor(top.length/2))))last.shift();return it}}
-function startClimax(s){s.climax=true;s.finalStarted=true;s.trick=null;s.reward=0;s.weakE=null;s.weakHold=0;s.mode='free';const f=s.frame;if(f&&f.cover&&!f.full){f.full=performance.now();drawFrame()}
+function startClimax(s){if(!s.relief){D.pc={pk:s.opt.src==='mix'?(s.wheelPk||null):(s.opt.pk||curPk()),until:Date.now()+20*60000};save()}s.climax=true;s.finalStarted=true;s.trick=null;s.reward=0;s.weakE=null;s.weakHold=0;s.mode='free';const f=s.frame;if(f&&f.cover&&!f.full){f.full=performance.now();drawFrame()}
  s.t=Object.assign({},s.t,{slide:Math.max(3,Math.round(s.t.slide*.6))});
  const k=s.opt.src==='mix'||s.opt.src==='favs'?(s.wheelPk||null):s.opt.src==='battle'?s.wheelPk:(s.opt.pk||curPk());const g=hotGen(k)||hotGen(null);if(g){s.gen=()=>g();s.q=[];fillQ()}
  insertNext([{k:'climax',d:Math.max(120,Math.min(240,(s.t.finWin||60)*3)),bpm:Math.min(260,Math.round(s.t.bpmHi*1.05)),I:1}]);nextPhase()}
@@ -1342,7 +1342,7 @@ function verdict(r){const v=[];if(r.res==='lose')v.push('Слабо. Я ждал
  if(r.holdMax>=15)v.push(`Ты держался на краю ${Math.round(r.holdMax)} секунд. Я впечатлена.`);if(r.edges>=6)v.push(`${r.edges} ${plural(r.edges,'раз','раза','раз')} на краю. Послушный.`);if(r.min>=40)v.push('Так долго со мной. Тебе нравится страдать.');return pick(v)}
 function addLetter(k,txt){D.inbox.unshift({id:Date.now()+''+ri(0,999),k,t:Date.now(),txt,read:false});D.inbox=D.inbox.slice(0,30);save()}
 function endSession(res){const s=sess;if(!s)return;sess=null;clearInterval(s.timer);Tempo.stop();try{speechSynthesis.cancel()}catch(e){}window.onresize=null;try{wake&&wake.release()}catch(e){}wake=null;document.querySelectorAll('.play video').forEach(v=>v.pause());
- const min=s.el/60000,pk=s.wheelPk||s.opt.pk||s.lastPk;
+ if(res!=='quit')D.pc=null;const min=s.el/60000,pk=s.wheelPk||s.opt.pk||s.lastPk;
  if(res==='quit'){save();return}
  D.st.sessions++;D.st.edges+=s.edges;const x0=D.st.xp,t0=D.tok;xp(Math.round(min*2)+s.edges*15+Math.round(s.holds));
  const R={relief:[0,'r'],finished:[40,'f'],denied:[60,'d'],held:[50,'d'],caught:[-20,'c'],lose:[-40,'l']}[res];xp(R[0]);if(s.opt.fc==='low'&&(res==='denied'||res==='held')){xp(Math.round(R[0]*.5));D.tok++}
@@ -1430,27 +1430,35 @@ function modsHTML(ch){return`<div class="wmods" style="margin:0 auto">${ch.M.map
 function spinSvg(svg,P,yes,cb){const A=P*360,m1=Math.min(8,A*.2),m2=Math.min(8,(360-A)*.2),a=yes?rnd(m1,A-m1):rnd(A+m2,360-m2);requestAnimationFrame(()=>{svg.style.transform=`rotate(${1440+((360-a)%360)}deg)`});
  let tk=0;const ti=setInterval(()=>{Tempo.tone(1200,.02,.08);Tempo.vib(8);if(++tk>22)clearInterval(ti)},150);setTimeout(cb,4500)}
 const vdVoice=()=>apKey()||D.motd.k||(PERSONS[0]&&PERSONS[0].k);
+function pcBanner(){const p=D.pc;if(!p||p.until<Date.now())return'';return`<button class="banner" id="pcgo" style="border-color:var(--ok)"><b style="color:var(--ok)">Финиш тебе разрешили</b><small>${p.pk?esc(nameOf(p.pk))+' ждёт':'Разрешение ждёт'}. Действует ещё ${Math.ceil((p.until-Date.now())/6e4)} мин. Тапни — вернёшься к самым горячим.</small></button>`}
+function pcResume(){const p=D.pc;if(!p||p.until<Date.now())return;Tempo.init();startSession({dur:5,mode:'free',src:p.pk?'model':'mix',pk:p.pk||null,resume:true,fc:'mid',bet:false})}
 function vdBanner(){const v=vd();if(D.abs.on&&!v)return'';
  if(!v){const c=vdCost();return`<button class="banner" data-go="fortune" style="border-color:var(--gold)"><b>Колесо фортуны</b><small>Вердикт на сегодня: кончаешь или нет. ${c?`Крутить за ${c} жетона (у тебя ${D.tok})`:'Она довольна тобой: крутить бесплатно'}</small></button>`}
  const h=Math.floor(vdLeft()/36e5),m=Math.floor(vdLeft()%36e5/6e4);
- if(v.res==='no')return`<div class="banner" style="border-color:var(--acc)"><b style="color:var(--acc)">Вердикт дня: нет</b><small>Сегодня без финала ни в одной сессии. Новое колесо через ${h} ч ${m} мин, в 9:00.</small></div>`;
- if(v.used)return`<div class="banner" style="border-color:var(--line)"><b>Вердикт исполнен</b><small>Новое колесо в 9:00, через ${h} ч ${m} мин.</small></div>`;
- return`<button class="banner" id="vdgo" style="border-color:var(--ok)"><b style="color:var(--ok)">Вердикт дня: да · ${v.res==='pick'?'ты выбираешь, на кого':'микс всех'}</b><small>${v.res==='pick'?'Её самые горячие фото и много дразнилок. Финал гарантирован.':'Все подряд, много горячих вставок. Финал гарантирован.'}</small></button>`}
-function vdStart(){const v=vd();if(!v||v.res==='no'||v.used)return;Tempo.init();const dur=Math.min(D.set.dur||20,30);
+ if(v.res==='no')return`<div class="banner" data-go="fortune" style="border-color:var(--acc)"><b style="color:var(--acc)">Вердикт дня: нет</b><small>Сегодня без финала ни в одной сессии. Новое колесо через ${h} ч ${m} мин, в 9:00.</small></div>`;
+ if(v.used)return`<div class="banner" data-go="fortune" style="border-color:var(--line)"><b>Вердикт исполнен</b><small>Новое колесо в 9:00, через ${h} ч ${m} мин.</small></div>`;
+ if(v.res==='yes')return`<button class="banner" data-go="fortune" style="border-color:var(--ok)"><b style="color:var(--ok)">Вердикт дня: да!</b><small>Осталось второе колесо: выбор или микс. Тапни, чтобы крутить.</small></button>`;
+ return`<button class="banner" data-go="fortune" style="border-color:var(--ok)"><b style="color:var(--ok)">Вердикт дня: да · ${v.res==='pick'?'ты выбираешь, на кого':'микс всех'}</b><small>${v.res==='pick'?'Её самые горячие фото и много дразнилок. Финал гарантирован.':'Все подряд, много горячих вставок. Финал гарантирован.'}</small></button>`}
+function vdStart(){const v=vd();if(!v||v.res==='no'||v.res==='yes'||v.used)return;Tempo.init();const dur=Math.min(D.set.dur||20,30);
  if(v.res==='pick')return pickModel(k=>startSession({dur,mode:'free',src:'model',pk:k,vd:'pick',fc:'mid',bet:false}));
  if(!visPool().length)return toast('Нет моделей с фото');startSession({dur,mode:'free',src:'mix',vd:'mix',fc:'mid',bet:false})}
-S.fortune=()=>{if(vd()||D.abs.on)return go('home',null,'replace');const c=vdCost(),ch=vdChance(),P=ch.p/100,k=vdVoice();
- app.innerHTML=back('Колесо фортуны')+`<div class="wrap" style="text-align:center;display:flex;flex-direction:column;gap:14px"><p class="hint" style="margin:0">Вердикт на сегодня. Действует до 9:00 утра, отменить нельзя.</p><div id="fw">${wheelHTML(P,'Кончаю','Нет','#3ddc97','#ff3d6e')}</div>
-<div class="wodds" id="fo"><span style="color:#3ddc97">Кончаю ${ch.p}%</span> · <span style="color:#ff3d6e">Нет ${100-ch.p}%</span></div><div id="fm">${modsHTML(ch)}</div><div class="wres" id="wr"></div><p class="persona" id="fl" style="margin:0;font-size:18px"></p>
-<button class="btn pri big" id="fs">${c?`Крутить · ${c} жетона (у тебя ${D.tok})`:'Крутить бесплатно'}</button></div>`;bind();
- $('#fs').onclick=()=>{if(c&&D.tok<c)return toast('Не хватает жетонов. Или заслужи её благосклонность.');D.tok-=c;D.fbonus=0;$('#fs').disabled=true;Tempo.init();const yes=Math.random()<P;save();
-  spinSvg(app.querySelector('.fsvg'),P,yes,()=>{if(!$('#wr'))return;const wr=$('#wr');wr.textContent=yes?'КОНЧАЕШЬ':'НЕТ';wr.style.color=yes?'#3ddc97':'#ff3d6e';Tempo.vib(yes?[60,40,200]:[300]);
-   if(!yes){D.vd={day:vdDay(),res:'no'};obAdd(2);save();const l=sayFor(k,'vdNo');$('#fl').textContent='«'+l+'»';speak(l);$('#fs').disabled=false;$('#fs').textContent='Принято';$('#fs').onclick=()=>go('home',null,'replace');return}
-   setTimeout(()=>{if(!$('#fw'))return;const c2=vdPickChance(),P2=c2.p/100;$('#fw').innerHTML=wheelHTML(P2,'Выбор','Микс','#b58cff','#ffc04d');$('#fo').innerHTML=`<span style="color:#b58cff">Сам выбираешь ${c2.p}%</span> · <span style="color:#ffc04d">Микс ${100-c2.p}%</span>`;$('#fm').innerHTML=modsHTML(c2);wr.textContent='Теперь: как?';wr.style.color='';
-    $('#fs').disabled=false;$('#fs').textContent='Крутить второе колесо';$('#fs').onclick=()=>{$('#fs').disabled=true;const pk=Math.random()<P2;
-     spinSvg(app.querySelector('.fsvg'),P2,pk,()=>{if(!$('#wr'))return;D.vd={day:vdDay(),res:pk?'pick':'mix'};save();$('#wr').textContent=pk?'ТЫ ВЫБИРАЕШЬ':'МИКС';$('#wr').style.color=pk?'#b58cff':'#ffc04d';
-      const l=sayFor(k,'finYes');$('#fl').textContent='«'+l+'»';speak(l);$('#fs').disabled=false;$('#fs').textContent=pk?'Выбрать её':'Начать микс';$('#fs').onclick=vdStart;
-      const b=document.createElement('button');b.className='btn ghost';b.textContent='Позже, до 9:00';b.onclick=()=>go('home',null,'replace');$('#fs').after(b)})}},1600)})}};
+S.fortune=()=>{const v0=vd();if(D.abs.on&&!v0)return go('home',null,'replace');const k=vdVoice();
+ app.innerHTML=back('Колесо фортуны')+`<div class="wrap" style="text-align:center;display:flex;flex-direction:column;gap:14px"><p class="hint" style="margin:0">Вердикт на сегодня. Действует до 9:00 утра, отменить нельзя.</p><div id="fw"></div><div class="wodds" id="fo"></div><div id="fm"></div><div class="wres" id="wr"></div><p class="persona" id="fl" style="margin:0;font-size:18px"></p><button class="btn pri big" id="fs"></button><div id="fx"></div></div>`;bind();
+ const fw=$('#fw'),fo=$('#fo'),fm=$('#fm'),wr=$('#wr'),fl=$('#fl'),fs=$('#fs'),fx=$('#fx'),alive=()=>!!$('#fw')&&$('#fw')===fw;
+ const res=(t,c)=>{wr.textContent=t;wr.style.color=c};
+ const showNo=()=>{if(!fw.innerHTML)fw.innerHTML=wheelHTML(0,'Кончаю','Нет','#3ddc97','#ff3d6e');res('НЕТ','#ff3d6e');fl.textContent='«'+(D.vd.line||sayFor(k,'vdNo'))+'»';const h=Math.floor(vdLeft()/36e5),m=Math.floor(vdLeft()%36e5/6e4);fx.innerHTML=`<small class="hint">Новое колесо через ${h} ч ${m} мин, в 9:00.</small>`;fs.disabled=false;fs.textContent='На главную';fs.onclick=()=>go('home',null,'replace')};
+ const showFinal=()=>{const v=vd(),pk=v.res==='pick';if(!fw.innerHTML)fw.innerHTML=wheelHTML(pk?1:0,'Выбор','Микс','#b58cff','#ffc04d');res(pk?'ТЫ ВЫБИРАЕШЬ':'МИКС',pk?'#b58cff':'#ffc04d');fl.textContent='«'+(v.line||sayFor(k,'finYes'))+'»';
+  fx.innerHTML='';fs.disabled=!!v.used;if(v.used){fs.textContent='Вердикт исполнен';return}fs.textContent=pk?'Выбрать её':'Начать микс';fs.onclick=vdStart;
+  const b=document.createElement('button');b.className='btn ghost';b.textContent='Позже, до 9:00';b.onclick=()=>go('home',null,'replace');fx.append(b)};
+ const W2=()=>{const c2=vdPickChance(),P2=c2.p/100;fw.innerHTML=wheelHTML(P2,'Выбор','Микс','#b58cff','#ffc04d');fo.innerHTML=`<span style="color:#b58cff">Сам выбираешь ${c2.p}%</span> · <span style="color:#ffc04d">Микс ${100-c2.p}%</span>`;fm.innerHTML=modsHTML(c2);res('КОНЧАЕШЬ · теперь: как?','#3ddc97');
+  fs.disabled=false;fs.textContent='Крутить второе колесо';fs.onclick=()=>{fs.disabled=true;Tempo.init();const pk=Math.random()<P2;
+   spinSvg(fw.querySelector('.fsvg'),P2,pk,()=>{D.vd.res=pk?'pick':'mix';D.vd.line=sayFor(k,'finYes');save();if(!alive())return;Tempo.vib([60,40,200]);speak(D.vd.line);showFinal()})}};
+ const W1=()=>{const c=vdCost(),ch=vdChance(),P=ch.p/100;fw.innerHTML=wheelHTML(P,'Кончаю','Нет','#3ddc97','#ff3d6e');fo.innerHTML=`<span style="color:#3ddc97">Кончаю ${ch.p}%</span> · <span style="color:#ff3d6e">Нет ${100-ch.p}%</span>`;fm.innerHTML=modsHTML(ch);
+  fs.textContent=c?`Крутить · ${c} жетона (у тебя ${D.tok})`:'Крутить бесплатно';
+  fs.onclick=()=>{if(c&&D.tok<c)return toast('Не хватает жетонов. Или заслужи её благосклонность.');D.tok-=c;D.fbonus=0;fs.disabled=true;Tempo.init();const yes=Math.random()<P;
+   D.vd={day:vdDay(),res:yes?'yes':'no',line:yes?'':sayFor(k,'vdNo')};if(!yes)obAdd(2);save();
+   spinSvg(fw.querySelector('.fsvg'),P,yes,()=>{if(!alive())return;if(!yes){Tempo.vib([300]);speak(D.vd.line);return showNo()}res('КОНЧАЕШЬ','#3ddc97');Tempo.vib([60,40,200]);setTimeout(()=>{if(alive())W2()},1600)})}};
+ if(!v0)W1();else if(v0.res==='no')showNo();else if(v0.res==='yes')W2();else showFinal()};
 
 S.result=()=>{const r=LAST;if(!r)return go('home',null,'replace');
  const T={relief:['Передышка','Разрядка без штрафа: не срыв, долг, замок и вердикт не тронуты. Береги себя.'],finished:['Разрешила','Финиш по её правилам.'],denied:['Отказ',r.tease?'Дразнилка дня пройдена. Завтра будет ещё.':'Сегодня без финала.'],held:['Окно закрылось','Разрешение было, но ты им не воспользовался.'],caught:['Попался','Разрешения не было. Долг +3.'],lose:['Срыв','Финиш без разрешения. Долг +5.']}[r.res];
