@@ -190,7 +190,12 @@ small{color:var(--mut);font-size:13px}
 .r3{height:var(--sh);overflow:hidden;border-radius:14px;background:var(--card2);border:2px solid var(--gold)}
 .s3{will-change:transform}.sl{height:var(--sh);background:var(--card2) center/cover no-repeat}
 .persona{font-style:italic;color:#e9dcef}
-.dock{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:8px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000d 30%)}
+.dock{position:absolute;left:0;right:0;bottom:var(--lift,0px);z-index:3;padding:8px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000d 30%)}
+.play.side .dock{left:8px;right:auto;width:122px;padding:0;background:none}.play.side.rh .dock{left:auto;right:8px}
+.play.side .dock .info{position:fixed;left:150px;right:12px;bottom:calc(var(--lift,0px) + 12px + env(safe-area-inset-bottom));margin:0;text-align:right}.play.side .dock .sbar{justify-content:flex-end}.play.side .dock .cap{text-align:right}.play.side.rh .dock .info{left:12px;right:150px;text-align:left}.play.side.rh .dock .sbar{justify-content:flex-start}.play.side.rh .dock .cap{text-align:left}
+.play.side .ctl{grid-template-columns:1fr;gap:8px}.play.side .btns{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.play.side .btns .ic{height:46px;background:#000a;border:1px solid #ffffff26}
+.play.side .holdb{width:122px;height:122px;order:2;background:radial-gradient(circle at 35% 30%,#ffffff33,#0009)}.play.side .holdb.hot{background:radial-gradient(circle at 35% 30%,#ffe08a,#ffc04d)}.play.side .holdb.on{background:radial-gradient(circle,#ff3d6e,#a0103a)}
+.play.side .track{display:none}.play.side.rh .pulse{right:auto;left:30px}
 .dock .info{margin-bottom:8px}.dock .sbar{position:static;display:flex;gap:6px;justify-content:flex-start;flex-wrap:wrap;pointer-events:none}.dock .cap{position:static;padding:4px 2px 0;opacity:.75}
 .ctl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:end}
 .rh .ctl{grid-template-columns:minmax(0,1fr) 112px}.rh .holdb{order:2}.rh .dock .sbar{justify-content:flex-end}.rh .dock .cap{text-align:right}
@@ -202,6 +207,7 @@ small{color:var(--mut);font-size:13px}
 .btns .beg,.btns .fin{font-size:13px;font-weight:800}.btns .fin{min-height:0;flex:none;color:#fffa}.btns .fin.go{color:#04130c}
 .sld{padding:12px 0;border-bottom:1px solid var(--line)}.sld input{padding:0;border:0;background:none;accent-color:var(--acc);height:32px}
 .letter.new{border-color:var(--acc)}
+.traits{display:grid;gap:6px;margin-top:10px;font-size:14px;color:#e9dcef}.traits b{display:inline-block;width:18px;color:var(--gold)}
 .ver{margin-top:12px;font-size:12px;color:var(--mut);letter-spacing:.02em}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
@@ -212,7 +218,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='4.2',VERD='3 декабря';
+const LS='arena.v1';const VER='4.5',VERD='3 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -236,7 +242,7 @@ const wkey=W=>{let t=0;const e=Object.entries(W).filter(x=>x[1]>0);for(const[,w]
 const DEF={v:2,link:'',elo:{},games:{},likes:{},seen:{},bans:{},ach:{},chars:{},alias:{},nomerge:{},wk:{it:{},m:{}},log:{},last:{},debt:0,
  abs:{on:false,start:0,target:'',reason:'',kh:'',lastTease:'',paid:'',ext:0,hist:[]},tok:2,tokDay:'',keys:0,coll:{},cards:[],hideF:{},hideP:{},gem:{prov:'gemini',key:'',model:'',cands:[],okey:'',omodel:'',ocands:[],on:true},tm:{n:0,s:0},tmP:{},inbox:[],tune:{},motd:{day:'',k:''},bonusPaint:0,
  st:{xp:0,sessions:0,wins:0,denied:0,losses:0,minutes:0,streak:0,lastDay:'',duels:0,spins:0,edges:0,frames:0},
- set:{vibe:false,sound:false,visual:true,vsound:false,inten:'mid',dur:45,src:'mix',mode:'game',preset:'fast',hand:'left',voice:false,cun:1,cacheMB:1024,maxVidMB:250,notif:false}};
+ set:{vibe:false,sound:false,visual:true,vsound:false,inten:'mid',dur:45,src:'mix',mode:'game',preset:'fast',hand:'left',layout:'side',lift:110,voice:false,cun:1,cacheMB:1024,maxVidMB:250,notif:false}};
 const fresh=()=>JSON.parse(JSON.stringify(DEF));
 function hydrate(o){o=o||{};const d=Object.assign(fresh(),o);for(const k of['st','set','abs','wk','gem','motd','tm'])d[k]=Object.assign(fresh()[k],o[k]||{});d.wk.it=d.wk.it||{};d.wk.m=d.wk.m||{};d.abs.hist=d.abs.hist||[];return d}
 let D=null;try{D=JSON.parse(localStorage.getItem(LS))}catch(e){}
@@ -358,15 +364,15 @@ function setPrev(el,it,t=1){if(!it){el.textContent='—';return}el.textContent='
 
 /* ================= характеры и реплики ================= */
 const CH={
- kind:{t:'Добрая',c:'#3ddc97',fin:.55,cun:.6,close:0,thr:.4,rate:1.3,ps:1.2,mood:70,beg:1.4},
- tease:{t:'Дразнилка',c:'#ffc04d',fin:.35,cun:1.15,close:.4,thr:.55,rate:1,ps:1,mood:55,beg:1},
- strict:{t:'Строгая',c:'#6aa8ff',fin:.3,cun:.9,close:.3,thr:.5,rate:.9,ps:1,mood:45,beg:.8},
- bitch:{t:'Стерва',c:'#ff3d6e',fin:.18,cun:1.4,close:.7,thr:.7,rate:.7,ps:.7,mood:30,beg:.5},
- cold:{t:'Холодная',c:'#b58cff',fin:.25,cun:1,close:.3,thr:.6,rate:.8,ps:.9,mood:40,beg:.6},
- domme:{t:'Госпожа',c:'#e05aa0',fin:.3,cun:1,close:.3,thr:.55,rate:.9,ps:1,mood:50,beg:.9},
- brat:{t:'Вредина',c:'#ff8a3d',fin:.3,cun:1.25,close:.5,thr:.55,rate:1,ps:1,mood:50,beg:.8},
- sly:{t:'Лиса',c:'#c9a26b',fin:.4,cun:1.7,close:.5,thr:.5,rate:1.1,ps:1.1,mood:60,beg:1.1},
- flirt:{t:'Кокетка',c:'#4fd1e0',fin:.45,cun:.85,close:.2,thr:.45,rate:1.2,ps:1.2,mood:65,beg:1.2}};
+ kind:{t:'Добрая',c:'#3ddc97',pro:'Щедрая краска, мольбы часто срабатывают',con:'Ревнивая: пролистнул фото, и она сильно обижается',feat:'Утешение: после каждого выдержанного стопа дарит краску',fin:.55,cun:.6,close:0,thr:.4,rate:1.3,ps:1.2,mood:70,beg:1.4},
+ tease:{t:'Дразнилка',c:'#ffc04d',pro:'Ловушки «успей до края» дают двойную награду',con:'Стопы чаще, чем у остальных',feat:'Подглядывание: иногда на 2 секунды открывает всё фото и тут же закрывает',fin:.35,cun:1.15,close:.4,thr:.55,rate:1,ps:1,mood:55,beg:1},
+ strict:{t:'Строгая',c:'#6aa8ff',pro:'Честная: её настроение никогда не врёт, обманов мало',con:'Не дошёл до края вовремя: +1 к долгу',feat:'Дисциплина: за пропуски и нарушения наказывает строже всех',fin:.3,cun:.9,close:.3,thr:.5,rate:.9,ps:1,mood:45,beg:.8},
+ bitch:{t:'Стерва',c:'#ff3d6e',pro:'Сессии с ней дают +50% XP, а её редкое «да» длится дольше',con:'Меньше всех краски, чаще отбирает открытое, мольбы бьют по долгу',feat:'Унижение: срыв с ней стоит вдвое дороже',fin:.18,cun:1.4,close:.7,thr:.7,rate:.7,ps:.7,mood:30,beg:.5},
+ cold:{t:'Холодная',c:'#b58cff',pro:'Колесо у неё честное, без подкруток',con:'Скупая на краску',feat:'Молчание: во время стопа не говорит, сколько осталось',fin:.25,cun:1,close:.3,thr:.6,rate:.8,ps:.9,mood:40,beg:.6},
+ domme:{t:'Госпожа',c:'#e05aa0',pro:'Долгое удержание края (10+ с) вознаграждает вдвойне',con:'Мольбы почти бесполезны и злят её',feat:'Ритуал: каждая сессия начинается с приказа дойти до края',fin:.3,cun:1,close:.3,thr:.55,rate:.9,ps:1,mood:50,beg:.9},
+ brat:{t:'Вредина',c:'#ff8a3d',pro:'Иногда просто так дарит жетон',con:'Передумывает на ходу: внезапно меняет темп посреди команды',feat:'Каприз: никогда не знаешь, что она скажет через минуту',fin:.3,cun:1.25,close:.5,thr:.55,rate:1,ps:1,mood:50,beg:.8},
+ sly:{t:'Лиса',c:'#c9a26b',pro:'Чаще других даёт настоящие разрешения',con:'Больше всех обманывает',feat:'Сделки: предлагает краску сейчас в обмен на долг потом',fin:.4,cun:1.7,close:.5,thr:.5,rate:1.1,ps:1.1,mood:60,beg:1.1},
+ flirt:{t:'Кокетка',c:'#4fd1e0',pro:'Краска капает быстрее всех',con:'Требует внимания: не трогаешь её минуту, и она охладевает',feat:'Комплименты: каждый лайк её фото даёт краску и поднимает настроение',fin:.45,cun:.85,close:.2,thr:.45,rate:1.2,ps:1.2,mood:65,beg:1.2}};
 const PH={
 kind:{hello:['Привет, милый. Я соскучилась.','Иди ко мне. Сегодня я нежная… почти.','Устраивайся. Я никуда не тороплюсь, и ты тоже.','Ну здравствуй. Покажешь, как сильно меня хочешь?'],
  go:['Вот так, хорошо. Продолжай для меня.','Мне нравится, как ты стараешься.','Не останавливайся, я смотрю.','Хороший темп. Дыши.','Да, вот так. Ты молодец.','Я чувствую, как ты меня хочешь.'],
@@ -374,7 +380,7 @@ kind:{hello:['Привет, милый. Я соскучилась.','Иди ко
  fast:['Чуть быстрее. Покажи, как сильно хочешь.','Давай живее, я разрешаю.','Быстрее… вот так.','Поддай немного. Для меня.'],
  stop:['Стоп, милый. Отдохни.','Руки убрал. Просто смотри на меня.','Замри. Подыши со мной.','Пауза. Хочу посмотреть, как ты терпишь.','Стоп. Ты такой милый, когда сдерживаешься.'],
  edge:['Дойди до края для меня. Осторожно.','Подойди к самой грани. Я рядом.','До края, милый. И не дальше.','Покажи, как близко можешь подойти.','К краю. Я держу тебя за руку.'],
- edgeDone:['Умница. Теперь замри.','Вот так. Держись, я горжусь.','Хороший мальчик. Стоп.','Ох, как близко. Отпусти руки.','Молодец. Дыши медленно.'],
+ edgeDone:['Умница. Продолжаем.','Вот так. Горжусь тобой.','Хороший мальчик.','Ох, как близко было. Дыши.','Молодец. Теперь дальше.'],
  hold:['Держись. Я с тобой.','Не отпускай. Ещё чуть-чуть.','Тише. Просто держись на грани.','Я вижу, как тебе трудно. Держись.'],
  holdLong:['Ты так долго держишься… я впечатлена.','Невероятно. Ещё немного для меня.','Какой ты сильный.'],
  finNo:['Не сегодня, милый. Прости.','Нет. Но ты был прекрасен.','Сегодня без финала. Завтра посмотрим.','Мне жаль. Но нет.'],
@@ -389,7 +395,7 @@ tease:{hello:['Опять ко мне? Посмотрим, сколько про
  fast:['Быстрее! Нет… ладно, быстрее.','Разгоняйся. Посмотрим, сколько выдержишь.','Ускорься. Хочу видеть, как ты теряешь контроль.','Живее. Ещё.'],
  stop:['Стоп! Не ожидал?','Замри. Даже не думай.','Ой, стоп. Обидно, да?','Руки прочь. Вот так, скучай.','Стоп. Мне нравится твоё лицо сейчас.'],
  edge:['До самого края. И ни шагу дальше.','Подойди к краю. Хочу это увидеть.','К краю. Посмотрим, не сорвёшься ли.','Край. Прямо сейчас.','Дойди до грани. Я буду смеяться.'],
- edgeDone:['М-м, уже? Стоп.','Вот и держись теперь.','Ха. Ты такой предсказуемый. Стоп.','Близко, да? Убрал руки.','Попался. Замри.'],
+ edgeDone:['М-м, уже? Как предсказуемо.','Вот и пережил. Продолжаем мучить.','Ха. Ты такой забавный.','Близко было, да? Дальше.','Попался. Ещё будет.'],
  hold:['Держишься? Смешно смотреть.','Не отпускай. Мне нравится.','Держи. А я пока посмотрю.','Мучайся. Красиво.'],
  holdLong:['Ого, ещё держишься?','Упрямый. Мне нравится.','Сколько ещё выдержишь?'],
  finNo:['Разве я обещала финал?','Нет. Мне нравится, когда ты мучаешься.','Без финала. Иди страдай.','Не-а.'],
@@ -404,7 +410,7 @@ strict:{hello:['Правила простые: делаешь, что я ска�
  fast:['Быстрее. Не заставляй повторять.','Темп выше.','Ускорься. Сейчас.','Быстрее. Это не просьба.'],
  stop:['Стоп. Немедленно.','Руки. Убрал.','Стоять.','Пауза. Ни одного движения.','Стоп. Я сказала стоп.'],
  edge:['До края. Сейчас.','Край. Доложишь.','Доведи себя до грани и остановись.','К краю. Строго до грани.','Край. Без ошибок.'],
- edgeDone:['Принято. Стоп.','Хорошо. Теперь ждёшь.','Зафиксировала. Руки прочь.','Достаточно. Замри.','Так. Стоп.'],
+ edgeDone:['Принято.','Хорошо. Продолжаем.','Зафиксировала.','Достаточно. Дальше.','Так. Работаем.'],
  hold:['Держать.','Не двигаться. Держать.','Удерживай. Я считаю.','Стой на грани.'],
  holdLong:['Неплохо. Продолжай держать.','Дисциплина. Хвалю.','Держи до команды.'],
  finNo:['Отказ. Обсуждению не подлежит.','Нет. Свободен.','Финиш не заслужен.','Нет. В следующий раз.'],
@@ -419,7 +425,7 @@ bitch:{hello:['Опять ты. Ну давай, развлеки меня.','Н
  fast:['Быстрее. Скучно смотреть.','Живее, слабак.','Быстрее, или я уйду.','Давай. Покажи, как сильно ты меня хочешь.'],
  stop:['Стоп. Потому что я так хочу.','Замри. И не скули.','Стоп. Ой, бедненький.','Руки прочь. Хаха.','Стоп. Умолять будешь потом.'],
  edge:['К краю. И не вздумай перейти.','Край. Посмотрим, какой ты стойкий.','До края. Быстро.','Край. Сорвёшься — пожалеешь.','Дойди до грани и стой там, как дурак.'],
- edgeDone:['Уже? Жалкое зрелище. Стоп.','Слабак. Руки прочь.','Так быстро? Позорище. Стоп.','Ха. Знала. Замри.','Вот так. Мучайся.'],
+ edgeDone:['Уже? Жалкое зрелище.','Слабак. Продолжай.','Так быстро? Позорище.','Ха. Знала.','Вот так. Мучайся дальше.'],
  hold:['Держи. Скули, если хочешь.','Не отпускай. Мне весело.','Терпи, неудачник.','Держишься? Посмотрим.'],
  holdLong:['Ого. Ещё не сломался?','Упрямый. Это даже мило.','Держи-держи. Мне не жалко.'],
  finNo:['Нет. И не проси.','Отказ. Смешно смотреть, как ты страдаешь.','Финал? Тебе? Не смеши.','Нет. Иди остынь.'],
@@ -431,7 +437,7 @@ bitch:{hello:['Опять ты. Ну давай, развлеки меня.','Н
 cold:{hello:['Начнём.','У тебя есть время. У меня терпение.','Ты здесь. Хорошо.','Слушай. И делай.'],
  go:['Продолжай.','Темп.','Дальше.','Ровно.','Так.'],slow:['Медленнее.','Тише.','Плавно.','Медленно.'],fast:['Быстрее.','Ускорься.','Чаще.','Быстрее. Сейчас.'],
  stop:['Стоп.','Пауза.','Замри.','Хватит.','Руки.'],edge:['До края.','Край.','К грани.','Край. Сейчас.','До предела.'],
- edgeDone:['Достаточно. Стоп.','Замри.','Хорошо. Стоп.','Принято.','Стоп.'],hold:['Держи.','Стой.','Ещё.','Не двигайся.'],holdLong:['Неплохо.','Держи дальше.','Терпение.'],
+ edgeDone:['Достаточно.','Хорошо.','Дальше.','Принято.','Продолжаем.'],hold:['Держи.','Стой.','Ещё.','Не двигайся.'],holdLong:['Неплохо.','Держи дальше.','Терпение.'],
  finNo:['Нет.','Отказ.','Не сегодня.','Нет. Конец.'],test:['Отмена.','Нет.','Передумала.'],joke:['Не закончено.','Продолжаем.'],
  begYes:['Хорошо.','Держи.','Допустим.'],begNo:['Нет.','Бесполезно.','Тишина.','Нет.'],close:['Закрыто.','Хватит смотреть.']},
 domme:{hello:['На колени, мысленно. Начинаем.','Ты снова у моих ног. Хорошо.','Сегодня ты принадлежишь мне. Целиком.','Смотри на меня и забудь обо всём остальном.'],
@@ -440,7 +446,7 @@ domme:{hello:['На колени, мысленно. Начинаем.','Ты с�
  fast:['Быстрее. Угоди мне.','Чаще. Покажи старание.','Быстрее, мой мальчик.','Ускорься. Я разрешаю.'],
  stop:['Стоп. Руки за спину.','Замри. Жди моего слова.','Стоп. Ты ничего не решаешь.','Руки прочь. Смотри и желай.','Пауза. Твоё желание — моя игрушка.'],
  edge:['К краю. Ради меня.','Подведи себя к грани и отдай её мне.','Край. Хочу видеть твою слабость.','До грани. Ни шагу дальше без меня.','Край, мой мальчик.'],
- edgeDone:['Хороший мальчик. Стоп.','Вот так. Твой край — мой.','Умница. Теперь страдай молча.','Замри. Я довольна.','Ты мой. Стоп.'],
+ edgeDone:['Хороший мальчик.','Вот так. Твой край — мой.','Умница. Продолжай страдать для меня.','Я довольна.','Ты мой. Дальше.'],
  hold:['Держи для меня.','Не смей отпускать.','Удерживай. Я любуюсь.','Это моя грань. Держи её.'],
  holdLong:['Ты прекрасен, когда терпишь.','Ещё. Твоя госпожа довольна.','Такая выдержка… будет награда.'],
  finNo:['Нет. Твоё удовольствие принадлежит мне.','Не сегодня. Я так решила.','Отказ. Поблагодари меня.','Нет. Останешься голодным.'],
@@ -455,7 +461,7 @@ brat:{hello:['Ну чё, опять ты? Ладно, поиграем.','Я с�
  fast:['Быстрее! Ну!','Давай-давай-давай.','Живее, черепаха.','Быстрее, или я уйду.'],
  stop:['Стоп! Потому что могу.','Не-а. Стоп.','Всё, стоп, я передумала.','Руки убрал. Быстро.','Стоп. Скучай.'],
  edge:['К краю. Ну давай, слабо?','Край! Спорим, сорвёшься?','До края. И стой там, пока не разрешу.','Край. Удиви меня.','Ну, край. Быстренько.'],
- edgeDone:['Ой, уже? Стоп.','Ха, близко! Стоп.','Не-а, дальше нельзя.','Стоп, стоп! Хихи.','Попался. Руки прочь.'],
+ edgeDone:['Ой, уже? Хихи.','Ха, близко было!','Не-а, ещё не всё.','Хихи. Дальше.','Попался. Продолжаем.'],
  hold:['Держи. Хихи.','Не отпускай, а то обижусь.','Держи-держи.','Мучаешься? Прикольно.'],
  holdLong:['Ого, долго. Ладно, впечатлил.','Ещё держишь? Упрямый.','Ну ты даёшь.'],
  finNo:['Не-а.','Не хочу. Значит, нет.','Нет. И что ты сделаешь?','Отказ. Бе.'],
@@ -468,7 +474,7 @@ sly:{hello:['Привет. Сегодня, может быть, разрешу�
  fast:['Быстрее. Может, я разрешу.','Быстрее, награда близко.','Ускорься. Если успеешь…','Быстрее. Я почти готова сказать «да».'],
  stop:['Стоп. Сюрприз.','Ой, стоп. Я же обещала… не это.','Замри. Так надо, поверь.','Стоп. Это для твоего же блага.','Руки прочь. Ты же мне веришь?'],
  edge:['К краю. Там тебя ждёт кое-что.','До края. Может, там будет «да».','Край. Обещаю, будет весело.','Дойди до грани и узнаешь.','К краю. Доверься.'],
- edgeDone:['Умница. А награды не будет. Шучу. Или нет.','Стоп. Видишь, как легко тобой управлять?','Вот и всё. Замри.','Попался на обещание. Стоп.','Хорошо. Теперь жди.'],
+ edgeDone:['Умница. А награды не будет. Шучу. Или нет.','Видишь, как легко тобой управлять?','Вот и всё. Пока что.','Попался на обещание.','Хорошо. Дальше будет интереснее.'],
  hold:['Держи. Я почти разрешила.','Ещё секунду… или десять.','Держи, награда близко.','Не отпускай. Я скажу когда.'],
  holdLong:['Я же говорила: терпение окупается. Наверное.','Ты такой доверчивый.','Ещё. Совсем чуть-чуть. Правда.'],
  finNo:['Я разве обещала? Перечитай.','Нет. Но спасибо, что поверил.','Финал был в другой вселенной.','Ой, а я передумала. Опять.'],
@@ -481,7 +487,7 @@ flirt:{hello:['Приве-ет. Скучал по мне?','Ну наконец-
  fast:['Быстрее, я хочу видеть.','Ой, быстрее. Мне жарко.','Поддай. Я заметила.','Быстрее, красавчик.'],
  stop:['Стоп. Хочу, чтобы ты меня ждал.','Замри. Посмотри на меня.','Ой, стоп. Потерпи ради меня.','Руки прочь. Только смотреть.','Стоп. Хочу видеть, как ты мучаешься.'],
  edge:['До края. Ради меня.','Покажи, как сильно я тебе нравлюсь. К краю.','Край. Я смотрю.','Дойди до грани. Мне так нравится.','К краю, красавчик.'],
- edgeDone:['Ох. Стоп. Это было красиво.','Ммм. Замри.','Так близко… стоп.','Умница. Отпусти.','Ой, стоп-стоп.'],
+ edgeDone:['Ох. Это было красиво.','Ммм. Ещё хочу.','Так близко… продолжай.','Умница.','Ой, какой ты.'],
  hold:['Держи. Я любуюсь.','Не отпускай. Ты такой милый сейчас.','Держи-держи. Мне нравится.','Я рядом. Держись.'],
  holdLong:['Ого. Ты для меня так стараешься?','Какой выдержанный. Мне нравится.','Ещё. Я в восторге.'],
  finNo:['Нет. Но ты был прекрасен.','Не сегодня, красавчик.','Без финала. Пусть хочется.','Нет. Приходи завтра.'],
@@ -502,7 +508,7 @@ const SH={fakeEnd:['На сегодня всё. Ты молодец.','Дост�
  predict:['Через {s} секунд ты будешь на краю. Я знаю.','Ты близко. Я вижу. Секунд {s}, не больше.','Я тебя изучила. Скоро край.','Тебе осталось секунд {s}. Не ври, что нет.'],
  preStop:['Стоп. Я вижу, ты близко.','Замри. Я знаю, когда ты на грани.','Стоп. Слишком рано для края.','Думал, я не замечу? Стоп.'],
  weak:['Посмотри на это. И не трогай.','Знаю, это твоё любимое. Терпи.','Вот это тебя ломает. Смотри.','Я помню, на чём ты сдаёшься.'],
- holdShort:['Так мало? Слабо.','Уже отпустил? Держать надо дольше.'],noticeLike:['Понравилось? Я запомню.','Лайкнул. Значит, этим и буду мучить.'],noticeSkip:['Листаешь? Не нравлюсь?','Куда спешишь?']};
+ holdShort:['Так мало? Слабо.','Уже отпустил? Держать надо дольше.'],noticeLike:['Понравилось? Я запомню.','Лайкнул. Значит, этим и буду мучить.'],noticeSkip:['Листаешь? Не нравлюсь?','Куда спешишь?'],jealous:['Листаешь меня? Обидно.','Я тебе не нравлюсь?','Вот так, значит. Ладно.'],ignore:['Ты меня игнорируешь?','Эй, я здесь. Смотри на меня.','Мне скучно без твоего внимания.'],peek:['Смотри… и всё.','Успел разглядеть? Хи.','Одна секунда. Больше не дам.'],flip:['Передумала. Быстрее!','Нет, медленнее!','Хочу по-другому. Быстрее.','Тише. Я так решила.'],ritual:['Ритуал. К краю. Сейчас.','Как всегда: начнём с края.'],gift:['Держи жетон. Просто так.','Подарок. Не спрашивай.'],caught:['Попался! Я не разрешала.','Ха. Поверил? Теперь плати.','Наивный. Наказание.','Я же сказала: проверка. Плати.'],punish:['Быстрее. Это наказание.','Не останавливайся. Заслужил.','Быстрее, обманутый.','Работай. Ты сам попался.']};
 function memLine(k){if(!k)return null;const o=[],L=D.last[k],avg=D.tmP[k]&&D.tmP[k].n>=3?D.tmP[k].s/D.tmP[k].n:null;const lastAny=Math.max(0,...Object.values(D.last).map(x=>x.t||0));
  if(L){const d=Math.floor((Date.now()-L.t)/864e5);const R={finished:'В прошлый раз я разрешила. Не надейся, что снова.',denied:'В прошлый раз я тебе отказала. Помнишь, как это было?',held:'В прошлый раз ты упустил своё окно. Сегодня его может не быть.',caught:'В прошлый раз ты мне поверил. Попробуешь снова?',lose:'В прошлый раз ты сорвался. Сегодня не позволю.'}[L.res];if(R)o.push(R);
   if(L.e>=3)o.push(`Прошлый раз ты был на краю ${L.e} ${plural(L.e,'раз','раза','раз')}. Сегодня будет больше.`);if(d>=3)o.push(`Ты не приходил ко мне ${d} ${plural(d,'день','дня','дней')}. Изменял?`)}
@@ -519,6 +525,7 @@ const LET={finished:['Я разрешила. Не привыкай: в след�
  lose:['Сорвался. Я разочарована. Долг сам себя не отдаст.','Слабо. Я ждала от тебя большего.'],abs:['День {a}. Ты на замке, а я думаю, как сделать тебе ещё тяжелее.','Доброе утро. Помнишь, что тебе нельзя? Я помню.','День {a}. Я знаю, что ты обо мне думаешь. Терпи.']};
 function charOf(k){if(!k)return{type:'tease',prompt:'',lines:''};let c=D.chars[k];if(!c){c=D.chars[k]={type:pick(Object.keys(CH)),prompt:'',lines:''};save()}if(!CH[c.type])c.type='tease';return c}
 function detectType(txt){const t=txt.toLowerCase();const sc={domme:/госпож|повелит|властн|доминант|хозяйк/g,strict:/строг|приказ|дисциплин|требовател|жёстк|жестк/g,bitch:/стерв|издева|насмеш|высокомер|груб|токсич|язвит|презир/g,brat:/капризн|вредин|избалован|бунтар|дерзк|нахальн/g,sly:/хитр|лукав|манипул|обман|лис|коварн|интриг/g,flirt:/кокет|флирт|соблазн|игрив|кокетлив/g,tease:/дразн|озорн|шаловл|провоцир/g,kind:/нежн|добр|ласков|мила|заботл|тёпл|тепл|мягк/g,cold:/холодн|равнодуш|отстранён|отстранен|молчалив|ледян|сдержан/g};let best=null,bv=0;for(const k in sc){const n=(t.match(sc[k])||[]).length;if(n>bv){bv=n;best=k}}return best}
+const traits=k=>{const c=CH[charOf(k).type];return`<div class="traits"><div><b>+</b> ${c.pro}</div><div><b>−</b> ${c.con}</div><div><b>★</b> ${c.feat}</div></div>`};
 const chip=k=>{const c=CH[charOf(k).type];return`<span class="chr" style="background:${c.c}">${c.t}</span>`};
 
 /* ================= UI-хелперы и роутер ================= */
@@ -613,7 +620,7 @@ function roleContext(k){const c=charOf(k);return(c.prompt?c.prompt.trim()+'\n\n'
 S.char=k=>{const p=PBY.get(k);if(!p)return go('home',null,'replace');const c=charOf(k);let type=c.type;
  const others=PERSONS.filter(x=>x.k!==k).sort((a,b)=>a.name.localeCompare(b.name));const ai=c.ai&&Object.keys(c.ai).length;
  app.innerHTML=back('Персонаж: '+p.name)+`<div class="wrap"><h2>Характер</h2><div class="seg" id="ty" style="--n:3">${Object.entries(CH).map(([t,v])=>`<button data-v="${t}">${v.t}</button>`).join('')}</div>
-${c.persona?`<div class="desc persona">${esc(c.persona)}</div>`:''}
+<div class="desc" id="trt">${traits(k)}</div>${c.persona?`<div class="desc persona">${esc(c.persona)}</div>`:''}
 <h2>Описание или твоя ролка</h2><small>Необязательно. ИИ возьмёт отсюда характер и манеру речи.</small><textarea id="pr" rows="6" placeholder="Можно пару слов: «высокомерная, любит дразнить и смеяться над слабостью». Или вставь стартовый промпт из своей ролки.">${esc(c.prompt)}</textarea>
 ${AI.on()?`<button class="btn pri" id="gen">${ai?'Пересоздать':'Создать'} характер с ИИ</button><small id="gst">${ai?'Живые реплики уже есть: '+Object.values(c.ai).reduce((s,a)=>s+a.length,0)+' шт.':''}</small>`:`<div class="desc">Подключи Gemini в настройках, и ИИ сам придумает ей характер и живые реплики.</div><button class="btn ghost" id="det">Угадать характер по тексту (без ИИ)</button>`}
 <h2>Её фразы</h2><small>По одной в строке. Она будет иногда говорить ими в сессиях.</small><textarea id="ln" rows="4" placeholder="Например: Смотри мне в глаза.">${esc(c.lines)}</textarea>
@@ -621,7 +628,7 @@ ${AI.on()?`<button class="btn pri" id="gen">${ai?'Пересоздать':'Со�
 <h2>Папки</h2>${p.folders.map((f,i)=>`<div class="tg"><span>${esc(f)}</span><span class="row" style="flex:none;gap:6px">${p.folders.length>1?`<button class="btn ghost sm" data-sp="${i}">Отделить</button>`:''}<button class="btn ghost sm" data-hf="${i}">Скрыть</button></span></div>`).join('')}
 <div class="row" style="margin-top:12px"><select id="mt"><option value="">Склеить с…</option>${others.map(o=>`<option value="${esc(o.k)}">${esc(o.name)}</option>`).join('')}</select><button class="btn ghost sm" id="mg" style="flex:none">Склеить</button></div><div style="height:30px"></div></div>`;bind();
  const upd=()=>app.querySelectorAll('#ty button').forEach(b=>b.classList.toggle('on',b.dataset.v===type));upd();
- app.querySelectorAll('#ty button').forEach(b=>b.onclick=()=>{type=b.dataset.v;upd()});
+ app.querySelectorAll('#ty button').forEach(b=>b.onclick=()=>{type=b.dataset.v;upd();const c2=CH[type];$('#trt').innerHTML=`<div class="traits"><div><b>+</b> ${c2.pro}</div><div><b>−</b> ${c2.con}</div><div><b>★</b> ${c2.feat}</div></div>`});
  const store=()=>{c.type=type;c.prompt=$('#pr').value;c.lines=$('#ln').value;D.chars[k]=c;save()};
  const det=$('#det');if(det)det.onclick=()=>{const t=detectType($('#pr').value);if(t){type=t;upd();toast('Похоже на: '+CH[t].t)}else toast('Не понял по тексту, выбери сам')};
  const gen=$('#gen');if(gen)gen.onclick=async()=>{store();gen.disabled=true;gen.textContent='ИИ думает…';try{await aiCharacter(k,$('#pr').value.trim());toast('Готово: '+CH[charOf(k).type].t);go('char',k,'replace')}catch(e){toast(String(e.message||e));gen.disabled=false;gen.textContent='Создать характер с ИИ'}};
@@ -734,11 +741,11 @@ S.prep=arg=>{const isFav=arg==='__favs';const opt={dur:D.set.dur,mode:D.set.mode
 <h2>Пресет</h2><div class="seg" id="pre" style="--n:3">${Object.entries(PRESETS).map(([k,v])=>`<button data-v="${k}">${v.t}</button>`).join('')}<button data-v="custom">Свой</button></div><button class="btn ghost" data-go="tune">Настроить всё ползунками</button>
 <h2>Длительность</h2><div class="seg" id="dur" style="--n:5">${[10,20,30,45,60].map(v=>`<button data-v="${v}">${v} мин</button>`).join('')}</div>
 <h2>Ставка</h2><div class="tg"><span>«Продержусь без срыва»<br><small>Выиграл: награда ×2 и жетон. Проиграл: штраф ×2.</small></span><button class="sw" id="bet" role="switch" aria-label="Ставка"></button></div>
-${D.debt?`<div class="desc" style="border:1px solid var(--acc)">Сначала долг: ${Math.min(D.debt,6)} ${plural(Math.min(D.debt,6),'край','края','краёв')} из ${D.debt}.</div>`:''}
+${D.debt?`<div class="desc" style="border:1px solid var(--acc)"><b>Долг: ${D.debt}.</b> Пока он есть, краски на ${Math.round(Math.min(.5,D.debt*.05)*100)}% меньше, она злее и реже разрешает финиш. В эту сессию вплетено ${Math.min(D.debt,6)} ${plural(Math.min(D.debt,6),'край','края','краёв')} в счёт долга. Ещё гасят долг: удержание края 20+ секунд (−1) и отказ в финале (−2).</div>`:''}
 ${D.abs.on?`<div class="desc" style="border:1px solid var(--gold)">Ты на замке. Финиш в этой сессии запрещён, что бы тебе ни обещали.</div>`:''}
 <h2>Фон</h2>${sw('voice','Голос: она говорит вслух')}${sw('visual','Индикатор темпа')}${sw('vibe','Вибрация в такт')}${sw('sound','Щелчки и сигналы')}${sw('vsound','Звук у видео')}
 <button class="btn pri big" id="go" style="margin-top:22px">Начать</button></div>`;bind();
- const srcUpd=()=>{app.querySelectorAll('#src button').forEach(b=>{b.classList.toggle('on',b.dataset.v===opt.src);if(b.dataset.v==='model')b.textContent=opt.pk?nameOf(opt.pk):'Выбрать'});$('#srcd').innerHTML=esc(SRCD[opt.src])+(opt.src==='favs'?` (${likedItems().length} шт.)`:'')+(opt.src==='model'&&opt.pk?' '+chip(opt.pk):'')};
+ const srcUpd=()=>{app.querySelectorAll('#src button').forEach(b=>{b.classList.toggle('on',b.dataset.v===opt.src);if(b.dataset.v==='model')b.textContent=opt.pk?nameOf(opt.pk):'Выбрать'});$('#srcd').innerHTML=esc(SRCD[opt.src])+(opt.src==='favs'?` (${likedItems().length} шт.)`:'')+(opt.src==='model'&&opt.pk?' '+chip(opt.pk)+traits(opt.pk):'')};
  app.querySelectorAll('#src button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='model')return pickModel(k=>{opt.pk=k;opt.src='model';srcUpd()});opt.src=b.dataset.v;srcUpd()});srcUpd();
  const seg=(id,get,set,f)=>{const el=$('#'+id);const upd=()=>{el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(get())));f&&f()};el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);upd()});upd()};
  seg('mode',()=>opt.mode,v=>opt.mode=v,()=>{$('#moded').textContent=opt.mode==='game'?'Фото слегка размыто. Стираешь пальцем, краска капает, пока слушаешься. Откроешь достаточно, и она прикажет дойти до края на этом фото.':'Всё открыто сразу, фото листаются сами. Остаются команды, края, ловушки, обманы и колесо.'});
@@ -755,7 +762,13 @@ ${D.abs.on?`<div class="desc" style="border:1px solid var(--gold)">Ты на з�
   startSession(opt)}};
 S.tune=()=>{const cur=tune();
  app.innerHTML=back('Настройка игры')+`<div class="wrap"><p class="hint">Выбери пресет или двигай ползунки. Как только тронешь ползунок, включится пресет «Свой».</p><div class="seg" id="pre" style="--n:3">${Object.entries(PRESETS).map(([k,v])=>`<button data-v="${k}">${v.t}</button>`).join('')}<button data-v="custom">Свой</button></div>
-<div id="sl"></div><div style="height:30px"></div></div>`;bind();
+<div id="sl"></div><h2>Кнопки в сессии</h2><div class="seg" id="lay" style="--n:2"><button data-v="side" class="${D.set.layout==='side'?'on':''}">Сбоку колонкой</button><button data-v="bottom" class="${D.set.layout!=='side'?'on':''}">Снизу полосой</button></div>
+<div class="seg" id="hand" style="--n:2;margin-top:8px"><button data-v="left" class="${D.set.hand!=='right'?'on':''}">Под левую руку</button><button data-v="right" class="${D.set.hand==='right'?'on':''}">Под правую</button></div>
+<div class="sld"><div class="row" style="justify-content:space-between"><span>Поднять кнопки выше</span><b id="liftv">${D.set.lift||0} px</b></div><input type="range" id="lift" min="0" max="360" step="10" value="${D.set.lift||0}"></div><small>Подними, пока большой палец не будет доставать до «КРАЙ» без перехвата.</small>
+<div style="height:30px"></div></div>`;bind();
+ app.querySelectorAll('#hand button').forEach(b=>b.onclick=()=>{D.set.hand=b.dataset.v;save();app.querySelectorAll('#hand button').forEach(x=>x.classList.toggle('on',x===b))});
+ app.querySelectorAll('#lay button').forEach(b=>b.onclick=()=>{D.set.layout=b.dataset.v;save();app.querySelectorAll('#lay button').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#lift').oninput=e=>{D.set.lift=+e.target.value;$('#liftv').textContent=D.set.lift+' px';save()};
  const draw=()=>{const t=tune();app.querySelectorAll('#pre button').forEach(b=>b.classList.toggle('on',b.dataset.v===D.set.preset));
   $('#sl').innerHTML=TUNE.map(([k,l,mn,mx,st,u])=>`<div class="sld"><div class="row" style="justify-content:space-between"><span>${l}</span><b id="v_${k}">${t[k]}${u}</b></div><input type="range" min="${mn}" max="${mx}" step="${st}" value="${t[k]}" data-k="${k}"></div>`).join('');
   app.querySelectorAll('#sl input').forEach(r=>r.oninput=()=>{if(D.set.preset!=='custom'){D.tune=Object.assign({},tune());D.set.preset='custom';app.querySelectorAll('#pre button').forEach(b=>b.classList.toggle('on',b.dataset.v==='custom'))}const k=r.dataset.k,v=+r.value,def=TUNE.find(x=>x[0]===k);D.tune[k]=v;
@@ -776,26 +789,26 @@ S.spin=()=>{const opt=PEND;if(!opt)return go('prep',null,'replace');const pool=v
 
 function buildPlan(T,t,debt,tease){const ph=[];let x=30;const lo=t.bpmLo,hi=Math.max(t.bpmLo,t.bpmHi);
  ph.push({k:'go',d:30,bpm:lo,I:0,say:tease?'teaseHello':'hello'});
- for(let i=0;i<debt;i++){ph.push({k:'edge',d:Math.max(t.edgeTime,90),bpm:hi,debt:1},{k:'stop',d:Math.round(t.stopLen*rnd(.6,1.2))});x+=60}
  const nE=tease?ri(1,2):Math.round(t.edges*T/600),ed=[];for(let i=0;i<nE;i++)ed.push(T*(.2+.72*(i+Math.random()*.8)/Math.max(1,nE)));
  let ns=x+t.stopEvery*rnd(.6,1.4);
  while(x<T){const p=x/T;
-  if(ed.length&&x>=ed[0]){ed.shift();const sd=Math.round(t.stopLen*rnd(.7,1.4));ph.push({k:'edge',d:t.edgeTime,bpm:Math.round(hi*rnd(.85,1))},{k:'stop',d:sd});x+=t.edgeTime*.6+sd;ns=x+t.stopEvery*rnd(.6,1.4);for(let j=0;j<ed.length;j++)ed[j]=Math.max(ed[j],x+60+j*60);continue}
+  if(ed.length&&x>=ed[0]){ed.shift();const sd=0;ph.push({k:'edge',d:t.edgeTime,bpm:Math.round(hi*rnd(.85,1))});x+=t.edgeTime*.6+sd;ns=x+t.stopEvery*rnd(.6,1.4);for(let j=0;j<ed.length;j++)ed[j]=Math.max(ed[j],x+60+j*60);continue}
   if(x>=ns){const d=Math.max(4,Math.round(t.stopLen*rnd(.6,1.4)));ph.push({k:'stop',d});x+=d;ns=x+t.stopEvery*rnd(.6,1.4);continue}
   const I=clamp(p*.85+Math.sin(p*Math.PI*6)*.14+rnd(-.1,.1),0,1),d=ri(15,40);ph.push({k:'go',d,bpm:Math.round(lo+(hi-lo)*I),I});x+=d}
+ if(debt){const gi=ph.map((q,i)=>q.k==='go'&&i>1&&i<ph.length*.85&&ph[i-1].k!=='edge'&&ph[i+1]&&ph[i+1].k!=='edge'?i:-1).filter(i=>i>=0);const step=Math.max(1,Math.floor(gi.length/(debt+1)));for(let j=0;j<debt&&j*step+step<gi.length;j++){const i=gi[(j+1)*step];if(ph[i-1].k==='edge'||ph[i+1].k==='edge')continue;Object.assign(ph[i],{k:'edge',d:Math.max(t.edgeTime,60),bpm:hi,debt:1})}}
  ph.push(tease?{k:'deny',d:7}:{k:'wheel'});return ph}
 function buildStory(T,t){const ph=[];let x=0;const lo=t.bpmLo,hi=Math.max(t.bpmLo,t.bpmHi),add=o=>{ph.push(o);x+=o.d||0},sl=()=>Math.max(4,Math.round(t.stopLen*rnd(.6,1.3)));
  const g=(I,d)=>add({k:'go',d:d||ri(20,40),bpm:Math.round(lo+(hi-lo)*I),I});
  add({k:'chap',d:5,title:'Глава 1. Знакомство'});add({k:'go',d:30,bpm:lo,I:0,say:'hello'});g(.15,35);add(D.cards.length?{k:'card',d:25,txt:pick(D.cards)}:{k:'focus',d:30});g(.2,35);add({k:'stop',d:sl()});
  add({k:'chap',d:5,title:'Глава 2. Дразнилка'});let f=0;while(x<T*.4){g(rnd(.25,.6));if(Math.random()<.5)add({k:'stop',d:sl()});if(f<2&&Math.random()<.4){add({k:'focus',d:30});f++}if(D.cards.length&&Math.random()<.15)add({k:'card',d:25,txt:pick(D.cards)})}
- add({k:'chap',d:5,title:'Глава 3. Правила'});add({k:'go',d:15,bpm:lo,I:.2,say:'rules'});for(let i=0;i<3;i++){add({k:'edge',d:t.edgeTime,bpm:hi});add({k:'stop',d:sl()})}x-=t.edgeTime*1.5;
- add({k:'chap',d:5,title:'Глава 4. Испытание'});while(x<T*.96){g(rnd(.5,1));const r=Math.random();if(r<.3)add({k:'trap',d:ri(20,35)});else if(r<.55){add({k:'edge',d:t.edgeTime,bpm:hi});add({k:'stop',d:sl()});x-=t.edgeTime*.5}else add({k:'stop',d:sl()})}
+ add({k:'chap',d:5,title:'Глава 3. Правила'});add({k:'go',d:15,bpm:lo,I:.2,say:'rules'});for(let i=0;i<3;i++){add({k:'edge',d:t.edgeTime,bpm:hi});g(.3,20)}x-=t.edgeTime*1.5;
+ add({k:'chap',d:5,title:'Глава 4. Испытание'});while(x<T*.96){g(rnd(.5,1));const r=Math.random();if(r<.3)add({k:'trap',d:ri(20,35)});else if(r<.55){add({k:'edge',d:t.edgeTime,bpm:hi});x-=t.edgeTime*.5}else add({k:'stop',d:sl()})}
  add({k:'chap',d:5,title:'Финал'});ph.push({k:'wheel'});return ph}
 function plantTricks(s,T){const lvl=[.55,1,1.6][D.set.cun]??1,c=CH[charOf(s.opt.pk||s.opt.pa).type],base=Math.random()<.2?0:rnd(.3,1.3);s.cun=clamp(base*lvl*c.cun,0,2.4);
  const abs=s.abs,n=Math.min(7,Math.round(s.cun*rnd(.5,2.8)*Math.max(.6,T/1800))),tr=[];
- const W={fakeFin:3,close:s.mode==='game'?2*(.4+c.close):0,extend:2,fakeEnd:1,realFin:abs?0:(c===CH.kind||c===CH.flirt?1.2:.6)};
+ const W={fakeFin:3,close:s.mode==='game'?2*(.4+c.close):0,extend:2,fakeEnd:1,realFin:abs?0:(c===CH.sly?1.6:c===CH.kind||c===CH.flirt?1.2:.6)};
  for(let i=0;i<n;i++){const at=rnd(.2,.9)*T*1000;let k=wkey(W);if(k==='fakeEnd'&&at<.5*T*1000)k='fakeFin';tr.push({at,k})}
- if(!abs&&Math.random()<.12)tr.push({at:rnd(.3,.85)*T*1000,k:'realFin'});s.tricks=tr.sort((a,b)=>a.at-b.at)}
+ if(!abs&&Math.random()<(c===CH.sly?.3:.12))tr.push({at:rnd(.3,.85)*T*1000,k:'realFin'});s.tricks=tr.sort((a,b)=>a.at-b.at)}
 function plantEvents(s,T){if(s.opt.src==='story')return;const ev=[],e=s.t.events;let x=e*rnd(.7,1.3);const W={trap:2,focus:1.6,card:D.cards.length?2:0};while(x<T*.9){ev.push({at:x*1000,k:wkey(W)});x+=e*rnd(.7,1.4)}s.events=ev}
 function okImg(it){return it.kind==='img'&&!banned(it.m)}
 function okVid(it){const mx=D.set.maxVidMB?D.set.maxVidMB*1048576:Infinity;return it.kind==='vid'&&it.size<=mx&&!banned(it.m)}
@@ -838,13 +851,15 @@ function sayFor(k,key,vars={}){const c=charOf(k),ch=c.type;const fill=t=>String(
  return fill(pick(PH[ch]?.[key]||SH[key]||PH.tease[key]||[key]))}
 const say=(key,vars)=>sayFor(curPk(),key,vars);
 function startSession(opt){const t=tune(),T=opt.dur*60,tease=opt.src==='tease',story=opt.src==='story',debt=tease?0:Math.min(D.debt,6),g=makeGen(opt);
- const k0=opt.pk||opt.pa||null,c=CH[charOf(k0).type],motd=!!D.motd.k&&(opt.pk===D.motd.k||opt.pa===D.motd.k||opt.pb===D.motd.k);
- sess={opt,t,abs:D.abs.on||tease,mode:opt.mode||'game',plan:story?buildStory(T,t):buildPlan(T,t,debt,tease),i:0,phT:0,el:0,edges:0,holds:0,holdMax:0,debtPaid:0,paint:Math.min(100,t.paintStart*c.ps+(D.bonusPaint||0)),mood:c.mood,lie:0,lieT:60000,paused:false,lt:performance.now(),q:[],frame:null,hist:[],hp:-1,gen:g.img,vgen:g.vid,reward:0,respins:0,trick:null,tricks:[],events:[],extendNext:false,persons:new Set(),waitT:0,lastPk:k0,frames:0,wheel:false,begs:0,begT:-1e9,score:{},tok:0,ai:{},lastScratch:0,motd,focus:null,nextHalf:false,hold:null,restT:0,predDone:false,memSaid:false};
+ let t2=t;const k0=opt.pk||opt.pa||null,c=CH[charOf(k0).type],ct=charOf(k0).type;if(ct==='tease')t2=Object.assign({},t,{stopEvery:t.stopEvery*.7});motd=!!D.motd.k&&(opt.pk===D.motd.k||opt.pa===D.motd.k||opt.pb===D.motd.k);
+ const dp=Math.min(.5,(D.debt||0)*.05);
+ sess={opt,t,dp,abs:D.abs.on||tease,mode:opt.mode||'game',plan:story?buildStory(T,t2):buildPlan(T,t2,debt,tease),i:0,phT:0,el:0,edges:0,holds:0,holdMax:0,debtPaid:0,paint:Math.min(100,t.paintStart*c.ps*(1-dp)+(D.bonusPaint||0)),mood:Math.max(5,c.mood-(D.debt||0)*3),lie:0,lieT:60000,paused:false,lt:performance.now(),q:[],frame:null,hist:[],hp:-1,gen:g.img,vgen:g.vid,reward:0,respins:0,trick:null,tricks:[],events:[],extendNext:false,persons:new Set(),waitT:0,lastPk:k0,frames:0,wheel:false,begs:0,begT:-1e9,score:{},tok:0,ai:{},lastScratch:0,motd,focus:null,nextHalf:false,hold:null,restT:0,predDone:false,memSaid:false};
+ if(ct==='domme'&&!tease&&!story)sess.plan.splice(1,0,{k:'edge',d:t.edgeTime,bpm:t.bpmHi,ritual:1});sess.lastAct=performance.now();sess.peekT=rnd(50,100)*1000;sess.flipT=rnd(50,90)*1000;sess.dealT=rnd(150,260)*1000;
  D.bonusPaint=0;plantTricks(sess,T);plantEvents(sess,T);if(opt.pk)markSeen(opt.pk);save();
  if(AI.on()){const ks=opt.pa?[opt.pa,opt.pb]:k0?[k0]:[];const me=sess;ks.forEach(k=>aiSession(k).then(l=>{if(me===sess&&l)sess.ai[k]=l}).catch(e=>console.warn('AI',e)))}
  go('play')}
 S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
- app.innerHTML=`<div class="play ${D.set.visual?'':'novis'} ${D.set.hand==='right'?'rh':''}" id="play"><div class="stage" id="stage"><canvas id="cv"></canvas></div><div class="veil"></div>
+ app.innerHTML=`<div class="play ${D.set.visual?'':'novis'} ${D.set.hand==='right'?'rh':''} ${D.set.layout==='side'?'side':''}" id="play" style="--lift:${D.set.lift||0}px"><div class="stage" id="stage"><canvas id="cv"></canvas></div><div class="veil"></div>
 <div class="cmd" id="cmd"><b id="ct"></b><small id="cs"></small></div>
 <div class="pulse" id="pulse"></div><div class="track off" id="trk"><i></i></div><div class="ld" id="ld">Загрузка…</div>
 <div class="quote" id="qt" hidden></div><div class="fake" id="fake" hidden></div><div class="wov" id="wov" hidden></div>
@@ -852,8 +867,8 @@ S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
 <div class="dock"><div class="info"><div class="sbar"><span class="pill" id="mood"></span><span class="pill" id="ops"></span></div><div class="cap" id="cap"></div></div>
 <div class="ctl"><button class="holdb" id="hb"><b>КРАЙ</b><small>держи</small></button><div class="btns"><button class="ic" id="pv" aria-label="Назад">‹</button><button class="ic" id="nx" aria-label="Вперёд">›</button><button class="ic" id="lk" aria-label="Лайк">♡</button><button class="ic beg" id="bg">Молю</button><button class="ic fin" id="fin">Финиш</button><button class="ic" id="pp" aria-label="Пауза">⏸</button></div></div></div></div>`;bind();
  $('#px').onclick=()=>history.back();$('#pp').onclick=()=>setPause(!s.paused);
- $('#lk').onclick=()=>{if(!s.frame)return;const on=toggleLike(s.frame.it);$('#lk').textContent=on?'♥':'♡';if(on&&Math.random()<.4)cmd(say('noticeLike'),'',true)};
- $('#nx').onclick=()=>{if(s.mode==='game'&&s.frame&&!s.frame.full&&!s.frame.vid&&s.hp===s.hist.length-1){moodAdd(-2);if(Math.random()<.25)cmd(say('noticeSkip'),'',true)}if(!nav(1))toast('Следующее ещё грузится…')};
+ $('#lk').onclick=()=>{if(!s.frame)return;const on=toggleLike(s.frame.it);$('#lk').textContent=on?'♥':'♡';s.lastAct=performance.now();if(on&&curCh()==='flirt'){addPaint(10);moodAdd(5);cmd(say('noticeLike'),'+10% краски: она любит комплименты',true)}else if(on&&Math.random()<.4)cmd(say('noticeLike'),'',true)};
+ $('#nx').onclick=()=>{s.lastAct=performance.now();if(curCh()==='kind'&&s.hp===s.hist.length-1){moodAdd(-8);cmd(say('jealous'),'Она ревнует',true)}else if(s.mode==='game'&&s.frame&&!s.frame.full&&!s.frame.vid&&s.hp===s.hist.length-1){moodAdd(-2);if(Math.random()<.25)cmd(say('noticeSkip'),'',true)}if(!nav(1))toast('Следующее ещё грузится…')};
  $('#pv').onclick=()=>{if(!nav(-1))toast('Это первое фото')};
  $('#fin').onclick=finishPress;$('#bg').onclick=begPress;
  const hb=$('#hb');hb.oncontextmenu=e=>e.preventDefault();
@@ -884,7 +899,7 @@ function enterPhase(){const s=sess,p=phase(),pl=$('#play');if(!pl)return;
  if(p.k!=='focus'&&s.focus){s.focus=null;drawFrame()}
  const tempoOn=D.set.visual||D.set.sound||D.set.vibe;
  if(p.k==='stop'){cmd(say('stop'),'',true,'stop');Tempo.alert('stop');if(!p.cut&&Math.random()<.25)weakStrike()}
- else if(p.k==='edge'){cmd(p.debt?say('debt'):say('edge'),p.debt?'Долг: осталось '+D.debt:'Зажми «КРАЙ», когда дойдёшь',true,'edge');Tempo.alert('edge')}
+ else if(p.k==='edge'){cmd(p.debt?say('debt'):p.ritual?say('ritual'):say('edge'),p.debt?'Это в счёт долга':'Зажми «КРАЙ», когда дойдёшь',true,'edge');Tempo.alert('edge')}
  else if(p.k==='trap'){cmd('УСПЕЙ ДО КРАЯ',p.d+' с',true,'edge');Tempo.alert('edge')}
  else if(p.k==='fin'){cmd('ФИНИШ РАЗРЕШЁН','Осталось '+p.d+' с',true,'fin');Tempo.alert('fin')}
  else if(p.k==='deny'){cmd(say('finNo'),s.abs?say('abs'):'',true,'stop');Tempo.alert('stop')}
@@ -893,11 +908,11 @@ function enterPhase(){const s=sess,p=phase(),pl=$('#play');if(!pl)return;
   s.focus=f&&!f.vid?{it:f.it,x,y,r:.17}:null;drawFrame();cmd(say('focus'),'30 с · только сюда',true,'edge');Tempo.alert('go')}
  else if(p.k==='card'){cmd(String(p.txt||'').replace(/\{n\}/g,nameOf(curPk())),'',true,'card');Tempo.alert('go')}
  else{let t=say(p.say||(p.I<.35?'slow':p.I>.7?'fast':'go'));if(p.say==='hello'&&!s.memSaid){s.memSaid=true;const m=memLine(curPk());if(m&&Math.random()<.85)t=m}cmd(t,tempoOn&&p.bpm?p.bpm+' уд/мин':'',true);Tempo.alert('go')}}
-function nextPhase(){const s=sess,p=phase();if(p.k==='stop'&&!p.cut){addPaint(6);moodAdd(2)}if(['stop','edge','trap','deny','chap'].includes(p.k)){s.restT=performance.now();s.predDone=false}s.i=Math.min(s.i+1,s.plan.length-1);s.phT=0;enterPhase()}
+function nextPhase(){const s=sess,p=phase();if(p.k==='stop'&&!p.cut){addPaint(curCh()==='kind'?12:6);moodAdd(2)}if(['stop','edge','trap','deny','chap'].includes(p.k)){s.restT=performance.now();s.predDone=false}s.i=Math.min(s.i+1,s.plan.length-1);s.phT=0;enterPhase()}
 function insertNext(arr){sess.plan.splice(sess.i+1,0,...arr)}
 function phaseTimeout(){const s=sess,p=phase();
  if(p.k==='stop'&&s.extendNext){s.extendNext=false;const a=ri(10,25);p.d+=a;cmd(say('extend',{s:a}),'',true,'stop');Tempo.alert('stop');return}
- if(p.k==='edge'){if(!p.debt&&CH[curCh()].close>.25&&s.frame&&recover(s.frame,1))cmd(say('missed'),'Часть кадра снова закрыта',true);moodAdd(-4);return nextPhase()}
+ if(p.k==='edge'){const st=curCh()==='strict'&&!p.debt;if(st)D.debt++;if(!p.debt&&CH[curCh()].close>.25&&s.frame&&recover(s.frame,1))cmd(say('missed'),'Часть кадра снова закрыта'+(st?' · +1 в долг':''),true);else if(st)cmd(say('missed'),'+1 в долг',true);moodAdd(-4);return nextPhase()}
  if(p.k==='trap'){s.paint=0;moodAdd(-8);const hard=s.t.stopLen>=30;if(hard)D.debt++;nextPhase();cmd(say('trapFail'),s.mode==='game'?'Краска сгорела'+(hard?' · +1 в долг':''):(hard?'+1 в долг':''),true,'stop');updPaint();return}
  if(p.k==='focus'){s.focus=null;addPaint(10);moodAdd(3);drawFrame();return nextPhase()}
  if(p.k==='fin')return endSession(p.fake?'denied':'held');
@@ -906,7 +921,12 @@ function phaseTimeout(){const s=sess,p=phase();
 function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=performance.now();return}const n=performance.now(),dt=n-s.lt;s.lt=n;if(s.paused||!$('#panic').hidden||s.wheel)return;
  s.el+=dt;const pk=curPk();if(pk)lg(pk,'min',dt/60000);D.st.minutes+=dt/60000;if(n-(s.saved||0)>10000){s.saved=n;save()}
  const T=s.opt.dur*60000;$('#pb').style.width=Math.min(100,s.el/T*100)+'%';
- s.lieT-=dt;if(s.lieT<=0){s.lieT=rnd(90,180)*1000;s.lie=Math.random()<s.cun*.4?rnd(-35,35):0;updMood()}
+ s.lieT-=dt;if(s.lieT<=0){s.lieT=rnd(90,180)*1000;s.lie=curCh()!=='strict'&&Math.random()<s.cun*.4?rnd(-35,35):0;updMood()}
+ if(!s.hold&&!s.trick&&phase().k==='go'){const ch=curCh(),pp=phase();
+  if(ch==='flirt'&&n-Math.max(s.lastAct,s.lastScratch||0)>60000){s.lastAct=n;moodAdd(-6);cmd(say('ignore'),'Она хочет внимания: лайк, край или стирание',true)}
+  if(ch==='tease'&&s.mode==='game'&&(s.peekT-=dt)<=0){s.peekT=rnd(60,120)*1000;const f=s.frame;if(f&&f.cover&&!f.full){f.peek=n+1800;drawFrame();setTimeout(drawFrame,1850);cmd(say('peek'),'',true)}}
+  if(ch==='brat'&&(s.flipT-=dt)<=0){s.flipT=rnd(50,90)*1000;if(Math.random()<.5){pp.bpm=ri(s.t.bpmLo,s.t.bpmHi);Tempo.set(pp.bpm);cmd(say('flip'),pp.bpm+' уд/мин',true)}}
+  if(ch==='sly'&&s.mode==='game'&&(s.dealT-=dt)<=0){s.dealT=rnd(200,320)*1000;setPause(true);ask('Сделка: +35% краски прямо сейчас. Но +2 края в долг. Согласен?','Беру','Нет').then(y=>{if(!sess)return;if(y){addPaint(35);D.debt+=2;save();cmd('Договорились. Не забудь, ты должен.','+35% краски · +2 в долг',true)}else{cmd('Как хочешь. Предложение не повторится. Наверное.','',true)}setPause(false)});return}}
  if(s.hold){const hs=(n-s.hold.t0)/1000;$('#cs').textContent='На краю: '+hs.toFixed(0)+' с · отпусти, когда отступит';$('#clk').textContent=fmtT(s.el);
   if(hs>8&&!s.hold.l1){s.hold.l1=1;cmd(say('holdLong'),'',true,'edge')}if(hs>30&&!s.hold.l2){s.hold.l2=1;cmd(pick(['Хватит. Отпускай.','Достаточно. Отпусти.']),'',true,'stop')}return}
  const tr=s.trick;
@@ -918,7 +938,7 @@ function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=p
  else if(s.tricks.length&&s.el>=s.tricks[0].at&&phase().k==='go'){runTrick(s.tricks.shift());return}
  else if(s.events.length&&s.el>=s.events[0].at&&phase().k==='go'){const e=s.events.shift();insertNext([e.k==='trap'?{k:'trap',d:ri(20,35)}:e.k==='focus'?{k:'focus',d:30}:{k:'card',d:25,txt:pick(D.cards)}]);return nextPhase()}
  s.phT+=dt;const p=phase();
- if(s.mode==='game'&&!['stop','deny','chap','fin'].includes(p.k)){const m=s.t.paintRate*CH[curCh()].rate*(.6+s.mood/100)*(s.motd?1.3:1);s.paint=Math.min(100,s.paint+m*dt/1000);if((s.pt=(s.pt||0)+dt)>1000){s.pt=0;updPaint()}}
+ if(s.mode==='game'&&!['stop','deny','chap','fin'].includes(p.k)){const m=s.t.paintRate*CH[curCh()].rate*(.6+s.mood/100)*(s.motd?1.3:1)*(1-s.dp);s.paint=Math.min(100,s.paint+m*dt/1000);if((s.pt=(s.pt||0)+dt)>1000){s.pt=0;updPaint()}}
  if(p.k==='fin'&&p.fake&&s.phT>=p.reveal*1000){$('#fin').classList.remove('go');insertNext([{k:'stop',d:ri(15,25),cut:1},s.respins<3?{k:'wheel'}:{k:'deny',d:7}]);nextPhase();cmd(say('test'),'Стоп.',true,'stop');return}
  if(p.k==='go'&&s.restT&&!s.predDone){const k=curPk(),pp=D.tmP[k],avg=pp&&pp.n>=3?pp.s/pp.n:D.tm.n>=3?D.tm.s/D.tm.n:0,since=n-s.restT;
   if(avg&&since>avg*.72){s.predDone=true;const r=Math.random();if(r<.4){cmd(say('predict',{s:Math.max(5,Math.round((avg-since)/1000))}),'',true,'edge');return}if(r<.75){insertNext([{k:'stop',d:Math.max(6,Math.round(s.t.stopLen*rnd(.5,1))),pre:1}]);nextPhase();cmd(say('preStop'),'',true,'stop');return}}}
@@ -926,9 +946,9 @@ function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=p
  const rem=p.d?Math.ceil(p.d-s.phT/1000):0;
  $('#clk').textContent=p.k==='fin'?fmtT(p.d*1000-s.phT):fmtT(s.el);
  if(p.k==='fin')$('#cs').textContent='Осталось '+rem+' с';
- if(p.k==='stop'||p.k==='trap')$('#cs').textContent=rem+' с';
+ if(p.k==='stop'||p.k==='trap')$('#cs').textContent=p.k==='stop'&&curCh()==='cold'?'…':rem+' с';
  if(p.k==='focus')$('#cs').textContent=rem+' с · только сюда';
- if(p.k==='edge'&&!p.debt)$('#cs').textContent=(p.fe?'Прямо на этом фото · ':'')+'зажми «КРАЙ» · '+rem+' с';
+ if(p.k==='edge')$('#cs').textContent=(p.debt?'В счёт долга · ':p.fe?'Прямо на этом фото · ':'')+rem+' с';
  frames(n)}
 function frames(n){const s=sess,f=s.frame,p=phase();
  if(!f){if(!nav(1))loadInd();return}
@@ -937,7 +957,7 @@ function frames(n){const s=sess,f=s.frame,p=phase();
  if(f.vid){const v=$('#stage video');due=!v||v.ended||age>60000}
  else if(f.done&&p.k!=='edge'&&p.k!=='trap')due=true;
  else if(f.full&&n-f.full>Math.max(6000,sl))due=true;
- else if(s.mode==='game'&&p.k==='go'&&!f.edgeAsked&&revOf(f)>=CH[curCh()].thr){f.edgeAsked=true;insertNext([{k:'edge',d:s.t.edgeTime,bpm:s.t.bpmHi,fe:1},{k:'stop',d:Math.max(5,Math.round(s.t.stopLen*rnd(.6,1.2)))}]);return nextPhase()}
+ else if(s.mode==='game'&&p.k==='go'&&!f.edgeAsked&&revOf(f)>=CH[curCh()].thr){f.edgeAsked=true;insertNext([{k:'edge',d:s.t.edgeTime,bpm:s.t.bpmHi,fe:1}]);return nextPhase()}
  else if(s.mode==='game'){if(n-Math.max(f.viewAt||f.shownAt,s.lastScratch||0)>sl*2.5)due=true}
  else if(age>sl)due=true;
  if(age>300000&&p.k!=='edge')due=true;
@@ -977,7 +997,7 @@ function drawFrame(){if(drawReq)return;drawReq=requestAnimationFrame(()=>{drawRe
 function drawNow(){const s=sess,f=s&&s.frame,cv=$('#cv');if(!f||f.vid||!cv)return;const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(2,devicePixelRatio||1);
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
  const im=f.img,r=Math.min(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r,x=(W-w)/2,y=(H-h)/2;f.r={x,y,w,h};
- g.drawImage(im,x,y,w,h);if(f.cover&&!f.full)g.drawImage(f.cover,x,y,w,h);
+ g.drawImage(im,x,y,w,h);if(f.cover&&!f.full&&!(f.peek>performance.now()))g.drawImage(f.cover,x,y,w,h);
  const fc=s.focus;if(fc&&fc.it===f.it){g.save();g.fillStyle='rgba(0,0,0,.75)';g.beginPath();g.rect(0,0,W,H);g.arc(x+fc.x*w,y+fc.y*h,fc.r*w,0,Math.PI*2,true);g.fill('evenodd');g.strokeStyle='#ffc04d';g.lineWidth=2;g.beginPath();g.arc(x+fc.x*w,y+fc.y*h,fc.r*w,0,Math.PI*2);g.stroke();g.restore()}}
 function scratch(e){const s=sess,f=s&&s.frame;if(!f||f.vid||!f.cover||f.full||!f.r||s.wheel)return;const b=$('#cv').getBoundingClientRect(),px=(e.clientX-b.left-f.r.x)/f.r.w,py=(e.clientY-b.top-f.r.y)/f.r.h;if(px<0||py<0||px>1||py>1)return;
  if(s.paint<.5){if(performance.now()-(s.npT||0)>2500){s.npT=performance.now();cmd(pick(['Краска кончилась. Заслужи.','Сначала послушание. Потом смотреть.','Хочешь больше? Слушайся.']),'Краска капает, пока ты слушаешься',true)}return}
@@ -987,34 +1007,37 @@ function holdStart(){const s=sess;if(!s||s.wheel||s.trick?.k==='fakeEnd'||s.hold
  if(['stop','deny','chap'].includes(p.k)){cmd(pick(['Сказала же: стоп.','Руки прочь. Сейчас пауза.','Какой край? Стоп!']),'',true,'stop');return}
  const n=performance.now();s.hold={t0:n,p:p.k};const f=s.frame;if(f)recEdge(f.it,n-(f.viewAt||f.shownAt));
  const dt=n-(s.restT||n);if(dt>3000&&dt<900000){D.tm.n++;D.tm.s+=dt;const k=curPk();if(k){const x=D.tmP[k]||(D.tmP[k]={n:0,s:0});x.n++;x.s+=dt}}
- Tempo.set(0);$('#hb').classList.add('on');cmd(say('hold'),'Держи, пока ты на краю',true,'edge');Tempo.vib([40,30,40])}
+ s.lastAct=n;Tempo.set(0);$('#hb').classList.add('on');cmd(say('hold'),'Держи, пока ты на краю',true,'edge');Tempo.vib([40,30,40])}
 function holdEnd(){const s=sess;if(!s||!s.hold)return;const dur=(performance.now()-s.hold.t0)/1000;s.hold=null;$('#hb').classList.remove('on');
  if(dur<.7){cmd('Зажми и держи, пока ты на краю','Короткое нажатие не считается',true);const p=phase();Tempo.set(['stop','deny','chap'].includes(p.k)?0:(p.bpm||0));return}
  edgeDone(dur)}
 function edgeDone(dur){const s=sess,p=phase(),f=s.frame;s.edges++;s.holds+=dur;s.holdMax=Math.max(s.holdMax,dur);D.wk.hold=(D.wk.hold||0)+dur;lg(curPk(),'e',1);if(f)s.score[f.it.m]=(s.score[f.it.m]||0)+1;capText();
  if(p.debt){D.debt=Math.max(0,D.debt-1);s.debtPaid++}
  if(s.abs&&Math.random()<.3)showQuote();
- const long=dur>=8,short=dur<3;if(dur>=30)ach('hold30');
- if(s.trick?.k==='fin'||p.k==='fin'){cmd(say(long?'holdLong':'edgeDone'),'',true);return}
- if(p.k==='trap'){const o=wkey({tok:1,paint:s.mode==='game'?2:0,xp:1});moodAdd(6);insertNext([{k:'stop',d:Math.max(5,Math.round(s.t.stopLen*.8)),cut:1}]);nextPhase();
-  if(o==='tok'){D.tok++;s.tok++}else if(o==='paint')addPaint(30);else xp(25);cmd(say('trapOk'),o==='tok'?'+1 жетон':o==='paint'?'+30% краски':'+25 XP',true,'edge');save();return}
+ const long=dur>=8,short=dur<3;if(dur>=30)ach('hold30');if(dur>=20&&D.debt>0&&!p.debt){D.debt--;s.debtPaid++;toast('Долгое удержание: −1 к долгу')}
+ if(s.trick?.k==='fin'||p.k==='fin'){cmd(say(long?'holdLong':'edgeDone'),'',true);resumeTempo();return}
+ if(p.k==='trap'){const o=wkey({tok:1,paint:s.mode==='game'?2:0,xp:1}),mu=curCh()==='tease'?2:1;moodAdd(6);nextPhase();
+  if(o==='tok'){D.tok+=mu;s.tok+=mu}else if(o==='paint')addPaint(30*mu);else xp(25*mu);cmd(say('trapOk'),(o==='tok'?'+'+mu+' жетон':o==='paint'?'+'+30*mu+'% краски':'+'+25*mu+' XP')+(mu>1?' · двойная награда':''),true,'edge');resumeTempo();save();return}
  const good=p.k==='edge'&&(p.fe||p.debt||!f)||(f&&revOf(f)>=CH[curCh()].thr*.9);let sub='';
  if(good&&f&&!f.vid){const o=wkey({half:s.mode==='game'?3:0,tok:1.2,vid:1.5,paint:s.mode==='game'?3:0,xp:s.mode==='game'?0:2});f.done=true;moodAdd(long?8:5);
   if(o==='half'){s.nextHalf=true;sub='Следующее фото откроется наполовину'}else if(o==='tok'){D.tok++;s.tok++;sub='+1 жетон'}else if(o==='vid'){s.reward++;sub='Скоро видео-награда'}else if(o==='paint'){addPaint(30);sub='+30% краски'}else{xp(20);sub='+20 XP'}}
  else{addPaint(long?15:8);moodAdd(p.k==='edge'?4:1)}
  if(long&&s.mode==='game')addPaint(10);
- if(p.k==='go'||p.k==='focus'||p.k==='card')insertNext([{k:'stop',d:Math.max(5,Math.round(s.t.stopLen*rnd(.7,1.3)))}]);
- nextPhase();cmd(short?say('holdShort'):say(long?'holdLong':'edgeDone'),sub||(long?`Держал ${Math.round(dur)} с`:''),true,'stop');save()}
+ if(long&&curCh()==='domme'){addPaint(20);xp(30);sub=(sub?sub+' · ':'')+'Госпожа довольна: двойная награда'}
+ if(curCh()==='brat'&&Math.random()<.15){D.tok++;s.tok++;toast(say('gift'))}
+ if(p.k==='edge')nextPhase();else resumeTempo();s.restT=performance.now();s.predDone=false;
+ cmd(short?say('holdShort'):say(long?'holdLong':'edgeDone'),sub||(long?`Держал ${Math.round(dur)} с`:''),true,'edge');save()}
+function resumeTempo(){const s=sess;if(!s)return;const p=phase();Tempo.set(['stop','deny','chap'].includes(p.k)?0:(p.bpm||(p.k==='trap'?s.t.bpmHi:s.t.bpmLo)))}
 function begPress(){const s=sess;if(!s||s.wheel||s.trick||s.hold)return;const n=performance.now();if(n-s.begT<45000)return cmd(pick(['Рано. Я сказала: жди.','Опять? Подожди.','Не так часто.']),'',true);s.begT=n;s.begs++;
- const p=clamp(s.mood/100*.7*CH[curCh()].beg/(1+(s.begs-1)*.35),.03,.8);if(s.abs)showQuote();
+ const p=clamp(s.mood/100*.7*CH[curCh()].beg/(1+(s.begs-1)*.35)*(curCh()==='domme'?.4:1),.03,.8);if(s.abs)showQuote();
  if(Math.random()<p){const o=wkey({paint:s.mode==='game'?4:0,tok:1.2,fin:1});moodAdd(-2);
   if(o==='paint'){addPaint(35);cmd(say('begYes'),'+35% краски',true)}
   else if(o==='tok'){D.tok++;s.tok++;cmd(say('begYes'),'+1 жетон',true)}
-  else{const w=Math.max(8,Math.min(20,s.t.finWin))*1000;s.trick={k:'fin',fake:s.abs||Math.random()<Math.min(.6,s.cun*.35),end:s.el+w,reveal:s.el+w*rnd(.3,.8)};Tempo.set(0);cmd('ФИНИШ РАЗРЕШЁН','Осталось '+Math.round(w/1000)+' с',true,'fin');$('#fin').classList.add('go');Tempo.alert('fin')}}
- else{const o=wkey({mock:3,burn:s.mode==='game'?2:0,edges:2,debt:s.begs>3?2:0});moodAdd(-5);
+  else{const w=Math.max(8,Math.min(20,s.t.finWin))*1000;s.trick={k:'fin',fake:s.abs||Math.random()<Math.min(.6,s.cun*.35),end:s.el+w,reveal:s.el+Math.max(6000,w*rnd(.45,.85))};Tempo.set(0);cmd('ФИНИШ РАЗРЕШЁН','Осталось '+Math.round(w/1000)+' с',true,'fin');$('#fin').classList.add('go');Tempo.alert('fin')}}
+ else{const o=wkey({mock:3,burn:s.mode==='game'?2:0,edges:2,debt:s.begs>3||curCh()==='bitch'?2:0});moodAdd(curCh()==='domme'?-10:-5);
   if(o==='mock')cmd(say('begNo'),'',true);
   else if(o==='burn'){s.paint=0;updPaint();cmd(say('begNo'),'Краска сгорела',true,'stop')}
-  else if(o==='edges'){insertNext([{k:'edge',d:s.t.edgeTime,bpm:s.t.bpmHi},{k:'stop',d:Math.max(5,s.t.stopLen)}]);nextPhase();cmd(say('begNo'),'Сначала край. Потом поговорим.',true,'edge')}
+  else if(o==='edges'){insertNext([{k:'edge',d:s.t.edgeTime,bpm:s.t.bpmHi}]);nextPhase();cmd(say('begNo'),'Сначала край. Потом поговорим.',true,'edge')}
   else{D.debt++;cmd(say('begNo'),'+1 в долг. За наглость.',true,'stop')}}
  save()}
 function runTrick(t){const s=sess;
@@ -1022,17 +1045,20 @@ function runTrick(t){const s=sess;
   f.innerHTML=`<h1 style="font-size:36px;color:var(--gold)">Сессия окончена</h1><p class="hint">${esc(fl)}</p><div class="kv"><div><b>${Math.round(s.el/60000)}</b><small>минут</small></div><div><b>${s.edges}</b><small>на краю</small></div><div><b>+${Math.round(s.el/30000)+s.edges*15}</b><small>XP</small></div></div><button class="btn ghost" style="opacity:.6">На главную</button>`;return}
  if(t.k==='extend'){s.extendNext=true;return}
  if(t.k==='close'){if(s.frame&&recover(s.frame,ri(1,2)))cmd(say('close'),'',true);return}
- if(t.k==='fakeFin'||t.k==='realFin'){const w=Math.max(8,Math.min(25,s.t.finWin*rnd(.4,.8)))*1000;s.trick={k:'fin',fake:t.k==='fakeFin'||s.abs,end:s.el+w,reveal:s.el+w*rnd(.3,.8)};Tempo.set(0);cmd('ФИНИШ РАЗРЕШЁН','Осталось '+Math.round(w/1000)+' с',true,'fin');$('#fin').classList.add('go');Tempo.alert('fin')}}
+ if(t.k==='fakeFin'||t.k==='realFin'){const w=Math.max(12,Math.min(30,s.t.finWin*rnd(.5,.9)))*1000;s.trick={k:'fin',fake:t.k==='fakeFin'||s.abs,end:s.el+w,reveal:s.el+Math.max(6000,w*rnd(.45,.85))};Tempo.set(0);cmd('ФИНИШ РАЗРЕШЁН','Осталось '+Math.round(w/1000)+' с',true,'fin');$('#fin').classList.add('go');Tempo.alert('fin')}}
 async function finishPress(){const s=sess;if(!s||s.wheel)return;const p=phase(),tr=s.trick;
- if(tr&&tr.k==='fin')return endSession(tr.fake?'caught':'finished');
- if(p.k==='fin')return endSession(p.fake?'caught':'finished');
+ if(tr&&tr.k==='fin'){if(tr.fake)return punish(false);return endSession('finished')}
+ if(p.k==='fin'){if(p.fake)return punish(true);return endSession('finished')}
  setPause(true);const y=await ask(s.abs?'Ты на замке. Финиш сейчас значит срыв: замок откроется, долг +5.':'Финиш не разрешён. Это срыв: долг +5 краёв.','Да, сорвался','Нет, держусь',absQuote());
  if(!sess)return;if(y)endSession('lose');else setPause(false)}
+function punish(fromWheel){const s=sess,t=s.t;s.trick=null;s.caught=(s.caught||0)+1;D.debt+=2;moodAdd(-12);s.paint=0;updPaint();ach('caught');$('#fin').classList.remove('go');
+ const hb=Math.min(260,Math.round(t.bpmHi*1.15));const a=[{k:'go',d:35,bpm:hb,I:1,say:'punish'},{k:'edge',d:t.edgeTime,bpm:hb},{k:'go',d:25,bpm:hb,I:1,say:'punish'},{k:'edge',d:t.edgeTime,bpm:hb}];if(fromWheel)a.push({k:'wheel'});
+ insertNext(a);nextPhase();cmd(say('caught'),'Наказание: темп вверх, 2 края, +2 к долгу, краска сгорела',true,'stop');Tempo.alert('stop');save()}
 const SEC=[['yes','Можно'],['no','Отказ'],['more','+3 края'],['later','Позже'],['win','Окно 15 с'],['no','Отказ'],['more','+2 края'],['later','Позже']];
 const SC={yes:'#3ddc97',no:'#ff3d6e',more:'#ffc04d',later:'#6aa8ff',win:'#b58cff'};
 function decide(){const s=sess,c=CH[curCh()],r=s.respins;
- const w={yes:c.fin*(1+Math.min(s.edges,10)*.04)*(r>=2?1.6:1)*(.5+s.mood/100),win:.1,no:.32*(1+s.cun*.25),more:r<2?.22:0,later:r<2?.16:0};
- const o=wkey(w),fake=(o==='yes'||o==='win')&&(s.abs||Math.random()<Math.min(.55,s.cun*.3)),rig=(o==='no'||o==='later')&&Math.random()<Math.min(.6,.15+s.cun*.3);return{o,fake,rig}}
+ const w={yes:c.fin*(1+Math.min(s.edges,10)*.04)*(r>=2?1.6:1)*(.5+s.mood/100)*(1-s.dp),win:.1,no:.32*(1+s.cun*.25),more:r<2?.22:0,later:r<2?.16:0};
+ const o=wkey(w),fake=(o==='yes'||o==='win')&&(s.abs||Math.random()<Math.min(.55,s.cun*.3)),rig=curCh()!=='cold'&&(o==='no'||o==='later')&&Math.random()<Math.min(.6,.15+s.cun*.3);return{o,fake,rig}}
 function showWheel(){const s=sess;s.wheel=true;Tempo.set(0);if(s.opt.src==='battle'){const a=s.opt.pa,b=s.opt.pb;s.wheelPk=(s.score[a]||0)>=(s.score[b]||0)?a:b}
  const ov=$('#wov');ov.hidden=false;let rot=0;const wl=say('wheel');speak(wl);
  ov.innerHTML=`<div class="wtitle">${s.opt.src==='battle'?esc(nameOf(s.wheelPk))+' ведёт и решает:<br>':''}${esc(wl)}</div><div class="wheel"><svg viewBox="-110 -110 220 220" id="wsvg">${SEC.map((x,i)=>`<path d="${arc(0,0,0,104,i*Math.PI/4,(i+1)*Math.PI/4)}" fill="${SC[x[0]]}" stroke="#0f0b12" stroke-width="2"/><text transform="rotate(${i*45+22.5}) translate(0,-66)${i>=2&&i<=5?' rotate(180)':''}" text-anchor="middle" dominant-baseline="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="11" fill="#120a10">${x[1]}</text>`).join('')}<circle r="14" fill="#0f0b12" stroke="#fff3" stroke-width="2"/></svg><div class="ptr"></div></div><div class="wres" id="wr"></div><button class="btn pri big" id="wsp" style="max-width:360px">Крутить</button>`;
@@ -1046,9 +1072,9 @@ function showWheel(){const s=sess;s.wheel=true;Tempo.set(0);if(s.opt.src==='batt
 function wheelDone(d,fi){const s=sess;if(!s)return;$('#wr').textContent=SEC[fi][1];speak(SEC[fi][1]);Tempo.alert(d.o==='yes'||d.o==='win'?'fin':d.o==='no'?'stop':'go');
  setTimeout(()=>{if(!sess)return;$('#wov').hidden=true;s.wheel=false;s.respins++;s.lt=performance.now();const t=s.t;
   if(d.o==='no'){insertNext([{k:'deny',d:7}]);return nextPhase()}
-  if(d.o==='yes')insertNext([{k:'fin',d:t.finWin,fake:d.fake,reveal:t.finWin*rnd(.2,.75)}]);
-  else if(d.o==='win')insertNext([{k:'fin',d:15,fake:d.fake,reveal:rnd(5,11)}]);
-  else if(d.o==='more'){const n=+SEC[fi][1].match(/\d/)[0],a=[];for(let i=0;i<n;i++)a.push({k:'edge',d:t.edgeTime,bpm:t.bpmHi},{k:'stop',d:Math.max(5,Math.round(t.stopLen*rnd(.6,1.1)))});a.push({k:'wheel'});insertNext(a)}
+  if(d.o==='yes')insertNext([{k:'fin',d:Math.max(12,t.finWin)*(curCh()==='bitch'?1.5:1),fake:d.fake,reveal:Math.max(6,Math.max(12,t.finWin)*rnd(.45,.85))}]);
+  else if(d.o==='win')insertNext([{k:'fin',d:15,fake:d.fake,reveal:rnd(7,12)}]);
+  else if(d.o==='more'){const n=+SEC[fi][1].match(/\d/)[0],a=[];for(let i=0;i<n;i++)a.push({k:'edge',d:t.edgeTime,bpm:t.bpmHi},{k:'go',d:ri(10,20),bpm:t.bpmLo,I:.2});a.push({k:'wheel'});insertNext(a)}
   else{const a=[];let x=0;while(x<rnd(120,220)){const d1=ri(20,40);a.push({k:'go',d:d1,bpm:ri(t.bpmLo,t.bpmHi),I:Math.random()});x+=d1;if(Math.random()<.35){const d2=Math.max(5,Math.round(t.stopLen*rnd(.6,1.1)));a.push({k:'stop',d:d2});x+=d2}}a.push({k:'wheel'});insertNext(a)}
   nextPhase()},1600)}
 function verdict(r){const v=[];if(r.res==='lose')v.push('Слабо. Я ждала большего.','Сорвался. Я запомню.');else if(r.res==='caught')v.push('Ты так легко веришь. Мне это нравится.');else if(r.res==='finished')v.push('Получил своё. Не привыкай.');else v.push('Отказ тебе к лицу.','Мне понравилось, как ты терпел.');
@@ -1059,17 +1085,19 @@ function endSession(res){const s=sess;if(!s)return;sess=null;clearInterval(s.tim
  if(res==='quit'){save();return}
  D.st.sessions++;D.st.edges+=s.edges;const x0=D.st.xp,t0=D.tok;xp(Math.round(min*2)+s.edges*15+Math.round(s.holds));
  const R={finished:[40,'f'],denied:[60,'d'],held:[50,'d'],caught:[-20,'c'],lose:[-40,'l']}[res];xp(R[0]);
+ let debtOff=0;if((res==='denied'||res==='held')&&D.debt>0){debtOff=Math.min(2,D.debt);D.debt-=debtOff}
  if(res==='finished')D.st.wins++;if(res==='denied'||res==='held'){D.st.denied++;D.tok++;ach('deny1');if(D.st.denied>=10)ach('deny10')}if(res==='caught'){D.st.losses++;ach('caught')}if(res==='lose')D.st.losses++;
  if(res==='lose')D.debt+=5;if(res==='caught')D.debt+=3;
  let betRes=null;if(s.opt.bet){if(res==='lose'||res==='caught'){D.debt+=res==='lose'?5:3;xp(R[0]);betRes='lost'}else{xp(Math.max(0,R[0]));D.tok++;betRes='won'}}
+ if(charOf(pk).type==='bitch'){xp(Math.round((D.st.xp-x0)*.5));if(res==='lose')D.debt+=5}
  if(s.edges>=5)D.tok++;if(s.motd){xp(Math.round((D.st.xp-x0)*.5));D.tok++}
  for(const k of s.persons)lg(k,'s',1);if(pk){lg(pk,R[1],1);D.last[pk]={t:Date.now(),min:Math.round(min),e:s.edges,res}}
  let battle=null;if(s.opt.src==='battle'){const a=s.opt.pa,b=s.opt.pb,sa=s.score[a]||0,sb=s.score[b]||0,w=sa>sb||(sa===sb&&Math.random()<.5)?a:b,l=w===a?b:a;duelRes(w,l);battle={w,l,sa:s.score[w]||0,sb:s.score[l]||0}}
  let absBroke=false;if(D.abs.on&&(res==='finished'||res==='caught'||res==='lose')){absEnd('fail');absBroke=true}
  const tease=s.opt.src==='tease';if(tease&&D.abs.on){D.abs.lastTease=today();D.tok++}
  const d=today();if(D.st.lastDay!==d){D.st.streak=D.st.lastDay===dayKey(Date.now()-864e5)?D.st.streak+1:1;D.st.lastDay=d}
- ach('first');if(s.edges>=5)ach('edge5');if(min>=60)ach('mara');if(D.st.streak>=3)ach('str3');if(D.st.streak>=7)ach('str7');if(D.abs.on&&absDay()>=7)ach('abs7');
- const r={res,min,edges:s.edges,holdMax:s.holdMax,xp:0,tok:0,debtPaid:s.debtPaid,frames:s.frames,opt:s.opt,pk,absBroke,tease,betRes,battle,motd:s.motd,offer:tease&&D.abs.on&&Math.random()<.3*([.6,1,1.4][D.set.cun]??1)};
+ if(s.caught){D.st.losses+=0;lg(pk,'c',s.caught)}ach('first');if(s.edges>=5)ach('edge5');if(min>=60)ach('mara');if(D.st.streak>=3)ach('str3');if(D.st.streak>=7)ach('str7');if(D.abs.on&&absDay()>=7)ach('abs7');
+ const r={res,min,edges:s.edges,holdMax:s.holdMax,xp:0,tok:0,debtPaid:s.debtPaid+debtOff,frames:s.frames,opt:s.opt,pk,absBroke,tease,betRes,battle,motd:s.motd,offer:tease&&D.abs.on&&Math.random()<.3*([.6,1,1.4][D.set.cun]??1)};
  r.xp=D.st.xp-x0;r.tok=D.tok-t0;r.verdict=verdict(r);
  if(pk){const lt=pick(LET[res]||LET.denied).replace('{m}',Math.round(min)).replace('{e}',s.edges);addLetter(pk,lt);if(AI.on())aiLetter(pk,r).then(t=>{if(t){const L=D.inbox.find(x=>x.k===pk&&!x.read);if(L){L.txt=t;save()}}}).catch(e=>console.warn(e))}
  save();LAST=r;go('result',null,'replace')}
@@ -1079,7 +1107,7 @@ S.result=()=>{const r=LAST;if(!r)return go('home',null,'replace');
  app.innerHTML=`<div class="wrap"><div class="res-big"><h1 style="color:${good?'var(--gold)':'var(--acc)'}">${T[0]}</h1><p class="hint" style="margin:0">${T[1]}</p></div>
 ${r.pk?`<div class="card" style="text-align:center"><small>${esc(nameOf(r.pk))}</small><p class="persona" style="margin:6px 0 0;font-size:17px">«${esc(r.verdict)}»</p></div>`:''}
 ${r.battle?`<div class="card" style="text-align:center"><small>Битва за тебя</small><h3 style="margin:6px 0">${esc(nameOf(r.battle.w))} побеждает ${r.battle.sa}:${r.battle.sb}</h3><small>${esc(nameOf(r.battle.l))} теряет рейтинг</small></div>`:''}
-<div class="kv"><div><b>${Math.round(r.min)}</b><small>минут</small></div><div><b>${r.edges}</b><small>на краю</small></div><div><b>${r.xp>=0?'+':''}${r.xp}</b><small>XP</small></div><div><b>${Math.round(r.holdMax)} с</b><small>дольше всего на краю</small></div><div><b>+${Math.max(0,r.tok)}</b><small>жетонов</small></div><div><b>${D.debt}</b><small>долг сейчас</small></div></div>
+<div class="kv"><div><b>${Math.round(r.min)}</b><small>минут</small></div><div><b>${r.edges}</b><small>на краю</small></div><div><b>${r.xp>=0?'+':''}${r.xp}</b><small>XP</small></div><div><b>${Math.round(r.holdMax)} с</b><small>дольше всего на краю</small></div><div><b>+${Math.max(0,r.tok)}</b><small>жетонов</small></div><div><b>${D.debt}</b><small>долг сейчас${r.debtPaid?' (−'+r.debtPaid+')':''}</small></div></div>
 ${r.betRes?`<div class="desc" style="border:1px solid ${r.betRes==='won'?'var(--ok)':'var(--acc)'}">Ставка ${r.betRes==='won'?'сыграла: награда ×2 и жетон.':'проиграна: штраф удвоен.'}</div>`:''}
 ${r.motd?'<div class="desc" style="border:1px solid var(--gold)">Модель дня: +50% XP и жетон.</div>':''}
 ${r.absBroke?`<div class="desc" style="border:1px solid var(--acc)">Замок открыт: воздержание прервано.</div>`:''}
@@ -1164,7 +1192,9 @@ async function aiLetter(k,r){const c=charOf(k),p=PBY.get(k);const R={finished:'�
 S.settings=()=>{const mb=(Cache.size()/1048576).toFixed(0);const segc=(id,v,arr)=>`<div class="seg" id="${id}" style="--n:${arr.length}">${arr.map(([k,t])=>`<button data-v="${k}" class="${String(v)===String(k)?'on':''}">${t}</button>`).join('')}</div>`;
  app.innerHTML=back('Настройки')+`<div class="wrap"><h2>Папка MEGA</h2><input id="lk" value="${esc(D.link==='demo'?'':D.link)}" placeholder="https://mega.nz/folder/…#…"><button class="btn pri" id="sl">Сохранить и перезагрузить</button><button class="btn ghost" id="dm">Включить демо</button>
 <h2>Коварство</h2>${segc('cun',D.set.cun,[[0,'Мягко'],[1,'Средне'],[2,'Безжалостно']])}
-<h2>Управление</h2><div class="seg" id="hand" style="--n:2"><button data-v="left" class="${D.set.hand!=='right'?'on':''}">Под левую руку</button><button data-v="right" class="${D.set.hand==='right'?'on':''}">Под правую</button></div>
+<h2>Кнопки в сессии</h2><div class="seg" id="lay" style="--n:2"><button data-v="side" class="${D.set.layout==='side'?'on':''}">Сбоку колонкой</button><button data-v="bottom" class="${D.set.layout!=='side'?'on':''}">Снизу полосой</button></div>
+<div class="seg" id="hand" style="--n:2;margin-top:8px"><button data-v="left" class="${D.set.hand!=='right'?'on':''}">Под левую руку</button><button data-v="right" class="${D.set.hand==='right'?'on':''}">Под правую</button></div>
+<div class="sld"><div class="row" style="justify-content:space-between"><span>Поднять кнопки выше</span><b id="liftv">${D.set.lift||0} px</b></div><input type="range" id="lift" min="0" max="360" step="10" value="${D.set.lift||0}"></div><small>Подними, пока большой палец не будет доставать до «КРАЙ» без перехвата.</small>
 <h2>ИИ</h2><div class="seg" id="prov" style="--n:2"><button data-v="gemini">Gemini</button><button data-v="or">OpenRouter</button></div><div id="aib"></div><div class="tg"><span>Использовать ИИ</span><button class="sw ${D.gem.on?'on':''}" id="gon" role="switch" aria-label="ИИ"></button></div>
 <h2>Скрытое</h2><div id="hl"></div>
 <h2>Напоминания</h2><div class="tg"><span>Раз в день «Загляни в Арену»</span><button class="sw ${D.set.notif?'on':''}" id="nt" role="switch" aria-label="Напоминания"></button></div><small>Работает, только если Арена установлена иконкой. Время выбирает сам телефон, примерно раз в сутки.</small>
@@ -1176,6 +1206,8 @@ S.settings=()=>{const mb=(Cache.size()/1048576).toFixed(0);const segc=(id,v,arr)
  $('#sl').onclick=()=>{const v=$('#lk').value.trim();if(!linkOk(v))return toast('Нужна полная ссылка на папку с ключом после #');D.link=v;save();start()};
  $('#dm').onclick=()=>{D.link='demo';save();start()};
  app.querySelectorAll('#hand button').forEach(b=>b.onclick=()=>{D.set.hand=b.dataset.v;save();app.querySelectorAll('#hand button').forEach(x=>x.classList.toggle('on',x===b))});
+ app.querySelectorAll('#lay button').forEach(b=>b.onclick=()=>{D.set.layout=b.dataset.v;save();app.querySelectorAll('#lay button').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#lift').oninput=e=>{D.set.lift=+e.target.value;$('#liftv').textContent=D.set.lift+' px';save()};
  const aib=()=>{const or=AI.prov()==='or';app.querySelectorAll('#prov button').forEach(b=>b.classList.toggle('on',b.dataset.v===AI.prov()));const key=or?D.gem.okey:D.gem.key,model=or?D.gem.omodel:D.gem.model,cands=(or?D.gem.ocands:D.gem.cands)||[];
   $('#aib').innerHTML=`<input id="gk" type="password" autocomplete="off" placeholder="${or?'Ключ OpenRouter (sk-or-…)':'API-ключ Gemini'}" value="${esc(key)}" style="margin-top:10px"><div class="row"><button class="btn ghost" id="gt">Проверить</button><button class="btn pri" id="gs">Сохранить</button></div>${cands.length?`<select id="gmod">${cands.map(m=>`<option ${m===model?'selected':''}>${esc(m)}</option>`).join('')}</select>`:''}<small id="gm">${key?'Модель: '+esc(model||'выберется сама'):or?'Ключ: openrouter.ai → Keys → Create key. Бесплатно 50 запросов в день, Арене хватает.':'Ключ: aistudio.google.com → Get API key → Create API key.'}</small>`;
   const setKey=()=>{const v=$('#gk').value.trim();if(or)D.gem.okey=v;else D.gem.key=v;save();return v};
