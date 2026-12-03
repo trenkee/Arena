@@ -240,7 +240,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='5.7',VERD='4 декабря';
+const LS='arena.v1';const VER='5.8',VERD='4 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -280,7 +280,7 @@ function lvl(){const x=D.st.xp,L=Math.floor(Math.sqrt(x/60))+1,a=60*(L-1)**2,b=6
 
 /* ---- тайная статистика ---- */
 function lg(k,f,v){if(!k)return;const d=today();const L=D.log[d]||(D.log[d]={});const r=L[k]||(L[k]={});r[f]=(r[f]||0)+v}
-function wkDecay(){const d=today();if(D.wkDay===d)return;const n=D.wkDay?Math.min(30,Math.max(1,dayDiff(D.wkDay,d))):0;D.wkDay=d;if(!n)return;const f=Math.pow(.97,n);for(const o of[D.wk.it,D.wk.m])for(const k in o){o[k].sc*=f;if(o[k].sc<.05&&o===D.wk.it)delete o[k]}save()}
+function wkDecay(){const d=today();if(D.wkDay===d)return;const n=D.wkDay?Math.min(30,Math.max(1,dayDiff(D.wkDay,d))):0;D.wkDay=d;if(!n)return;if((D.ob??30)>25)D.ob=Math.max(25,(D.ob??30)-3*n);const f=Math.pow(.97,n);for(const o of[D.wk.it,D.wk.m])for(const k in o){o[k].sc*=f;if(o[k].sc<.05&&o===D.wk.it)delete o[k]}save()}
 function recEdge(it,dt,w=1){const sc=(1+60/(dt/1000+30))*w;const a=D.wk.it[it.id]||(D.wk.it[it.id]={e:0,sc:0});a.e++;a.sc+=sc;
  const m=D.wk.m[it.m]||(D.wk.m[it.m]={e:0,sc:0,dt:0});m.e++;m.sc+=sc;m.dt=(m.dt||0)+dt}
 function aggr(days){const lim=days?dayKey(Date.now()-(days-1)*864e5):null,out={};
@@ -1295,12 +1295,12 @@ function padPlan(s){const t=s.t,lo=t.bpmLo,hi=Math.max(lo,t.bpmHi),a=[];let x=0;
 function baseFin(k){return Math.round(clamp(k?CH[charOf(k).type].fin:.35,.15,.6)*100)}
 function preChance(opt){const k=opt.pk||opt.pa||null,P=k?persOf(k):null;if(D.abs.on||opt.src==='tease'||vdNo())return 0;if(P==='star'||P==='rival')return'—';
  let p=baseFin(k);const fc=opt.fc||'mid';p+=fc==='low'?-20:fc==='high'?20:0;if(opt.turbo)p+=25;if(D.set.preset==='hard')p-=10;
- p+=Math.min(10,Math.floor(Math.max(0,(opt.turbo?5:opt.dur)-10)/5)*2);p-=Math.min(18,(D.debt||0)*3);if(D.motd.k&&k===D.motd.k)p+=5;if(P==='apai'&&D.ap.harsh)p-=15;return clamp(p,3,95)}
+ p+=Math.min(10,Math.floor(Math.max(0,(opt.turbo?5:opt.dur)-10)/5)*2);p-=Math.min(14,(D.debt||0)*2);if(D.motd.k&&k===D.motd.k)p+=5;if(P==='apai'&&D.ap.harsh)p-=15;return clamp(p,3,95)}
 function finChance(s){const k=curPk(),M=[];let p=baseFin(k);M.push([s.opt.src==='mix'&&!s.wheelPk?'База':nameOf(k),p,1]);
  const add=(l,v)=>{v=Math.round(v);if(v){M.push([l,v]);p+=v}};const fc=s.opt.fc||'mid';
  add(fc==='low'?'Скупой финал':'Щедрый финал',fc==='low'?-20:fc==='high'?20:0);
  if(s.opt.turbo)add('Турбо',25);add('Пресет «Жёстко»',D.set.preset==='hard'&&!s.opt.turbo?-10:0);
- add('Длинная сессия',Math.min(10,Math.floor(Math.max(0,s.opt.dur-10)/5)*2));add('Долг',-Math.min(18,(D.debt||0)*3));
+ add('Длинная сессия',Math.min(10,Math.floor(Math.max(0,s.opt.dur-10)/5)*2));add('Долг',-Math.min(14,(D.debt||0)*2));
  add('Края',Math.min(24,s.edges*3));add('Удержание 20+ с',s.holdMax>=20?5:0);add('Её настроение',(s.mood-50)/5);
  add('Поверил обману',-(s.caught||0)*8);add('Модель дня',s.motd?5:0);add('Забота о тебе',s.opt.soft?10:0);
  if(s.P==='apai'&&s.contract){const ok=s.contract.every(c=>c.ok());s.contractOk=ok?1:0;add(ok?'Договор выполнен':'Договор провален',ok?15:s.opt.turbo?0:-10);if(s.harsh)add('Строгий режим',-15)}
@@ -1354,7 +1354,7 @@ function endSession(res){const s=sess;if(!s)return;sess=null;clearInterval(s.tim
  let betRes=null;if(s.opt.bet){if(res==='lose'||res==='caught'){D.debt+=res==='lose'?5:3;xp(R[0]);betRes='lost'}else{xp(Math.max(0,R[0]));D.tok++;betRes='won'}}
  if(charOf(pk).type==='bitch'){xp(Math.round((D.st.xp-x0)*.5));if(res==='lose')D.debt+=5}
  if(res==='finished'||res==='relief')D.lastFin=Date.now();if(res==='relief')bbLog(3,{min,edges:s.edges,res,pk},1);dhSync(s.dhK||pk);if(!s.dhK&&s.debtPaid>0&&D.debt>0&&Math.random()<.3){const tp=dhTop();if(tp&&tp!==pk&&PBY.has(tp)){D.debt++;dhSync(tp);addLetter(tp,sayFor(tp,'dhJeal'))}}
- pxEnd(s,res,min,pk);obAdd(Math.min(10,s.edges*1.5)+(s.holdMax>=20?3:0)+({denied:6,held:6,finished:1,relief:0,caught:-10,lose:-20}[res]||0)+(s.debtPaid||0)*2-(s.begs>3?3:0));if(vdNo()&&(res==='finished'||res==='lose')){obAdd(-25);D.debt+=3}if(s.opt.vd&&res==='finished'&&D.vd)D.vd.used=1;
+ pxEnd(s,res,min,pk);if(min>=3)obAdd(Math.min(6,s.edges)+(s.holdMax>=20?2:0)+({denied:4,held:4,finished:0,relief:0,caught:-10,lose:-20}[res]||0)+Math.min(5,s.debtPaid||0)-(s.begs>3?3:0));if(vdNo()&&(res==='finished'||res==='lose')){obAdd(-25);D.debt+=3}if(s.opt.vd&&res==='finished'&&D.vd)D.vd.used=1;
  if(s.edges>=5)D.tok++;if(s.motd){xp(Math.round((D.st.xp-x0)*.5));D.tok++}
  for(const k of s.persons)lg(k,'s',1);if(pk){lg(pk,R[1],1);D.last[pk]={t:Date.now(),min:Math.round(min),e:s.edges,res}}
  let battle=null;if(s.opt.src==='battle'){const a=s.opt.pa,b=s.opt.pb,sa=s.score[a]||0,sb=s.score[b]||0,w=sa>sb||(sa===sb&&Math.random()<.5)?a:b,l=w===a?b:a;duelRes(w,l);battle={w,l,sa:s.score[w]||0,sb:s.score[l]||0}}
@@ -1415,7 +1415,7 @@ function vdLeft(){const n=new Date(),t=new Date(n);t.setHours(9,0,0,0);if(n>=t)t
 function obAdd(n){D.ob=clamp((D.ob??30)+n,0,100)}
 const vdCost=()=>(D.ob??30)>=45?0:3;
 function vdChance(){const M=[['База',45,1]];let p=45;const add=(l,v)=>{v=Math.round(v);if(v){M.push([l,v]);p+=v}};
- add('Её благосклонность',((D.ob??30)-40)/3);add('Долг',-Math.min(18,(D.debt||0)*3));add('Серия дней',Math.min(6,D.st.streak||0));
+ add('Её благосклонность',((D.ob??30)-40)/3);add('Долг',-Math.min(12,(D.debt||0)*2));add('Серия дней',Math.min(6,D.st.streak||0));
  add('Долг закрыт',D.fbonus||0);add('Забота о тебе',bbSoft()?10:0);add('Недавний срыв',D.ap.lastLose&&Date.now()-D.ap.lastLose<2*864e5?-10:0);return{p:clamp(p,10,85),M}}
 function vdPickChance(){const M=[['База',15,1]];let p=15;const add=(l,v)=>{v=Math.round(v);if(v){M.push([l,v]);p+=v}};
  add('Послушание',(D.ob??30)*.6);const a=D.ap;
