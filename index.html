@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <title>Арена</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#0f0b12;--card:#1b1420;--card2:#241a2b;--line:#33263b;--ink:#f6eff8;--mut:#a998b0;--acc:#ff3d6e;--acc2:#ff8a3d;--gold:#ffc04d;--ok:#3ddc97;--hd:'Unbounded',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -212,7 +212,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='4.1',VERD='3 декабря';
+const LS='arena.v1';const VER='4.2',VERD='3 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1214,7 +1214,7 @@ function unpanic(){$('#panic').hidden=true;document.title='Арена'}
 /* ---- старт ---- */
 async function start(){if(!D.link){go('setup',null,'replace');return}
  app.innerHTML=`<div class="wrap" style="text-align:center"><div class="spin"></div><p>${D.link==='demo'?'Готовлю демо…':'Читаю папки в MEGA…'}</p></div>`;
- try{await loadLib();Cache.raw('meta:lastVisit',Date.now());if(D.tokDay!==today()){D.tok++;D.tokDay=today()}if(D.abs.on&&D.abs.kh&&D.abs.letterDay!==today()){D.abs.letterDay=today();addLetter(D.abs.kh,pick(LET.abs).replace('{a}',absDay()))}if(D.motd.day!==today()||!PBY.has(D.motd.k)){const pl=PERSONS.filter(p=>p.imgs.length);D.motd={day:today(),k:pl.length?wpick(pl).k:''}}save();absMissCheck();go('home',null,'replace')}catch(e){console.error(e);go('setup',String(e&&e.message||e),'replace')}}
+ try{await Promise.race([loadLib(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('MEGA не ответила за 40 секунд. Проверь интернет и попробуй снова.')),40000))]);Cache.raw('meta:lastVisit',Date.now());if(D.tokDay!==today()){D.tok++;D.tokDay=today()}if(D.abs.on&&D.abs.kh&&D.abs.letterDay!==today()){D.abs.letterDay=today();addLetter(D.abs.kh,pick(LET.abs).replace('{a}',absDay()))}if(D.motd.day!==today()||!PBY.has(D.motd.k)){const pl=PERSONS.filter(p=>p.imgs.length);D.motd={day:today(),k:pl.length?wpick(pl).k:''}}save();absMissCheck();go('home',null,'replace')}catch(e){console.error(e);go('setup',String(e&&e.message||e),'replace')}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(sess)setPause(true);save()}else{if(sess)lockScreen();Cache.raw('meta:lastVisit',Date.now())}});
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 window.__arena={get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine};
