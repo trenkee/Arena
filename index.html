@@ -240,7 +240,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='5.6',VERD='4 декабря';
+const LS='arena.v1';const VER='5.7',VERD='4 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -280,7 +280,8 @@ function lvl(){const x=D.st.xp,L=Math.floor(Math.sqrt(x/60))+1,a=60*(L-1)**2,b=6
 
 /* ---- тайная статистика ---- */
 function lg(k,f,v){if(!k)return;const d=today();const L=D.log[d]||(D.log[d]={});const r=L[k]||(L[k]={});r[f]=(r[f]||0)+v}
-function recEdge(it,dt){const sc=1+60/(dt/1000+30);const a=D.wk.it[it.id]||(D.wk.it[it.id]={e:0,sc:0});a.e++;a.sc+=sc;
+function wkDecay(){const d=today();if(D.wkDay===d)return;const n=D.wkDay?Math.min(30,Math.max(1,dayDiff(D.wkDay,d))):0;D.wkDay=d;if(!n)return;const f=Math.pow(.97,n);for(const o of[D.wk.it,D.wk.m])for(const k in o){o[k].sc*=f;if(o[k].sc<.05&&o===D.wk.it)delete o[k]}save()}
+function recEdge(it,dt,w=1){const sc=(1+60/(dt/1000+30))*w;const a=D.wk.it[it.id]||(D.wk.it[it.id]={e:0,sc:0});a.e++;a.sc+=sc;
  const m=D.wk.m[it.m]||(D.wk.m[it.m]={e:0,sc:0,dt:0});m.e++;m.sc+=sc;m.dt=(m.dt||0)+dt}
 function aggr(days){const lim=days?dayKey(Date.now()-(days-1)*864e5):null,out={};
  for(const d in D.log){if(lim&&dayDiff(lim,d)<0)continue;for(const k in D.log[d]){const r=D.log[d][k],o=out[k]||(out[k]={min:0,e:0,s:0,f:0,d:0,c:0,l:0});for(const f in r)o[f]=(o[f]||0)+r[f]}}return out}
@@ -696,7 +697,7 @@ S.setup=err=>{app.innerHTML=`<div class="wrap"><h1 class="logo">Арена</h1><
 <p class="err">${esc(err||'')}</p><button class="btn pri" id="ok">Подключить</button><button class="btn ghost" id="dm">Попробовать демо</button></div>`;
  $('#ok').onclick=()=>{const v=$('#lk').value.trim();if(!linkOk(v))return void($('.err').textContent='Нужна полная ссылка на папку с ключом после #: mega.nz/folder/…#…');D.link=v;save();start()};
  $('#dm').onclick=()=>{D.link='demo';save();start()}};
-S.home=()=>{dhMigrate();dhSync(D.prevSess&&D.prevSess.pk);dhLetters();const l=lvl(),st=D.st,a=D.abs;
+S.home=()=>{wkDecay();dhMigrate();dhSync(D.prevSess&&D.prevSess.pk);dhLetters();const l=lvl(),st=D.st,a=D.abs;
  const teaseReady=a.on&&a.lastTease!==today(),mo=D.motd.k&&PBY.get(D.motd.k),unread=D.inbox.filter(x=>!x.read),L=unread[0];
  app.innerHTML=`<header class="top"><div><div class="lv">Ур. ${l.L} · ${esc(l.title)} · ${st.xp} XP</div><div class="bar"><i style="width:${(l.p*100).toFixed(1)}%"></i></div></div></header>
 <main class="wrap"><div class="ver">Арена v${VER} · ${VERD}</div><div class="badges">${st.streak?`<span class="bdg">🔥 ${st.streak} ${plural(st.streak,'день','дня','дней')}</span>`:''}<span class="bdg">Жетоны: ${D.tok}</span>${D.debt?`<span class="bdg r">Долг: ${D.debt}</span>`:''}${a.on?`<span class="bdg g">На замке: день ${absDay()}</span>`:''}<span class="bdg">Пресет: ${D.set.preset==='custom'?'Свой':PRESETS[D.set.preset]?.t||'—'}</span></div>
@@ -1189,7 +1190,7 @@ function frames(n){const s=sess,f=s.frame,p=phase();
  else if(s.mode==='game'){if(age>sl*1.8&&n-(s.lastScratch||0)>3000)due=true}
  else if(age>sl)due=true;
  if(due&&!lock&&!nav(1))loadInd()}
-function weakShow(e,p){const s=sess;showNew(e,true);s.weakHold=performance.now()+30000;const b=Math.min(260,Math.round(Math.max(p.bpm||s.t.bpmLo,s.t.bpmHi)*1.1));p.bpm=b;p.d=Math.max(p.d||0,s.phT/1000+35);Tempo.set(b);cmd(say('weakFast'),'Твоя слабость · темп '+b+' уд/мин',true,'edge');Tempo.alert('go')}
+function weakShow(e,p){const s=sess;(s.weakIds||(s.weakIds=new Set())).add(e.it.id);showNew(e,true);s.weakHold=performance.now()+30000;const b=Math.min(260,Math.round(Math.max(p.bpm||s.t.bpmLo,s.t.bpmHi)*1.1));p.bpm=b;p.d=Math.max(p.d||0,s.phT/1000+35);Tempo.set(b);cmd(say('weakFast'),'Твоя слабость · темп '+b+' уд/мин',true,'edge');Tempo.alert('go')}
 function placeFocus(s){const f=s.frame;if(!f||f.vid||!f.img){s.focus=null;return}const x=rnd(.3,.7),y=rnd(.25,.6);if(f.cover&&!f.full){eraseAt(f,x,y,.2);updPaint()}s.focus={it:f.it,x,y,r:.2};drawFrame()}
 function loadInd(){const s=sess;s.waitT+=200;const f=s.q.find(e=>!e.url);$('#ld').classList.toggle('on',s.waitT>1500||!s.frame);if(f)$('#ld').textContent='Загрузка '+Math.round(f.pr*100)+'%'}
 function loadEntry(it,front){const s=sess;const e={it,url:null,img:null,err:false,pr:0};if(front!==null)front?s.q.unshift(e):s.q.push(e);
@@ -1234,10 +1235,11 @@ function scratch(e){const s=sess,f=s&&s.frame;if(!f||f.vid||!f.cover||f.full||!f
  if(f.cl/(f.mc*f.mr)>=.95){f.full=performance.now();s.frames++;D.st.frames++;xp(10);if(D.st.frames>=25)ach('frames');cmd(say('revealed'),'',true);drawFrame();updPaint()}}
 function holdStart(){const s=sess;if(!s||s.wheel||s.trick?.k==='fakeEnd'||s.hold)return;const p=phase();
  if(['stop','deny','chap'].includes(p.k)){cmd(pick(['Сказала же: стоп.','Руки прочь. Сейчас пауза.','Какой край? Стоп!']),'',true,'stop');return}
- const n=performance.now();s.hold={t0:n,p:p.k};const f=s.frame;if(f)recEdge(f.it,n-(f.viewAt||f.shownAt));
- const dt=n-(s.restT||n);if(dt>3000&&dt<900000){D.tm.n++;D.tm.s+=dt;const k=curPk();if(k){const x=D.tmP[k]||(D.tmP[k]={n:0,s:0});x.n++;x.s+=dt}}
+ const n=performance.now();s.hold={t0:n,p:p.k};const f=s.frame;s.hold.f=f;s.hold.fdt=f?n-(f.viewAt||f.shownAt):0;s.hold.prev=s.hp>0?s.hist[s.hp-1]:null;s.hold.rdt=n-(s.restT||n);s.hold.pk=curPk();
  s.lastAct=n;Tempo.set(0);$('#hb').classList.add('on');cmd(say('hold'),'Держи, пока ты на краю',true,'edge');Tempo.vib([40,30,40])}
-function holdEnd(){const s=sess;if(!s||!s.hold)return;const dur=(performance.now()-s.hold.t0)/1000;s.hold=null;$('#hb').classList.remove('on');
+function holdEnd(){const s=sess;if(!s||!s.hold)return;const dur=(performance.now()-s.hold.t0)/1000,H=s.hold;s.hold=null;
+ if(dur>=.7&&!s.climax){const f=H.f;if(f){const w=s.weakIds&&s.weakIds.has(f.it.id)?.5:1;if(H.fdt<2500&&H.prev){recEdge(H.prev.it,H.fdt+((H.prev.viewAt&&f.viewAt)?f.viewAt-H.prev.viewAt:5000),w);recEdge(f.it,H.fdt,w*.4)}else recEdge(f.it,H.fdt,w)}
+  const dt=H.rdt;if(dt>3000&&dt<900000){D.tm.n++;D.tm.s+=dt;const k=H.pk;if(k){const x=D.tmP[k]||(D.tmP[k]={n:0,s:0});x.n++;x.s+=dt}}}$('#hb').classList.remove('on');
  if(dur<.7){cmd('Зажми и держи, пока ты на краю','Короткое нажатие не считается',true);const p=phase();Tempo.set(['stop','deny','chap'].includes(p.k)?0:(p.bpm||0));return}
  edgeDone(dur)}
 function edgeDone(dur){const s=sess,p=phase(),f=s.frame;if(p.k==='vise'){s.edges++;s.holds+=dur;s.holdMax=Math.max(s.holdMax,dur);lg(curPk(),'e',1);pxEdge(s,dur,p);return viseResult(s,p,dur)}if(s.P)pxEdge(s,dur,p);s.edges++;s.holds+=dur;s.holdMax=Math.max(s.holdMax,dur);D.wk.hold=(D.wk.hold||0)+dur;lg(curPk(),'e',1);if(f)s.score[f.it.m]=(s.score[f.it.m]||0)+1;capText();
