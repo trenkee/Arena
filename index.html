@@ -202,6 +202,7 @@ small{color:var(--mut);font-size:13px}
 .btns .beg,.btns .fin{font-size:13px;font-weight:800}.btns .fin{min-height:0;flex:none;color:#fffa}.btns .fin.go{color:#04130c}
 .sld{padding:12px 0;border-bottom:1px solid var(--line)}.sld input{padding:0;border:0;background:none;accent-color:var(--acc);height:32px}
 .letter.new{border-color:var(--acc)}
+.ver{margin-top:12px;font-size:12px;color:var(--mut);letter-spacing:.02em}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -211,7 +212,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';
+const LS='arena.v1';const VER='4.1',VERD='3 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -549,7 +550,7 @@ S.setup=err=>{app.innerHTML=`<div class="wrap"><h1 class="logo">Арена</h1><
 S.home=()=>{const l=lvl(),st=D.st,a=D.abs;
  const teaseReady=a.on&&a.lastTease!==today(),mo=D.motd.k&&PBY.get(D.motd.k),unread=D.inbox.filter(x=>!x.read),L=unread[0];
  app.innerHTML=`<header class="top"><div><div class="lv">Ур. ${l.L} · ${esc(l.title)} · ${st.xp} XP</div><div class="bar"><i style="width:${(l.p*100).toFixed(1)}%"></i></div></div><button class="ic" data-panic aria-label="Скрыть">✕</button></header>
-<main class="wrap"><div class="badges">${st.streak?`<span class="bdg">🔥 ${st.streak} ${plural(st.streak,'день','дня','дней')}</span>`:''}<span class="bdg">Жетоны: ${D.tok}</span>${D.debt?`<span class="bdg r">Долг: ${D.debt}</span>`:''}${a.on?`<span class="bdg g">На замке: день ${absDay()}</span>`:''}<span class="bdg">Пресет: ${D.set.preset==='custom'?'Свой':PRESETS[D.set.preset]?.t||'—'}</span></div>
+<main class="wrap"><div class="ver">Арена v${VER} · ${VERD}</div><div class="badges">${st.streak?`<span class="bdg">🔥 ${st.streak} ${plural(st.streak,'день','дня','дней')}</span>`:''}<span class="bdg">Жетоны: ${D.tok}</span>${D.debt?`<span class="bdg r">Долг: ${D.debt}</span>`:''}${a.on?`<span class="bdg g">На замке: день ${absDay()}</span>`:''}<span class="bdg">Пресет: ${D.set.preset==='custom'?'Свой':PRESETS[D.set.preset]?.t||'—'}</span></div>
 ${L?`<button class="banner letter-b" data-go="inbox" style="border-color:var(--acc)"><b>${esc(nameOf(L.k))} пишет${unread.length>1?' · ещё '+(unread.length-1):''}</b><span class="persona">«${esc(L.txt.length>110?L.txt.slice(0,110)+'…':L.txt)}»</span></button>`:''}
 ${teaseReady?`<button class="banner" data-go="abs"><b>Дразнилка дня ждёт</b><small>${esc(nameOf(a.kh))} уже приготовила кое-что</small></button>`:''}
 ${mo?`<button class="banner" data-go="prep" data-arg="${esc(mo.k)}" style="border-color:var(--line)"><b>Модель дня: ${esc(mo.name)}</b><small>С ней краска капает быстрее, +50% XP и жетон за сессию</small></button>`:''}
