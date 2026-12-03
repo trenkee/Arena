@@ -236,7 +236,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='5.1',VERD='4 декабря';
+const LS='arena.v1';const VER='5.2',VERD='4 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -697,7 +697,7 @@ S.home=()=>{const l=lvl(),st=D.st,a=D.abs;
  app.innerHTML=`<header class="top"><div><div class="lv">Ур. ${l.L} · ${esc(l.title)} · ${st.xp} XP</div><div class="bar"><i style="width:${(l.p*100).toFixed(1)}%"></i></div></div><button class="ic" data-panic aria-label="Скрыть">✕</button></header>
 <main class="wrap"><div class="ver">Арена v${VER} · ${VERD}</div><div class="badges">${st.streak?`<span class="bdg">🔥 ${st.streak} ${plural(st.streak,'день','дня','дней')}</span>`:''}<span class="bdg">Жетоны: ${D.tok}</span>${D.debt?`<span class="bdg r">Долг: ${D.debt}</span>`:''}${a.on?`<span class="bdg g">На замке: день ${absDay()}</span>`:''}<span class="bdg">Пресет: ${D.set.preset==='custom'?'Свой':PRESETS[D.set.preset]?.t||'—'}</span></div>
 ${L?`<button class="banner letter-b" data-go="inbox" style="border-color:var(--acc)"><b>${esc(nameOf(L.k))} пишет${unread.length>1?' · ещё '+(unread.length-1):''}</b><span class="persona">«${esc(L.txt.length>110?L.txt.slice(0,110)+'…':L.txt)}»</span></button>`:''}
-${teaseReady?`<button class="banner" data-go="abs"><b>Дразнилка дня ждёт</b><small>${esc(nameOf(a.kh))} уже приготовила кое-что</small></button>`:''}
+${vdBanner()}${teaseReady?`<button class="banner" data-go="abs"><b>Дразнилка дня ждёт</b><small>${esc(nameOf(a.kh))} уже приготовила кое-что</small></button>`:''}
 ${mo?`<button class="banner" data-go="prep" data-arg="${esc(mo.k)}" style="border-color:var(--line)"><b>Модель дня: ${esc(mo.name)}</b><small>С ней краска капает быстрее, +50% XP и жетон за сессию</small></button>`:''}
 ${SUGG.length?`<button class="banner" data-go="sugg" style="border-color:var(--line)"><b>Похоже на одну и ту же: ${SUGG.length}</b><small>Проверь, склеить ли папки</small></button>`:''}
 ${isFri()&&apKey()?`<button class="banner" data-go="prep" data-arg="${esc(apKey())}" style="border-color:#a3284f"><b>Жұма кеші</b><small>Пятница — день дразнения у апай. Наград больше, стопов тоже.</small></button>`:''}<button class="hero" data-go="prep"><span class="hk">Сессия</span><span class="hs">Выбери её или доверься судьбе</span></button>${pxHome()}
@@ -708,7 +708,7 @@ ${isFri()&&apKey()?`<button class="banner" data-go="prep" data-arg="${esc(apKey(
 <button class="tile" data-go="favs"><b>Избранное</b><small>${Object.keys(D.likes).length} шт.</small></button><button class="tile" data-go="cards"><b>Сценарии</b><small>${D.cards.length} шт.</small></button></div>
 <div class="stats"><div><b>${st.sessions}</b><small>сессий</small></div><div><b>${st.denied}</b><small>отказов</small></div><div><b>${st.edges}</b><small>краёв</small></div><div><b>${Math.round(st.minutes)}</b><small>минут</small></div></div>
 <h2>Ачивки · ${Object.keys(D.ach).length}/${ACH.length}</h2><div class="ach">${ACH.map(x=>`<div class="a ${D.ach[x[0]]?'on':''}"><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div>
-<button class="btn ghost" data-go="settings" style="margin-top:20px">Настройки</button>${D.link==='demo'?'<p class="hint">Сейчас демо-режим. Подключить MEGA можно в настройках.</p>':''}${!AI.on()?'<p class="hint">Подключи ИИ в настройках, и модели заговорят живыми фразами.</p>':''}<div style="height:20px"></div></main>`;bind();const wb=$('#wish');if(wb)wb.onclick=pxWish};
+<button class="btn ghost" data-go="settings" style="margin-top:20px">Настройки</button>${D.link==='demo'?'<p class="hint">Сейчас демо-режим. Подключить MEGA можно в настройках.</p>':''}${!AI.on()?'<p class="hint">Подключи ИИ в настройках, и модели заговорят живыми фразами.</p>':''}<div style="height:20px"></div></main>`;bind();const wb=$('#wish');if(wb)wb.onclick=pxWish;const vb=$('#vdgo');if(vb)vb.onclick=vdStart};
 
 /* ---- турнир (только фото) ---- */
 function pickA(pool){const s=[...pool].sort((a,b)=>(D.games[a.k]||0)-(D.games[b.k]||0));return pick(s.slice(0,Math.max(2,Math.ceil(s.length/4))))}
@@ -876,7 +876,7 @@ function pickModel(cb){const pool=visPool().sort((a,b)=>a.name.localeCompare(b.n
  m.querySelector('#ms').oninput=draw;m.querySelector('[data-c]').onclick=()=>m.remove();draw()}
 S.prep=arg=>{const isFav=arg==='__favs';const opt={dur:D.set.dur,mode:D.set.mode||'game',bet:false,fc:D.set.fc||'mid',src:arg?(isFav?'favs':'model'):(['model','person'].includes(D.set.src)?'mix':D.set.src||'mix'),pk:arg&&!isFav?arg:null};
  if(opt.src==='favs'&&!likedItems().length)opt.src='mix';
- function updFc(){const el=$('#fcd');if(!el)return;const c=preChance(opt);el.innerHTML=(opt.fc==='low'?'Шанс −20%, зато за отказ +50% XP и жетон.':opt.fc==='high'?'Шанс +20%.':'Шанс как есть.')+' '+(c==='—'?'У неё свой финал, без колеса.':`Сейчас примерно <b>${c}%</b>. По ходу растёт за края и долгие удержания, падает от долга, злого настроения и попаданий на обман.`)}
+ function updFc(){const el=$('#fcd');if(!el)return;const c=preChance(opt);el.innerHTML=(opt.fc==='low'?'Шанс −20%, зато за отказ +50% XP и жетон.':opt.fc==='high'?'Шанс +20%.':'Шанс как есть.')+' '+(vdNo()?'Но вердикт дня — нет: финала сегодня не будет.':c==='—'?'У неё свой финал, без колеса.':`Сейчас примерно <b>${c}%</b>. По ходу растёт за края и долгие удержания, падает от долга, злого настроения и попаданий на обман.`)}
  const sw=(k,t)=>`<div class="tg"><span>${t}</span><button class="sw ${D.set[k]?'on':''}" data-k="${k}" role="switch" aria-label="${t}"></button></div>`;
  app.innerHTML=back('Новая сессия')+`<div class="wrap"><button class="btn turbo big" id="turbo">Турбо · 5 минут</button><small>Быстро и горячо: высокий темп, короткие стопы, частые края, самые горячие фото, без обманок. С кем — выбери ниже.</small><h2>С кем</h2><div class="seg" id="src" style="--n:3">${Object.entries(SRC).map(([k,t])=>`<button data-v="${k}">${esc(t)}</button>`).join('')}</div><div class="desc" id="srcd"></div>
 <div id="pxp"></div><h2>Режим</h2><div class="seg" id="mode" style="--n:2"><button data-v="game">Игра</button><button data-v="free">Свободно</button></div><div class="desc" id="moded"></div>
@@ -885,7 +885,7 @@ S.prep=arg=>{const isFav=arg==='__favs';const opt={dur:D.set.dur,mode:D.set.mode
 <h2>Финал</h2><div class="seg" id="fc" style="--n:3"><button data-v="low">Скупо</button><button data-v="mid">Честно</button><button data-v="high">Щедро</button></div><div class="desc" id="fcd"></div>
 <h2>Ставка</h2><div class="tg"><span>«Продержусь без срыва»<br><small>Выиграл: награда ×2 и жетон. Проиграл: штраф ×2.</small></span><button class="sw" id="bet" role="switch" aria-label="Ставка"></button></div>
 ${D.debt?`<div class="desc" style="border:1px solid var(--acc)"><b>Долг: ${D.debt}.</b> Пока он есть, краски на ${Math.round(Math.min(.5,D.debt*.05)*100)}% меньше, она злее и реже разрешает финиш. В эту сессию вплетено ${Math.min(D.debt,6)} ${plural(Math.min(D.debt,6),'край','края','краёв')} в счёт долга. Ещё гасят долг: удержание края 20+ секунд (−1) и отказ в финале (−2).</div>`:''}
-${D.abs.on?`<div class="desc" style="border:1px solid var(--gold)">Ты на замке. Финиш в этой сессии запрещён, что бы тебе ни обещали.</div>`:''}
+${vdNo()?`<div class="desc" style="border:1px solid var(--acc)">Вердикт дня: нет. Финала не будет ни в одной сессии до 9:00.</div>`:''}${D.abs.on?`<div class="desc" style="border:1px solid var(--gold)">Ты на замке. Финиш в этой сессии запрещён, что бы тебе ни обещали.</div>`:''}
 <h2>Фон</h2>${sw('voice','Голос: она говорит вслух')}${sw('visual','Индикатор темпа')}${sw('vibe','Вибрация в такт')}${sw('sound','Щелчки и сигналы')}${sw('vsound','Звук у видео')}
 <button class="btn pri big" id="go" style="margin-top:22px">Начать</button></div>`;bind();
  const srcUpd=()=>{app.querySelectorAll('#src button').forEach(b=>{b.classList.toggle('on',b.dataset.v===opt.src);if(b.dataset.v==='model')b.textContent=opt.pk?nameOf(opt.pk):'Выбрать'});$('#srcd').innerHTML=esc(SRCD[opt.src])+(opt.src==='favs'?` (${likedItems().length} шт.)`:'')+(opt.src==='model'&&opt.pk?' '+chip(opt.pk)+traits(opt.pk):'');$('#pxp').innerHTML=opt.src==='model'?pxPrep(opt):'';updFc();const sb=$('#sub');if(sb){const u=()=>sb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sub===(opt.sub||'')));sb.querySelectorAll('button').forEach(b=>b.onclick=()=>{opt.sub=b.dataset.sub;u()});u()}};
@@ -989,12 +989,12 @@ const phase=()=>sess.plan[sess.i];
 const curPk=()=>sess?(sess.wheelPk||sess.opt.pk||sess.frame?.it.m||sess.lastPk):null;
 const curCh=()=>charOf(curPk()).type;
 const RECENT={};function np(a,key){if(!a||!a.length)return key;if(a.length===1)return a[0];const r=RECENT[key]||(RECENT[key]=[]),c=a.filter(x=>!r.includes(x)),v=pick(c.length?c:a);r.push(v);const lim=Math.min(a.length-1,12);while(r.length>lim)r.shift();return v}
-Object.assign(SH,{finYes:['Можно. Сейчас.','Колесо сказало да. Не трать время.','Разрешаю. Смотри на меня.','Да. Заслужил.'],
+Object.assign(SH,{vdNo:['Помни: сегодня тебе нельзя.','Колесо сказало нет. Я помню, даже если ты забыл.','Сегодня только смотреть.','Вердикт есть вердикт. Терпи до утра.','До девяти утра ты мой и без финала.'],tz:['Сегодня тебе можно. Но только в конце.','Я выбрала тебя. Не разочаруй.','Терпи. Награда уже близко.','Смотри на меня. Сегодня всё для тебя.'],finYes:['Можно. Сейчас.','Колесо сказало да. Не трать время.','Разрешаю. Смотри на меня.','Да. Заслужил.'],
  climax:['Смотри на меня и не останавливайся.','Вот это тебя ломает. Давай.','Быстрее. Я разрешила.','Не отводи глаз.','Всё для тебя. Сейчас.'],
  finDone:['Вот и всё. Хороший.','Получил своё. Я запомню, как ты на меня смотрел.','Умница. До следующего раза.'],
  weakFast:['Узнаёшь? Быстрее.','Твоя слабость. Темп вверх.','Смотри на неё и ускоряйся.','Вот это ты любишь. Быстрее.']});
 {const MORE={
-apai:{hello:['Ох, бай, кто это у нас? Ложись, зай, апай расскажет правила.','Татешка сегодня в настроении. Тебе это не понравится… или понравится.','Пришёл к апай? Умница. Теперь слушайся.','Ну здравствуй, хулиган. Апай всё помнит.'],
+apai:{vdNo:['Зайчик, колесо сказало нет. Апай проследит.','Сегодня без сладкого, хулиган. До девяти утра.','Ох, бай… сегодня только смотреть, зай.','Апай помнит вердикт. Даже не думай.'],tz:['Ох, бай, зайчик, сегодня ты мой целиком.','Апай выбрала тебя. Цени, хулиган.','Сегодня можно… но только когда татешка скажет.','Смотри, как апай на тебя смотрит.','Ты так дышишь, зай… апай нравится.','Хулиган, ты весь горишь. Мило.','Не торопись. Апай хочет насладиться.','Ох, бай… какой ты сегодня послушный. Награда близко.','Татешка всё видит, зай. Каждую мелочь.','Ещё немножко, зайчик. Апай разрешит. Обещаю.','Рахмет, что выбрал апай. Будет сладко.','Апай сегодня добрая. Почти.'],hello:['Ох, бай, кто это у нас? Ложись, зай, апай расскажет правила.','Татешка сегодня в настроении. Тебе это не понравится… или понравится.','Пришёл к апай? Умница. Теперь слушайся.','Ну здравствуй, хулиган. Апай всё помнит.'],
  go:['Ох, бай, как стараешься для татешки.','Не останавливайся, зай. Апай любуется.','Вот так, мой хулиган. Ровно.','Апай видит каждое движение. Продолжай.','Молодец, зайчик. Ещё.','Татешка довольна. Пока что.','Смотри на апай, а не в потолок.','Хулиган старается. Мило.','Ох, бай, какой послушный сегодня.','Так держать, зай. Апай считает.'],
  slow:['Медленнее, зай. Растягивай для апай.','Ох, бай, куда спешишь? Тише.','Апай любит долго. Медленно.','Плавнее, хулиган. Я считаю.','Не гони, зайчик. Мы только начали.','Тихонько, зай. Татешка смакует.'],
  fast:['Ох, бай, а ну быстрее!','Быстрее, хулиган. Апай хочет видеть, как ты мучаешься.','Живее, зай. Татешка ждёт.','Разгоняйся. Но край только по команде.','Поддай, зайчик. Ещё чуть-чуть.','Ну-ка, хулиган, покажи апай скорость.'],
@@ -1009,7 +1009,7 @@ apai:{hello:['Ох, бай, кто это у нас? Ложись, зай, ап�
  finDone:['Ох, бай… умничка. Апай довольна.','Рахмет, зай. Отдыхай, хулиган.','Вот и всё. Татешка запомнила тебя таким.'],
  weakFast:['Опять на неё смотришь, хулиган? Быстрее тогда.','Апай знает твою слабость. Ускоряйся.','Ох, бай, вот она. Темп вверх, зай.','Нравится? Тогда быстрее для апай.'],
  wheel:['Ну, зайчик, крути. Апай уже решила… или нет.','Крути, хулиган. Посмотрим, заслужил ли.']},
-ring:{hello:['Привет, глупыш. Пульт заряжен, кольцо на месте.','Зай, я соскучилась по твоим цифрам.','Ну что, полемист, опять будешь спорить со мной?'],
+ring:{vdNo:['Писюлечка сегодня под замком до утра, глупыш.','Колесо сказало нет, зай. Пульт согласен.'],tz:['Пульс красивый, глупыш. Сегодня можно, но позже.','Писюлечка заслужила сегодня. Почти.','Я выбрала тебе награду, зай. Терпи до неё.','Полемист, ты сегодня без споров. Мне нравится.','Кольцо сегодня откроется, глупыш. В конце.'],hello:['Привет, глупыш. Пульт заряжен, кольцо на месте.','Зай, я соскучилась по твоим цифрам.','Ну что, полемист, опять будешь спорить со мной?'],
  go:['Умничка, зай. Пульс ровный.','Вот так, глупыш. Мне нравится смотреть.','Продолжай, полемист. Спорить не будешь?','Хороший мальчик. Писюлечка старается.','Ещё, зай. Цифры растут.','Я слежу. Не сбавляй.','Пульт у меня, а ты продолжай.','Мило стараешься, глупыш.'],
  slow:['Тише-тише, зай. Пульс 110, не больше.','Медленно, глупыш. Я растягиваю.','Плавно, полемист. Я сказала.','Не гони, писюлечка. Кольцо всё видит.'],
  fast:['Быстрее, зай. Хочу 140.','Живее, глупыш. Посмотрим на цифры.','Давай-давай, полемист. Не ленись.','Ускорься. Писюлечке понравится.'],
@@ -1023,24 +1023,24 @@ ring:{hello:['Привет, глупыш. Пульт заряжен, кольц�
  climax:['Давай, зай. Я смотрю на пульс.','Не останавливайся, глупыш.','Быстрее, полемист. Можно.','Смотри на меня, зай. Вот так.'],
  finDone:['Умничка, зай. Пульс красивый.','Записала. Отдыхай, глупыш.','Ох, полемист… засчитано.'],
  weakFast:['Знаю, на что ты смотришь, глупыш. Быстрее.','Пульс скачет от неё? Ускорься, зай.','Твоя слабость. Темп вверх, полемист.']},
-rival:{go:['Держи темп, застенчивый. Очки сами не набираются.','Работай, работай.','Неплохо идёшь. Не расслабляйся.','Игра в разгаре, застенчивый.','Ещё, ещё. Я веду.'],
+rival:{vdNo:['Сегодня ты уже проиграл колесу, застенчивый.'],tz:['Сегодня приз твой, застенчивый. Почти.','Финишная прямая уже видна.','Играем до победы. Твоей.'],go:['Держи темп, застенчивый. Очки сами не набираются.','Работай, работай.','Неплохо идёшь. Не расслабляйся.','Игра в разгаре, застенчивый.','Ещё, ещё. Я веду.'],
  slow:['Медленнее. Стратегия, застенчивый.','Сбавь. Не сливай партию.'],fast:['Финишная прямая! Быстрее.','Ускоряйся, застенчивый, я обгоняю.','Спринт! Не отставай.'],
  stop:['Тайм-аут. Руки на стол.','Стоп. Твой ход пропущен.','Пауза. Я считаю очки.'],edge:['К краю. Это проверка.','Край! Кто первый сдастся?','До края, застенчивый. Без фола.'],
  edgeDone:['Очко твоё.','Засчитываю, застенчивый.','Хм. Сильный ход.'],finNo:['Партия моя. Без финала, застенчивый.','Проиграл. Реванш завтра.','Игра окончена. Не в твою пользу.'],
  finYes:['Ладно, победил. Забирай приз.','Ты выиграл, застенчивый. Можно.','Честная победа. Давай.'],climax:['Победный круг, застенчивый. Давай.','Забирай приз. Быстрее.','Чемпион. Не тормози.'],
  finDone:['Хорошая игра, застенчивый.','Победа засчитана. Реванш за мной.'],weakFast:['Ага, на неё смотришь? Штраф: быстрее.','Нашла твою слабость. Спринт, застенчивый!']},
-star:{go:['Коть, смотри только на меня.','Я вся для тебя сегодня.','Продолжай… мне так нравится, что ты смотришь.','Вот так, коть. Ещё.'],slow:['Медленнее… мне тоже тяжело.','Тише, коть. Растянем.'],
+star:{vdNo:['Коть, нам обоим сегодня нельзя…'],tz:['Коть, сегодня можно… я так рада!','Я специально для тебя сегодня.','Смотри, коть, это всё для тебя.'],go:['Коть, смотри только на меня.','Я вся для тебя сегодня.','Продолжай… мне так нравится, что ты смотришь.','Вот так, коть. Ещё.'],slow:['Медленнее… мне тоже тяжело.','Тише, коть. Растянем.'],
  fast:['Быстрее, коть… я тоже еле держусь.','Ой… быстрее. Ради меня.'],stop:['Ждём вместе, коть.','Стоп… я тоже не трогаю. Честно.','Потерпи со мной, пожалуйста.'],
  edge:['К краю, коть. Вместе со мной.','До самого края… я рядом.'],edgeDone:['Ты лучший, коть.','Я так тобой горжусь!','Ох… мы оба еле держимся.'],
  finNo:['Нельзя, коть… потерпим до завтра вместе.','Нам обоим нельзя. Обидно, да?'],finYes:['Можно, коть! Вместе!','Да… давай вместе, коть.'],
  climax:['Смотри на меня, коть. Вместе.','Давай… я с тобой.','Не останавливайся, коть.'],finDone:['Ты лучший, коть. Спасибо.','Я сейчас растаю… спасибо.'],
  weakFast:['Это твоя любимая, да? Тогда быстрее, коть.','Ой, это моя лучшая. Быстрее!'],plea:['Коть… я столько снимала для тебя. Можно мне?','Я весь вечер держусь. Пожалуйста?']},
-rebel:{go:['Ну и что. Продолжай, раз начал.','Мне всё равно. Работай.','Бесишь. Но не останавливайся.','Фыр. Давай уже.'],fast:['Ну быстрее, чё как черепаха.','Быстрее, садист.'],
+rebel:{vdNo:['Ха. Колесо тебя тоже обломало. Бесишь меньше.'],tz:['Ну… сегодня можно. Только не зазнавайся.','Бесишь. Но сегодня ты выиграл.','Фыр. Смотри уже.'],go:['Ну и что. Продолжай, раз начал.','Мне всё равно. Работай.','Бесишь. Но не останавливайся.','Фыр. Давай уже.'],fast:['Ну быстрее, чё как черепаха.','Быстрее, садист.'],
  stop:['Опять стоп? Садист.','Ну стой. Мне вообще пофиг.','Бесишь. Ладно.'],edge:['К краю. Слабо, да?','Ну давай, герой, край.'],edgeDone:['Хм. Ну допустим.','Ладно. Не облажался.'],
  finNo:['Нет. И не проси.','Бесишь. Отказ. Иди спать.','Ха. Не сегодня, садист.'],finYes:['Ну… ладно. Можешь. Только не думай, что мне нравится.','Фыр. Давай уже. Разрешаю.'],
  climax:['Давай уже… не смотри так.','Ну… быстрее. Бесишь.','Я… ненавижу тебя. Не останавливайся.'],finDone:['Ну и что. Довольный? Бесишь.','Фыр. Ладно. Неплохо.'],
  weakFast:['Опять пялишься на это фото? Быстрее тогда.','Нравится, да? Ну ускоряйся, садист.']},
-host:{go:['Не спеши, зай. Я мешаю тесто.','Хорошо. Я пока поставлю чайник.','Вот так. Спокойно.','Терпи, завтрак скоро.'],stop:['Подожди, переворачиваю.','Стоп. Масло горячее.','Замри, зай. Не мешай.'],
+host:{vdNo:['Сегодня кухня закрыта, зай. До утра.'],tz:['Завтрак сегодня будет, зай. Жди.','Почти готово. Терпи.'],go:['Не спеши, зай. Я мешаю тесто.','Хорошо. Я пока поставлю чайник.','Вот так. Спокойно.','Терпи, завтрак скоро.'],stop:['Подожди, переворачиваю.','Стоп. Масло горячее.','Замри, зай. Не мешай.'],
  edge:['К краю, зай. Тиски наготове.','Край. Не выкручивайся.'],edgeDone:['Вот так, зай. Ещё ложечку терпения.','Хороший. Завтрак почти готов.'],
  finNo:['Завтрак не удался, зай. Значит, без десерта.','Не сегодня. Посуду помоешь?'],finYes:['Завтрак готов. Теперь можно, зай.','Десерт. Можно.'],
  climax:['Давай, зай. Это твой десерт.','Не отвлекайся. Можно.'],finDone:['Вот и позавтракали. Хороший, зай.','Сытый и довольный. Иди.'],
@@ -1062,9 +1062,9 @@ const say=(key,vars)=>sayFor(curPk(),key,vars);
 function startSession(opt){if(opt.turbo){opt.dur=5;opt.mode='free';opt.sub=''}const t=opt.turbo?Object.assign({},tune(),TURBO):tune(),T=opt.dur*60,tease=opt.src==='tease',story=opt.src==='story',debt=tease?0:Math.min(D.debt,6),g=makeGen(opt);
  let t2=t;const k0=opt.pk||opt.pa||null,c=CH[charOf(k0).type],ct=charOf(k0).type,P=persOf(opt.pk||opt.pa);if(ct==='tease')t2=Object.assign({},t,{stopEvery:t.stopEvery*.7});if(P)t2=pxTune(P,t2,opt.sub);const motd=!!D.motd.k&&(opt.pk===D.motd.k||opt.pa===D.motd.k||opt.pb===D.motd.k);
  const dp=Math.min(.5,(D.debt||0)*.05);
- sess={opt,t,dp,abs:D.abs.on||tease,mode:opt.mode||'game',plan:opt.sub==='night'?buildNight(T,t2):opt.sub==='evening'||opt.sub==='honest'?buildEvening(T,t2):P==='rival'&&!tease?buildBoard():story?buildStory(T,t2):buildPlan(T,t2,debt,tease),P,i:0,phT:0,el:0,edges:0,holds:0,holdMax:0,debtPaid:0,paint:Math.min(100,t.paintStart*c.ps*(1-dp)+(D.bonusPaint||0)),mood:Math.max(5,c.mood-(D.debt||0)*3),lie:0,lieT:60000,paused:false,lt:performance.now(),q:[],frame:null,hist:[],hp:-1,gen:g.img,vgen:g.vid,reward:0,respins:0,trick:null,tricks:[],events:[],extendNext:false,persons:new Set(),waitT:0,lastPk:k0,frames:0,wheel:false,begs:0,begT:-1e9,score:{},tok:0,ai:{},lastScratch:0,motd,focus:null,nextHalf:false,hold:null,restT:0,predDone:false,memSaid:false};
+ sess={opt,t,dp,abs:D.abs.on||tease||vdNo(),mode:opt.mode||'game',plan:opt.sub==='night'?buildNight(T,t2):opt.sub==='evening'||opt.sub==='honest'?buildEvening(T,t2):P==='rival'&&!tease?buildBoard():story?buildStory(T,t2):buildPlan(T,t2,debt,tease),P,i:0,phT:0,el:0,edges:0,holds:0,holdMax:0,debtPaid:0,paint:Math.min(100,t.paintStart*c.ps*(1-dp)+(D.bonusPaint||0)),mood:Math.max(5,c.mood-(D.debt||0)*3),lie:0,lieT:60000,paused:false,lt:performance.now(),q:[],frame:null,hist:[],hp:-1,gen:g.img,vgen:g.vid,reward:0,respins:0,trick:null,tricks:[],events:[],extendNext:false,persons:new Set(),waitT:0,lastPk:k0,frames:0,wheel:false,begs:0,begT:-1e9,score:{},tok:0,ai:{},lastScratch:0,motd,focus:null,nextHalf:false,hold:null,restT:0,predDone:false,memSaid:false};
  if(ct==='domme'&&!tease&&!story)sess.plan.splice(1,0,{k:'edge',d:t.edgeTime,bpm:t.bpmHi,ritual:1});sess.lastAct=performance.now();sess.peekT=rnd(50,100)*1000;sess.flipT=rnd(50,90)*1000;sess.dealT=rnd(150,260)*1000;
- D.bonusPaint=0;plantTricks(sess,T);plantEvents(sess,T);if(P){sess.t=t2;pxInit(sess)}if(opt.turbo){sess.tricks=[];sess.events=[];const hg=hotGen(opt.pk||null),og=sess.gen;if(hg)sess.gen=p=>Math.random()<.55?hg():og(p)}if(opt.sub==='night'){sess.mode='free'}if(opt.pk)markSeen(opt.pk);save();
+ D.bonusPaint=0;plantTricks(sess,T);plantEvents(sess,T);if(P){sess.t=t2;pxInit(sess)}if(opt.vd){sess.tricks=sess.tricks.filter(x=>x.k!=='fakeFin'&&x.k!=='fakeEnd');const hg=hotGen(opt.vd==='pick'?opt.pk:null),og=sess.gen,w=opt.vd==='pick'?.7:.4;if(hg)sess.gen=p=>Math.random()<w?hg():og(p)}if(opt.turbo){sess.tricks=[];sess.events=[];const hg=hotGen(opt.pk||null),og=sess.gen;if(hg)sess.gen=p=>Math.random()<.55?hg():og(p)}if(opt.sub==='night'){sess.mode='free'}if(opt.pk)markSeen(opt.pk);save();
  if(AI.on()){const ks=opt.pa?[opt.pa,opt.pb]:k0?[k0]:[];const me=sess;ks.forEach(k=>aiSession(k).then(l=>{if(me===sess&&l)sess.ai[k]=l}).catch(e=>console.warn('AI',e)))}
  go('play')}
 S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
@@ -1136,6 +1136,7 @@ function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=p
  const T=s.opt.dur*60000;$('#pb').style.width=Math.min(100,s.el/T*100)+'%';
  if(s.P)pxPassive(s,dt,n);updFinUI(s);
  if(!s.finalStarted&&s.el>=T&&!s.hold&&finalOk(s))return startFinal(s);
+ if(!s.hold&&!s.trick&&phase().k==='go'&&!phase().task){if(vdNo()&&s.el-(s.vdT??60000)>180000){s.vdT=s.el;cmd(say('vdNo'),'Вердикт дня: сегодня без финала',true,'stop')}else if(s.opt.vd==='pick'&&s.el-(s.tzT||0)>25000){s.tzT=s.el;cmd(say('tz'),'',true)}}
  if(s.P==='rival'&&s.board&&!s.board.final&&s.el>=T&&!s.hold&&!s.trick&&phase().k==='go'){s.board.final=true;s.plan.splice(s.i+1);s.plan.push({k:'turn',final:1});return nextPhase()}
  s.lieT-=dt;if(s.lieT<=0){s.lieT=rnd(90,180)*1000;s.lie=curCh()!=='strict'&&Math.random()<s.cun*.4?rnd(-35,35):0;updMood()}
  if(!s.hold&&!s.trick&&phase().k==='go'&&s.P&&pxActive(s,n))return;
@@ -1283,7 +1284,7 @@ function padPlan(s){const t=s.t,lo=t.bpmLo,hi=Math.max(lo,t.bpmHi),a=[];let x=0;
  while(x<R){const d=ri(15,35),I=rnd(.4,1);a.push({k:'go',d,bpm:Math.round(lo+(hi-lo)*I),I});x+=d;const r=Math.random();
   if(r<.3){const sd=Math.max(4,Math.round(t.stopLen*rnd(.6,1.2)));a.push({k:'stop',d:sd});x+=sd}else if(r<.45){a.push({k:'edge',d:t.edgeTime,bpm:hi});x+=t.edgeTime*.5}}return a}
 function baseFin(k){return Math.round(clamp(k?CH[charOf(k).type].fin:.35,.15,.6)*100)}
-function preChance(opt){const k=opt.pk||opt.pa||null,P=k?persOf(k):null;if(D.abs.on||opt.src==='tease')return 0;if(P==='star'||P==='rival')return'—';
+function preChance(opt){const k=opt.pk||opt.pa||null,P=k?persOf(k):null;if(D.abs.on||opt.src==='tease'||vdNo())return 0;if(P==='star'||P==='rival')return'—';
  let p=baseFin(k);const fc=opt.fc||'mid';p+=fc==='low'?-20:fc==='high'?20:0;if(opt.turbo)p+=25;if(D.set.preset==='hard')p-=10;
  p+=Math.min(10,Math.floor(Math.max(0,(opt.turbo?5:opt.dur)-10)/5)*2);p-=Math.min(18,(D.debt||0)*3);if(D.motd.k&&k===D.motd.k)p+=5;if(P==='apai'&&D.ap.harsh)p-=15;return clamp(p,3,95)}
 function finChance(s){const k=curPk(),M=[];let p=baseFin(k);M.push([s.opt.src==='mix'&&!s.wheelPk?'База':nameOf(k),p,1]);
@@ -1295,10 +1296,10 @@ function finChance(s){const k=curPk(),M=[];let p=baseFin(k);M.push([s.opt.src===
  add('Поверил обману',-(s.caught||0)*8);add('Модель дня',s.motd?5:0);
  if(s.P==='apai'&&s.contract){const ok=s.contract.every(c=>c.ok());s.contractOk=ok?1:0;add(ok?'Договор выполнен':'Договор провален',ok?15:s.opt.turbo?0:-10);if(s.harsh)add('Строгий режим',-15)}
  if(s.P==='rebel'&&s.brk!==undefined){const st=s.brk<40?0:s.brk<80?1:2;add(['Она не сломлена','Она сдаётся','Она сломлена'][st],[-20,0,20][st])}
- let force=null;if(s.honest)force=[100,'Честный вечер'];if(s.P==='host'&&!s.ready)force=[0,'Завтрак не готов'];if(s.abs)force=[0,'Ты на замке'];
+ let force=null;if(s.honest)force=[100,'Честный вечер'];if(s.P==='host'&&!s.ready)force=[0,'Завтрак не готов'];if(s.abs)force=[0,vdNo()&&!D.abs.on?'Вердикт дня: нет':'Ты на замке'];if(s.opt.vd)force=[100,'Вердикт дня: да'];
  p=force?force[0]:clamp(p,3,95);return{p,M,force}}
 function showWheel(){const s=sess;s.finalStarted=true;$('#fin').classList.remove('go');
- if(s.P==='star'&&!s.starGive)return showPlea({});
+ if(s.P==='star'&&!s.starGive&&!s.opt.vd)return showPlea({});
  if(s.P==='star'&&s.starGive){if(s.abs){insertNext([{k:'deny',d:7}]);return nextPhase()}return startClimax(s)}
  s.wheel=true;Tempo.set(0);if(s.opt.src==='battle'){const a=s.opt.pa,b=s.opt.pb;s.wheelPk=(s.score[a]||0)>=(s.score[b]||0)?a:b}
  const ch=finChance(s),P=ch.p/100,A=P*Math.PI*2;s.chance=ch.p;const ov=$('#wov');ov.hidden=false;const wl=say('wheel');speak(wl);
@@ -1342,7 +1343,7 @@ function endSession(res){const s=sess;if(!s)return;sess=null;clearInterval(s.tim
  if(res==='lose')D.debt+=5;if(res==='caught')D.debt+=3;
  let betRes=null;if(s.opt.bet){if(res==='lose'||res==='caught'){D.debt+=res==='lose'?5:3;xp(R[0]);betRes='lost'}else{xp(Math.max(0,R[0]));D.tok++;betRes='won'}}
  if(charOf(pk).type==='bitch'){xp(Math.round((D.st.xp-x0)*.5));if(res==='lose')D.debt+=5}
- pxEnd(s,res,min,pk);
+ pxEnd(s,res,min,pk);obAdd(Math.min(10,s.edges*1.5)+(s.holdMax>=20?3:0)+({denied:6,held:6,finished:1,caught:-10,lose:-20}[res]||0)+(s.debtPaid||0)*2-(s.begs>3?3:0));if(vdNo()&&(res==='finished'||res==='lose')){obAdd(-25);D.debt+=3}if(s.opt.vd&&res==='finished'&&D.vd)D.vd.used=1;
  if(s.edges>=5)D.tok++;if(s.motd){xp(Math.round((D.st.xp-x0)*.5));D.tok++}
  for(const k of s.persons)lg(k,'s',1);if(pk){lg(pk,R[1],1);D.last[pk]={t:Date.now(),min:Math.round(min),e:s.edges,res}}
  let battle=null;if(s.opt.src==='battle'){const a=s.opt.pa,b=s.opt.pb,sa=s.score[a]||0,sb=s.score[b]||0,w=sa>sb||(sa===sb&&Math.random()<.5)?a:b,l=w===a?b:a;duelRes(w,l);battle={w,l,sa:s.score[w]||0,sb:s.score[l]||0}}
@@ -1354,6 +1355,52 @@ function endSession(res){const s=sess;if(!s)return;sess=null;clearInterval(s.tim
  r.xp=D.st.xp-x0;r.tok=D.tok-t0;r.chance=s.chance;r.verdict=s.finLine&&res==='denied'?s.finLine:res==='finished'&&s.climax?sayFor(pk,'finDone'):verdict(r);
  if(pk){const lt=pick(LET[res]||LET.denied).replace('{m}',Math.round(min)).replace('{e}',s.edges);addLetter(pk,lt);if(AI.on())aiLetter(pk,r).then(t=>{if(t){const L=D.inbox.find(x=>x.k===pk&&!x.read);if(L){L.txt=t;save()}}}).catch(e=>console.warn(e))}
  save();LAST=r;go('result',null,'replace')}
+const vdDay=()=>dayKey(Date.now()-9*36e5);
+function vd(){const v=D.vd;return v&&v.day===vdDay()?v:null}
+function vdNo(){const v=vd();return!!v&&v.res==='no'}
+function vdLeft(){const n=new Date(),t=new Date(n);t.setHours(9,0,0,0);if(n>=t)t.setDate(t.getDate()+1);return t-n}
+function obAdd(n){D.ob=clamp((D.ob??30)+n,0,100)}
+const vdCost=()=>(D.ob??30)>=45?0:3;
+function vdChance(){const M=[['База',45,1]];let p=45;const add=(l,v)=>{v=Math.round(v);if(v){M.push([l,v]);p+=v}};
+ add('Её благосклонность',((D.ob??30)-40)/3);add('Долг',-Math.min(18,(D.debt||0)*3));add('Серия дней',Math.min(6,D.st.streak||0));
+ add('Недавний срыв',D.ap.lastLose&&Date.now()-D.ap.lastLose<2*864e5?-10:0);return{p:clamp(p,10,85),M}}
+function vdPickChance(){const M=[['База',15,1]];let p=15;const add=(l,v)=>{v=Math.round(v);if(v){M.push([l,v]);p+=v}};
+ add('Послушание',(D.ob??30)*.6);const a=D.ap;
+ if(apKey()){const lv=APL.filter(x=>(a.rel||0)>=x[0]).length-1;add('Апай: '+APL[Math.max(0,lv)][1],Math.max(0,lv)*3);if(a.harsh)add('Апай строгая',-10)}
+ if(persKey('ring')&&D.debt)add('Даша: долг на пульте',-Math.min(12,D.debt*3));
+ const kk=persKey('rival');if(kk&&D.last[kk])add(D.last[kk].res==='finished'?'Коря: ты выиграл':'Коря: ты проиграл',D.last[kk].res==='finished'?5:-5);
+ if(persKey('star')&&D.star.ref)add('Милана благодарна',Math.min(15,D.star.ref*5));
+ const rk=persKey('rebel');if(rk&&D.last[rk])add(D.last[rk].res==='denied'||D.last[rk].res==='held'?'Вероника под запретом':'Вероника дуется',D.last[rk].res==='denied'||D.last[rk].res==='held'?5:-3);
+ if(persKey('host')&&(D.st.streak||0)>=3)add('Алеся: ты в режиме',5);return{p:clamp(p,5,85),M}}
+function wheelHTML(P,yl,nl,yc,nc){const A=P*Math.PI*2,sg=(a0,a1,col)=>a1-a0>=Math.PI*2-1e-3?`<circle r="104" fill="${col}"/>`:a1-a0<1e-3?'':`<path d="${arc(0,0,0,104,a0,a1)}" fill="${col}" stroke="#0f0b12" stroke-width="2"/>`;
+ const lb=(a0,a1,t)=>{if(a1-a0<.45)return'';const m=(a1-a0>=Math.PI*2-1e-3?0:(a0+a1)/2)*180/Math.PI,fl=m>90&&m<270;return`<text transform="rotate(${m}) translate(0,-60)${fl?' rotate(180)':''}" text-anchor="middle" dominant-baseline="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="15" fill="#120a10">${t}</text>`};
+ return`<div class="wheel fw" style="margin:0 auto"><svg viewBox="-110 -110 220 220" class="fsvg">${sg(0,A,yc)}${sg(A,Math.PI*2,nc)}${lb(0,A,yl)}${lb(A,Math.PI*2,nl)}<circle r="14" fill="#0f0b12" stroke="#fff3" stroke-width="2"/></svg><div class="ptr"></div></div>`}
+function modsHTML(ch){return`<div class="wmods" style="margin:0 auto">${ch.M.map(([l,v,b])=>`<div><span>${esc(l)}</span><b class="${b?'':v>0?'up':'dn'}">${b?v+'%':(v>0?'+':'')+v}</b></div>`).join('')}</div>`}
+function spinSvg(svg,P,yes,cb){const A=P*360,m1=Math.min(8,A*.2),m2=Math.min(8,(360-A)*.2),a=yes?rnd(m1,A-m1):rnd(A+m2,360-m2);requestAnimationFrame(()=>{svg.style.transform=`rotate(${1440+((360-a)%360)}deg)`});
+ let tk=0;const ti=setInterval(()=>{Tempo.tone(1200,.02,.08);Tempo.vib(8);if(++tk>22)clearInterval(ti)},150);setTimeout(cb,4500)}
+const vdVoice=()=>apKey()||D.motd.k||(PERSONS[0]&&PERSONS[0].k);
+function vdBanner(){const v=vd();if(D.abs.on&&!v)return'';
+ if(!v){const c=vdCost();return`<button class="banner" data-go="fortune" style="border-color:var(--gold)"><b>Колесо фортуны</b><small>Вердикт на сегодня: кончаешь или нет. ${c?`Крутить за ${c} жетона (у тебя ${D.tok})`:'Она довольна тобой: крутить бесплатно'}</small></button>`}
+ const h=Math.floor(vdLeft()/36e5),m=Math.floor(vdLeft()%36e5/6e4);
+ if(v.res==='no')return`<div class="banner" style="border-color:var(--acc)"><b style="color:var(--acc)">Вердикт дня: нет</b><small>Сегодня без финала ни в одной сессии. Новое колесо через ${h} ч ${m} мин, в 9:00.</small></div>`;
+ if(v.used)return`<div class="banner" style="border-color:var(--line)"><b>Вердикт исполнен</b><small>Новое колесо в 9:00, через ${h} ч ${m} мин.</small></div>`;
+ return`<button class="banner" id="vdgo" style="border-color:var(--ok)"><b style="color:var(--ok)">Вердикт дня: да · ${v.res==='pick'?'ты выбираешь, на кого':'микс всех'}</b><small>${v.res==='pick'?'Её самые горячие фото и много дразнилок. Финал гарантирован.':'Все подряд, много горячих вставок. Финал гарантирован.'}</small></button>`}
+function vdStart(){const v=vd();if(!v||v.res==='no'||v.used)return;Tempo.init();const dur=Math.min(D.set.dur||20,30);
+ if(v.res==='pick')return pickModel(k=>startSession({dur,mode:'free',src:'model',pk:k,vd:'pick',fc:'mid',bet:false}));
+ if(!visPool().length)return toast('Нет моделей с фото');startSession({dur,mode:'free',src:'mix',vd:'mix',fc:'mid',bet:false})}
+S.fortune=()=>{if(vd()||D.abs.on)return go('home',null,'replace');const c=vdCost(),ch=vdChance(),P=ch.p/100,k=vdVoice();
+ app.innerHTML=back('Колесо фортуны')+`<div class="wrap" style="text-align:center;display:flex;flex-direction:column;gap:14px"><p class="hint" style="margin:0">Вердикт на сегодня. Действует до 9:00 утра, отменить нельзя.</p><div id="fw">${wheelHTML(P,'Кончаю','Нет','#3ddc97','#ff3d6e')}</div>
+<div class="wodds" id="fo"><span style="color:#3ddc97">Кончаю ${ch.p}%</span> · <span style="color:#ff3d6e">Нет ${100-ch.p}%</span></div><div id="fm">${modsHTML(ch)}</div><div class="wres" id="wr"></div><p class="persona" id="fl" style="margin:0;font-size:18px"></p>
+<button class="btn pri big" id="fs">${c?`Крутить · ${c} жетона (у тебя ${D.tok})`:'Крутить бесплатно'}</button></div>`;bind();
+ $('#fs').onclick=()=>{if(c&&D.tok<c)return toast('Не хватает жетонов. Или заслужи её благосклонность.');D.tok-=c;$('#fs').disabled=true;Tempo.init();const yes=Math.random()<P;save();
+  spinSvg(app.querySelector('.fsvg'),P,yes,()=>{if(!$('#wr'))return;const wr=$('#wr');wr.textContent=yes?'КОНЧАЕШЬ':'НЕТ';wr.style.color=yes?'#3ddc97':'#ff3d6e';Tempo.vib(yes?[60,40,200]:[300]);
+   if(!yes){D.vd={day:vdDay(),res:'no'};obAdd(2);save();const l=sayFor(k,'vdNo');$('#fl').textContent='«'+l+'»';speak(l);$('#fs').disabled=false;$('#fs').textContent='Принято';$('#fs').onclick=()=>go('home',null,'replace');return}
+   setTimeout(()=>{if(!$('#fw'))return;const c2=vdPickChance(),P2=c2.p/100;$('#fw').innerHTML=wheelHTML(P2,'Выбор','Микс','#b58cff','#ffc04d');$('#fo').innerHTML=`<span style="color:#b58cff">Сам выбираешь ${c2.p}%</span> · <span style="color:#ffc04d">Микс ${100-c2.p}%</span>`;$('#fm').innerHTML=modsHTML(c2);wr.textContent='Теперь: как?';wr.style.color='';
+    $('#fs').disabled=false;$('#fs').textContent='Крутить второе колесо';$('#fs').onclick=()=>{$('#fs').disabled=true;const pk=Math.random()<P2;
+     spinSvg(app.querySelector('.fsvg'),P2,pk,()=>{if(!$('#wr'))return;D.vd={day:vdDay(),res:pk?'pick':'mix'};save();$('#wr').textContent=pk?'ТЫ ВЫБИРАЕШЬ':'МИКС';$('#wr').style.color=pk?'#b58cff':'#ffc04d';
+      const l=sayFor(k,'finYes');$('#fl').textContent='«'+l+'»';speak(l);$('#fs').disabled=false;$('#fs').textContent=pk?'Выбрать её':'Начать микс';$('#fs').onclick=vdStart;
+      const b=document.createElement('button');b.className='btn ghost';b.textContent='Позже, до 9:00';b.onclick=()=>go('home',null,'replace');$('#fs').after(b)})}},1600)})}};
+
 S.result=()=>{const r=LAST;if(!r)return go('home',null,'replace');
  const T={finished:['Разрешила','Финиш по её правилам.'],denied:['Отказ',r.tease?'Дразнилка дня пройдена. Завтра будет ещё.':'Сегодня без финала.'],held:['Окно закрылось','Разрешение было, но ты им не воспользовался.'],caught:['Попался','Разрешения не было. Долг +3.'],lose:['Срыв','Финиш без разрешения. Долг +5.']}[r.res];
  const good=r.res==='denied'||r.res==='held'||r.res==='finished';
@@ -1582,7 +1629,7 @@ function showTurn(p){const s=sess;s.wheel=true;Tempo.set(0);const b=s.board,ov=$
   function roll(){const a=ri(1,6),c=ri(1,6);$('#d1').textContent=a;$('#d2').textContent=c;setTimeout(()=>{if(!sess)return;ov.hidden=true;s.wheel=false;s.lt=performance.now();turnResult(p,a,c)},1300);
    $('#wr').textContent=a===c?'Ничья':a<c?'Задание тебе':'Задание ей'}}}
 function turnResult(p,a,c){const s=sess,b=s.board,t=s.t;
- if(p.final){if(a===c){insertNext([{k:'turn',final:1}]);return nextPhase()}if(a>c){if(s.abs){insertNext([{k:'fin',d:Math.max(30,t.finWin),fake:true,rival:1}]);nextPhase()}else startClimax(s);cmd(say('finalWin'),'',true,'fin')}else{insertNext([{k:'deny',d:7}]);nextPhase();cmd(say('finalLose'),'',true,'stop')}return}
+ if(p.final){if(a===c){insertNext([{k:'turn',final:1}]);return nextPhase()}if(a>c||(s.opt.vd&&a!==c)){if(s.abs){insertNext([{k:'fin',d:Math.max(30,t.finWin),fake:true,rival:1}]);nextPhase()}else startClimax(s);cmd(say('finalWin'),'',true,'fin')}else{insertNext([{k:'deny',d:7}]);nextPhase();cmd(say('finalLose'),'',true,'stop')}return}
  b.turns++;if(a===c){b.pos=Math.max(0,b.pos-1);insertNext([{k:'go',d:ri(20,30),bpm:t.bpmLo+20,I:.3},{k:'turn'}]);nextPhase();cmd(say('tie'),'',true);return}
  const z=Math.min(4,Math.floor(b.pos/4)),sup=(a===1&&c===6)||(a===6&&c===1);b.pos=Math.min(20,b.pos+1);let arr;
  if(a<c){arr=boardTask(z,sup,t);if(sup||!b.fav)b.fav=JSON.parse(JSON.stringify(arr))}else arr=[{k:'tickle',d:sup?25:15,m:sup?1.6:1,sup}];
