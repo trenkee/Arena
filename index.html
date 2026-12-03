@@ -236,7 +236,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='5.2',VERD='4 декабря';
+const LS='arena.v1';const VER='5.3',VERD='4 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -257,7 +257,7 @@ const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const n1=n%10;return n>10&&n<20?c:n1>
 const wkey=W=>{let t=0;const e=Object.entries(W).filter(x=>x[1]>0);for(const[,w]of e)t+=w;let x=Math.random()*t;for(const[k,w]of e){if((x-=w)<=0)return k}return e.length?e[e.length-1][0]:null};
 
 /* ================= данные ================= */
-const DEF={v:2,link:'',elo:{},games:{},likes:{},seen:{},bans:{},ach:{},chars:{},alias:{},nomerge:{},wk:{it:{},m:{}},log:{},last:{},debt:0,
+const DEF={v:2,link:'',elo:{},games:{},likes:{},seen:{},bans:{},ach:{},chars:{},alias:{},nomerge:{},wk:{it:{},m:{}},log:{},last:{},debt:0,dh:{},dhT:{},bb:[],
  abs:{on:false,start:0,target:'',reason:'',kh:'',lastTease:'',paid:'',ext:0,hist:[]},tok:2,tokDay:'',keys:0,coll:{},cards:[],hideF:{},hideP:{},gem:{prov:'gemini',key:'',model:'',cands:[],okey:'',omodel:'',ocands:[],on:true},tm:{n:0,s:0},tmP:{},inbox:[],tune:{},ap:{rel:0,jeal:0,week:{k:'',ses:0,edges:0,lose:0},cstreak:0,honest:0,wishPending:0,wish:'',truth:0,harsh:0,lockWeek:'',night:0,nightReady:0,erkem:0,edgesTotal:0,lastLose:0,lastSes:0,since:0,decayDay:'',letterDay:'',loyalWeek:''},star:{ref:0,refWeek:'',give:0},rebel:{lastFin:0},prevSess:null,sessHist:[],persSeed:0,motd:{day:'',k:''},bonusPaint:0,
  st:{xp:0,sessions:0,wins:0,denied:0,losses:0,minutes:0,streak:0,lastDay:'',duels:0,spins:0,edges:0,frames:0},
  set:{vibe:false,sound:false,visual:true,vsound:false,inten:'mid',dur:45,src:'mix',mode:'game',preset:'fast',hand:'left',layout:'side',lift:170,uiA:.5,fc:'mid',voice:false,cun:1,cacheMB:1024,maxVidMB:250,notif:false}};
@@ -692,12 +692,12 @@ S.setup=err=>{app.innerHTML=`<div class="wrap"><h1 class="logo">Арена</h1><
 <p class="err">${esc(err||'')}</p><button class="btn pri" id="ok">Подключить</button><button class="btn ghost" id="dm">Попробовать демо</button></div>`;
  $('#ok').onclick=()=>{const v=$('#lk').value.trim();if(!linkOk(v))return void($('.err').textContent='Нужна полная ссылка на папку с ключом после #: mega.nz/folder/…#…');D.link=v;save();start()};
  $('#dm').onclick=()=>{D.link='demo';save();start()}};
-S.home=()=>{const l=lvl(),st=D.st,a=D.abs;
+S.home=()=>{dhMigrate();dhSync(D.prevSess&&D.prevSess.pk);dhLetters();const l=lvl(),st=D.st,a=D.abs;
  const teaseReady=a.on&&a.lastTease!==today(),mo=D.motd.k&&PBY.get(D.motd.k),unread=D.inbox.filter(x=>!x.read),L=unread[0];
  app.innerHTML=`<header class="top"><div><div class="lv">Ур. ${l.L} · ${esc(l.title)} · ${st.xp} XP</div><div class="bar"><i style="width:${(l.p*100).toFixed(1)}%"></i></div></div><button class="ic" data-panic aria-label="Скрыть">✕</button></header>
 <main class="wrap"><div class="ver">Арена v${VER} · ${VERD}</div><div class="badges">${st.streak?`<span class="bdg">🔥 ${st.streak} ${plural(st.streak,'день','дня','дней')}</span>`:''}<span class="bdg">Жетоны: ${D.tok}</span>${D.debt?`<span class="bdg r">Долг: ${D.debt}</span>`:''}${a.on?`<span class="bdg g">На замке: день ${absDay()}</span>`:''}<span class="bdg">Пресет: ${D.set.preset==='custom'?'Свой':PRESETS[D.set.preset]?.t||'—'}</span></div>
 ${L?`<button class="banner letter-b" data-go="inbox" style="border-color:var(--acc)"><b>${esc(nameOf(L.k))} пишет${unread.length>1?' · ещё '+(unread.length-1):''}</b><span class="persona">«${esc(L.txt.length>110?L.txt.slice(0,110)+'…':L.txt)}»</span></button>`:''}
-${vdBanner()}${teaseReady?`<button class="banner" data-go="abs"><b>Дразнилка дня ждёт</b><small>${esc(nameOf(a.kh))} уже приготовила кое-что</small></button>`:''}
+${vdBanner()}${dhBanner()}${teaseReady?`<button class="banner" data-go="abs"><b>Дразнилка дня ждёт</b><small>${esc(nameOf(a.kh))} уже приготовила кое-что</small></button>`:''}
 ${mo?`<button class="banner" data-go="prep" data-arg="${esc(mo.k)}" style="border-color:var(--line)"><b>Модель дня: ${esc(mo.name)}</b><small>С ней краска капает быстрее, +50% XP и жетон за сессию</small></button>`:''}
 ${SUGG.length?`<button class="banner" data-go="sugg" style="border-color:var(--line)"><b>Похоже на одну и ту же: ${SUGG.length}</b><small>Проверь, склеить ли папки</small></button>`:''}
 ${isFri()&&apKey()?`<button class="banner" data-go="prep" data-arg="${esc(apKey())}" style="border-color:#a3284f"><b>Жұма кеші</b><small>Пятница — день дразнения у апай. Наград больше, стопов тоже.</small></button>`:''}<button class="hero" data-go="prep"><span class="hk">Сессия</span><span class="hs">Выбери её или доверься судьбе</span></button>${pxHome()}
@@ -809,7 +809,7 @@ ${T?`<div class="donut ${sel?'sel':''}"><svg viewBox="-120 -120 240 240">${paths
 ${sv?`<div class="card"><div class="row" style="align-items:center"><h3 style="flex:1;margin:0">${esc(nameOf(sel))}</h3>${chip(sel)}</div><div class="kv"><div><b>${fmtMin(sv.min)}</b><small>вместе</small></div><div><b>${sv.e||0}</b><small>на краю</small></div><div><b>${sv.d||0}</b><small>отказов</small></div><div><b>${sv.s||0}</b><small>сессий</small></div><div><b>${sv.f||0}</b><small>финишей</small></div><div><b>${elo(sel)}</b><small>рейтинг</small></div></div>
 <small>${wm&&wm.e?'До края с ней в среднем за '+fmtT(wm.dt/wm.e)+'. ':''}${L?'Последний раз: '+new Date(L.t).toLocaleDateString('ru-RU')+'.':''}</small><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-go="model" data-arg="${esc(sel)}">Галерея</button><button class="btn pri sm" data-go="prep" data-arg="${esc(sel)}">Сессия</button></div></div>`:''}
 <h2>Кто тебя ломает</h2>${wkm.length?wkm.map(([k,v],i)=>`<button class="wkr" data-go="model" data-arg="${esc(k)}"><b>${i+1}. ${esc(nameOf(k))}</b><small>${v.e} ${plural(v.e,'раз','раза','раз')} на краю · в среднем ${fmtT(v.dt/v.e)}</small><span class="bb"><i style="width:${(v.sc/mxs*100).toFixed(0)}%"></i></span></button>`).join(''):'<p class="hint">Данные появятся после первых «На краю».</p>'}
-<h2>Фото, которые ломают</h2><div class="gal" id="wg" style="padding:0"></div><div style="height:30px"></div>`;
+<h2>Фото, которые ломают</h2><div class="gal" id="wg" style="padding:0"></div>${dhHTML()}${bbHTML()}<div style="height:30px"></div>`;
   bind();if(wki.length)grid($('#wg'),wki);else $('#wg').outerHTML='<p class="hint">Пока нет.</p>';
   const setSel=k=>{sel=sel===k||k==='__rest'?null:k;draw()};
   app.querySelectorAll('.donut path,.lgr').forEach(el=>el.onclick=()=>setSel(el.dataset.k))};
@@ -888,7 +888,7 @@ ${D.debt?`<div class="desc" style="border:1px solid var(--acc)"><b>Долг: ${D
 ${vdNo()?`<div class="desc" style="border:1px solid var(--acc)">Вердикт дня: нет. Финала не будет ни в одной сессии до 9:00.</div>`:''}${D.abs.on?`<div class="desc" style="border:1px solid var(--gold)">Ты на замке. Финиш в этой сессии запрещён, что бы тебе ни обещали.</div>`:''}
 <h2>Фон</h2>${sw('voice','Голос: она говорит вслух')}${sw('visual','Индикатор темпа')}${sw('vibe','Вибрация в такт')}${sw('sound','Щелчки и сигналы')}${sw('vsound','Звук у видео')}
 <button class="btn pri big" id="go" style="margin-top:22px">Начать</button></div>`;bind();
- const srcUpd=()=>{app.querySelectorAll('#src button').forEach(b=>{b.classList.toggle('on',b.dataset.v===opt.src);if(b.dataset.v==='model')b.textContent=opt.pk?nameOf(opt.pk):'Выбрать'});$('#srcd').innerHTML=esc(SRCD[opt.src])+(opt.src==='favs'?` (${likedItems().length} шт.)`:'')+(opt.src==='model'&&opt.pk?' '+chip(opt.pk)+traits(opt.pk):'');$('#pxp').innerHTML=opt.src==='model'?pxPrep(opt):'';updFc();const sb=$('#sub');if(sb){const u=()=>sb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sub===(opt.sub||'')));sb.querySelectorAll('button').forEach(b=>b.onclick=()=>{opt.sub=b.dataset.sub;u()});u()}};
+ const srcUpd=()=>{app.querySelectorAll('#src button').forEach(b=>{b.classList.toggle('on',b.dataset.v===opt.src);if(b.dataset.v==='model')b.textContent=opt.pk?nameOf(opt.pk):'Выбрать'});$('#srcd').innerHTML=esc(SRCD[opt.src])+(opt.src==='favs'?` (${likedItems().length} шт.)`:'')+(opt.src==='model'&&opt.pk?' '+chip(opt.pk)+traits(opt.pk):'');$('#pxp').innerHTML=opt.src==='model'?pxPrep(opt)+dhPrep(opt.pk):'';updFc();const sb=$('#sub');if(sb){const u=()=>sb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sub===(opt.sub||'')));sb.querySelectorAll('button').forEach(b=>b.onclick=()=>{opt.sub=b.dataset.sub;u()});u()}};
  app.querySelectorAll('#src button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='model')return pickModel(k=>{opt.pk=k;opt.src='model';opt.sub='';srcUpd()});opt.src=b.dataset.v;opt.sub='';srcUpd()});srcUpd();
  const seg=(id,get,set,f)=>{const el=$('#'+id);const upd=()=>{el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(get())));f&&f()};el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);upd()});upd()};
  seg('mode',()=>opt.mode,v=>opt.mode=v,()=>{$('#moded').textContent=opt.mode==='game'?'Фото слегка размыто. Стираешь пальцем, краска капает, пока слушаешься. Откроешь достаточно, и она прикажет дойти до края на этом фото.':'Всё открыто сразу, фото листаются сами. Остаются команды, края, ловушки, обманы и колесо.'});
@@ -1059,23 +1059,23 @@ function sayFor(k,key,vars={}){const c=charOf(k),ch=c.type;const fill=t=>String(
  const own=(c.lines||'').split('\n').map(x=>x.trim()).filter(Boolean);if(own.length&&['go','slow','fast','stop','edgeDone','hello','hold'].includes(key)&&Math.random()<.35)return fill(np(own,ch+key));
  const pool=PH[ch]?.[key]&&PH[ch][key].length?PH[ch][key]:SH[key]||PH.tease[key]||[key];return fill(np(pool,ch+key))}
 const say=(key,vars)=>sayFor(curPk(),key,vars);
-function startSession(opt){if(opt.turbo){opt.dur=5;opt.mode='free';opt.sub=''}const t=opt.turbo?Object.assign({},tune(),TURBO):tune(),T=opt.dur*60,tease=opt.src==='tease',story=opt.src==='story',debt=tease?0:Math.min(D.debt,6),g=makeGen(opt);
+function startSession(opt){dhSync(D.prevSess&&D.prevSess.pk);if(opt.turbo){opt.dur=5;opt.mode='free';opt.sub=''}else if(!opt.relief&&!opt.softDone&&bbSoft()){opt.dur=Math.max(5,Math.round(opt.dur*.75));opt.softDone=1;opt.soft=1}const t=opt.turbo?Object.assign({},tune(),TURBO):tune(),T=opt.dur*60,tease=opt.src==='tease',story=opt.src==='story',debt=tease?0:Math.min(D.debt,6),g=makeGen(opt);
  let t2=t;const k0=opt.pk||opt.pa||null,c=CH[charOf(k0).type],ct=charOf(k0).type,P=persOf(opt.pk||opt.pa);if(ct==='tease')t2=Object.assign({},t,{stopEvery:t.stopEvery*.7});if(P)t2=pxTune(P,t2,opt.sub);const motd=!!D.motd.k&&(opt.pk===D.motd.k||opt.pa===D.motd.k||opt.pb===D.motd.k);
  const dp=Math.min(.5,(D.debt||0)*.05);
  sess={opt,t,dp,abs:D.abs.on||tease||vdNo(),mode:opt.mode||'game',plan:opt.sub==='night'?buildNight(T,t2):opt.sub==='evening'||opt.sub==='honest'?buildEvening(T,t2):P==='rival'&&!tease?buildBoard():story?buildStory(T,t2):buildPlan(T,t2,debt,tease),P,i:0,phT:0,el:0,edges:0,holds:0,holdMax:0,debtPaid:0,paint:Math.min(100,t.paintStart*c.ps*(1-dp)+(D.bonusPaint||0)),mood:Math.max(5,c.mood-(D.debt||0)*3),lie:0,lieT:60000,paused:false,lt:performance.now(),q:[],frame:null,hist:[],hp:-1,gen:g.img,vgen:g.vid,reward:0,respins:0,trick:null,tricks:[],events:[],extendNext:false,persons:new Set(),waitT:0,lastPk:k0,frames:0,wheel:false,begs:0,begT:-1e9,score:{},tok:0,ai:{},lastScratch:0,motd,focus:null,nextHalf:false,hold:null,restT:0,predDone:false,memSaid:false};
  if(ct==='domme'&&!tease&&!story)sess.plan.splice(1,0,{k:'edge',d:t.edgeTime,bpm:t.bpmHi,ritual:1});sess.lastAct=performance.now();sess.peekT=rnd(50,100)*1000;sess.flipT=rnd(50,90)*1000;sess.dealT=rnd(150,260)*1000;
- D.bonusPaint=0;plantTricks(sess,T);plantEvents(sess,T);if(P){sess.t=t2;pxInit(sess)}if(opt.vd){sess.tricks=sess.tricks.filter(x=>x.k!=='fakeFin'&&x.k!=='fakeEnd');const hg=hotGen(opt.vd==='pick'?opt.pk:null),og=sess.gen,w=opt.vd==='pick'?.7:.4;if(hg)sess.gen=p=>Math.random()<w?hg():og(p)}if(opt.turbo){sess.tricks=[];sess.events=[];const hg=hotGen(opt.pk||null),og=sess.gen;if(hg)sess.gen=p=>Math.random()<.55?hg():og(p)}if(opt.sub==='night'){sess.mode='free'}if(opt.pk)markSeen(opt.pk);save();
+ D.bonusPaint=0;plantTricks(sess,T);plantEvents(sess,T);if(P){sess.t=t2;pxInit(sess)}sess.dhK=opt.pk&&D.dh&&D.dh[opt.pk]>0&&opt.src!=='tease'?opt.pk:null;if(sess.dhK&&sess.P==='rival')sess.dhDice=60000;if(opt.relief){sess.relief=1;sess.abs=false;sess.tricks=[];sess.events=[];sess.mode='free';sess.climax=1;sess.finalStarted=true;const g=hotGen(opt.pk||null);if(g)sess.gen=()=>g();sess.plan=[{k:'climax',d:300,bpm:Math.round((t.bpmLo+t.bpmHi)/2),I:1}]}if(opt.vd){sess.tricks=sess.tricks.filter(x=>x.k!=='fakeFin'&&x.k!=='fakeEnd');const hg=hotGen(opt.vd==='pick'?opt.pk:null),og=sess.gen,w=opt.vd==='pick'?.7:.4;if(hg)sess.gen=p=>Math.random()<w?hg():og(p)}if(opt.turbo){sess.tricks=[];sess.events=[];const hg=hotGen(opt.pk||null),og=sess.gen;if(hg)sess.gen=p=>Math.random()<.55?hg():og(p)}if(opt.sub==='night'){sess.mode='free'}if(opt.pk)markSeen(opt.pk);save();
  if(AI.on()){const ks=opt.pa?[opt.pa,opt.pb]:k0?[k0]:[];const me=sess;ks.forEach(k=>aiSession(k).then(l=>{if(me===sess&&l)sess.ai[k]=l}).catch(e=>console.warn('AI',e)))}
- go('play')}
+ go('play');if(opt.soft)toast('Тело просило передышки: сессия на четверть короче');if(sess&&sess.dhK)toast('Отработка долга у '+nameOf(sess.dhK)+': края гасят вдвое')}
 S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
  app.innerHTML=`<div class="play ${D.set.visual?'':'novis'} ${D.set.hand==='right'?'rh':''} ${D.set.layout==='side'?'side':''} ${s.P?'t-'+s.P:''}" id="play" style="--lift:${D.set.lift||0}px;--ui:${D.set.uiA??.5};${s.P?'--acc:'+CH[s.P].c:''}"><div class="stage" id="stage"><canvas id="cv"></canvas></div><div class="veil"></div>${s.P==='apai'?'<div class="fog" id="fog"></div><div class="peony"></div>':''}${s.P==='rival'?'<div class="board" id="brd"></div>':''}
 <div class="cmd" id="cmd"><b id="ct"></b><small id="cs"></small></div>
 <div class="pulse" id="pulse"></div><div class="track off" id="trk"><i></i></div><div class="ld" id="ld">Загрузка…</div>
 <div class="quote" id="qt" hidden></div><div class="fake" id="fake" hidden></div><div class="wov" id="wov" hidden></div><div class="winb" id="winb" hidden></div>
-<div class="hud t"><button class="ic" id="px" aria-label="Выйти">←</button><div class="tm"><b id="clk">0:00</b><div class="pbar"><i id="pb"></i></div></div><button class="ic" data-panic aria-label="Скрыть">✕</button></div>
+<div class="hud t"><button class="ic" id="px" aria-label="Выйти">←</button><div class="tm"><b id="clk">0:00</b><div class="pbar"><i id="pb"></i></div></div><button class="ic" id="sos" aria-label="Дискомфорт" style="font-size:12px;font-weight:800">SOS</button><button class="ic" data-panic aria-label="Скрыть">✕</button></div>
 <div class="dock"><div class="info"><div class="sbar"><span class="pill" id="mood"></span><span class="pill" id="ops"></span><span class="pill" id="sp" hidden></span></div><div class="cap" id="cap"></div></div>
 <div class="ctl"><button class="holdb" id="hb"><b>КРАЙ</b><small>держи</small></button><div class="btns"><button class="ic" id="pv" aria-label="Назад">‹</button><button class="ic" id="nx" aria-label="Вперёд">›</button><button class="ic" id="lk" aria-label="Лайк">♡</button><button class="ic beg" id="bg">Молю</button><button class="ic fin" id="fin">Финиш</button><button class="ic" id="pp" aria-label="Пауза">⏸</button></div></div></div></div>`;bind();
- $('#px').onclick=()=>history.back();$('#pp').onclick=()=>setPause(!s.paused);
+ $('#px').onclick=()=>history.back();$('#sos').onclick=sosPress;$('#pp').onclick=()=>setPause(!s.paused);
  $('#lk').onclick=()=>{if(!s.frame)return;const on=toggleLike(s.frame.it);$('#lk').textContent=on?'♥':'♡';s.lastAct=performance.now();if(pxLike(s,on)){}else if(on&&curCh()==='flirt'){addPaint(10);moodAdd(5);cmd(say('noticeLike'),'+10% краски: она любит комплименты',true)}else if(on&&Math.random()<.4)cmd(say('noticeLike'),'',true)};
  $('#nx').onclick=()=>{s.lastAct=performance.now();if(s.P&&s.hp===s.hist.length-1&&s.frame)pxSkip(s);if(curCh()==='kind'&&s.hp===s.hist.length-1){moodAdd(-8);cmd(say('jealous'),'Она ревнует',true)}else if(s.mode==='game'&&s.frame&&!s.frame.full&&!s.frame.vid&&s.hp===s.hist.length-1){moodAdd(-2);if(Math.random()<.25)cmd(say('noticeSkip'),'',true)}if(!nav(1))toast('Следующее ещё грузится…')};
  $('#pv').onclick=()=>{if(!nav(-1))toast('Это первое фото')};
@@ -1109,7 +1109,7 @@ function enterPhase(){const s=sess,p=phase(),pl=$('#play');if(!pl)return;
  if(p.k!=='focus'&&s.focus){s.focus=null;drawFrame()}
  const tempoOn=D.set.visual||D.set.sound||D.set.vibe;
  if(p.k==='stop'){cmd(say('stop'),'',true,'stop');Tempo.alert('stop')}
- else if(p.k==='climax'){cmd(say('climax'),'Тапни большую зелёную кнопку, когда кончишь',true,'fin');Tempo.alert('fin')}
+ else if(p.k==='climax'){cmd(s.relief?say('care'):say('climax'),'Тапни большую зелёную кнопку, когда кончишь',true,'fin');Tempo.alert('fin')}
  else if(p.k==='edge'){cmd(p.debt?say('debt'):p.ritual?say('ritual'):say('edge'),p.debt?'Это в счёт долга':'Зажми «КРАЙ», когда дойдёшь',true,'edge');Tempo.alert('edge')}
  else if(p.k==='trap'){cmd('УСПЕЙ ДО КРАЯ',p.d+' с',true,'edge');Tempo.alert('edge')}
  else if(p.k==='fin'){cmd('ФИНИШ РАЗРЕШЁН','Осталось '+p.d+' с',true,'fin');Tempo.alert('fin')}
@@ -1128,7 +1128,7 @@ function phaseTimeout(){const s=sess,p=phase();
  if(p.k==='trap'){s.paint=0;moodAdd(-8);const hard=s.t.stopLen>=30;if(hard)D.debt++;nextPhase();cmd(say('trapFail'),s.mode==='game'?'Краска сгорела'+(hard?' · +1 в долг':''):(hard?'+1 в долг':''),true,'stop');updPaint();return}
  if(p.k==='focus'){s.focus=null;addPaint(10);moodAdd(3);drawFrame();return nextPhase()}
  if(p.k==='fin')return endSession(p.fake?'denied':'held');
- if(p.k==='climax'){setPause(true);ask('Время вышло. Ты кончил?','Да','Нет, сдержался').then(y=>{if(sess)endSession(y?'finished':'held')});return}
+ if(p.k==='climax'){setPause(true);ask('Время вышло. Ты кончил?','Да','Нет, сдержался').then(y=>{if(sess)endSession(y?(sess.relief?'relief':'finished'):'held')});return}
  if(p.k==='deny')return endSession('denied');
  nextPhase()}
 function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=performance.now();return}const n=performance.now(),dt=n-s.lt;s.lt=n;if(s.paused||!$('#panic').hidden||s.wheel)return;
@@ -1136,6 +1136,7 @@ function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=p
  const T=s.opt.dur*60000;$('#pb').style.width=Math.min(100,s.el/T*100)+'%';
  if(s.P)pxPassive(s,dt,n);updFinUI(s);
  if(!s.finalStarted&&s.el>=T&&!s.hold&&finalOk(s))return startFinal(s);
+ if(s.dhDice&&s.el>=s.dhDice&&!s.hold&&!s.trick&&phase().k==='go'&&D.debt>0){s.dhDice=(s.dhN=(s.dhN||0)+1)<3?s.el+180000:0;setPause(true);ask('Бросок на долг: выиграешь — −2, проиграешь — +1. Ничья — ничего.','Бросить','Не сейчас').then(y=>{if(!sess)return;if(y){const a=ri(1,6),c=ri(1,6);if(a>c){const x=Math.min(2,D.debt);D.debt-=x;s.debtPaid=(s.debtPaid||0)+x}else if(a<c)D.debt++;dhSync(s.dhK);save();cmd(a>c?'Ладно, твоя взяла. −2.':a<c?'Ха! Мой бросок. +1, застенчивый.':'Ничья. Ещё сыграем.',`Ты ${a} : ${c} ${nameOf(s.dhK)} · долг ей ${D.dh[s.dhK]||0}`,true,a>c?'edge':'stop')}setPause(false)});return}
  if(!s.hold&&!s.trick&&phase().k==='go'&&!phase().task){if(vdNo()&&s.el-(s.vdT??60000)>180000){s.vdT=s.el;cmd(say('vdNo'),'Вердикт дня: сегодня без финала',true,'stop')}else if(s.opt.vd==='pick'&&s.el-(s.tzT||0)>25000){s.tzT=s.el;cmd(say('tz'),'',true)}}
  if(s.P==='rival'&&s.board&&!s.board.final&&s.el>=T&&!s.hold&&!s.trick&&phase().k==='go'){s.board.final=true;s.plan.splice(s.i+1);s.plan.push({k:'turn',final:1});return nextPhase()}
  s.lieT-=dt;if(s.lieT<=0){s.lieT=rnd(90,180)*1000;s.lie=curCh()!=='strict'&&Math.random()<s.cun*.4?rnd(-35,35):0;updMood()}
@@ -1234,9 +1235,9 @@ function holdEnd(){const s=sess;if(!s||!s.hold)return;const dur=(performance.now
  if(dur<.7){cmd('Зажми и держи, пока ты на краю','Короткое нажатие не считается',true);const p=phase();Tempo.set(['stop','deny','chap'].includes(p.k)?0:(p.bpm||0));return}
  edgeDone(dur)}
 function edgeDone(dur){const s=sess,p=phase(),f=s.frame;if(p.k==='vise'){s.edges++;s.holds+=dur;s.holdMax=Math.max(s.holdMax,dur);lg(curPk(),'e',1);pxEdge(s,dur,p);return viseResult(s,p,dur)}if(s.P)pxEdge(s,dur,p);s.edges++;s.holds+=dur;s.holdMax=Math.max(s.holdMax,dur);D.wk.hold=(D.wk.hold||0)+dur;lg(curPk(),'e',1);if(f)s.score[f.it.m]=(s.score[f.it.m]||0)+1;capText();
- if(p.debt){D.debt=Math.max(0,D.debt-1);s.debtPaid++}
+ if(p.debt)dhPay(s,1);if(s.dhK&&s.P==='ring'&&dur>=20)dhPay(s,dur>=40?2:1);
  if(s.abs&&Math.random()<.3)showQuote();
- const long=dur>=8,short=dur<3;if(dur>=30)ach('hold30');if(dur>=20&&D.debt>0&&!p.debt){D.debt--;s.debtPaid++;toast('Долгое удержание: −1 к долгу')}
+ const long=dur>=8,short=dur<3;if(dur>=30)ach('hold30');if(dur>=20&&D.debt>0&&!p.debt&&!(s.dhK&&s.P==='ring')){const x=dhPay(s,1);toast('Долгое удержание: −'+x+' к долгу')}
  if(s.trick?.k==='fin'||p.k==='fin'){cmd(say(long?'holdLong':'edgeDone'),'',true);resumeTempo();return}
  if(p.k==='trap'){const o=wkey({tok:1,paint:s.mode==='game'?2:0,xp:1}),mu=curCh()==='tease'?2:1;moodAdd(6);nextPhase();
   if(o==='tok'){D.tok+=mu;s.tok+=mu}else if(o==='paint')addPaint(30*mu);else xp(25*mu);cmd(say('trapOk'),(o==='tok'?'+'+mu+' жетон':o==='paint'?'+'+30*mu+'% краски':'+'+25*mu+' XP')+(mu>1?' · двойная награда':''),true,'edge');resumeTempo();save();return}
@@ -1248,7 +1249,7 @@ function edgeDone(dur){const s=sess,p=phase(),f=s.frame;if(p.k==='vise'){s.edges
  if(long&&curCh()==='domme'){addPaint(20);xp(30);sub=(sub?sub+' · ':'')+'Госпожа довольна: двойная награда'}
  if(curCh()==='brat'&&Math.random()<.15){D.tok++;s.tok++;toast(say('gift'))}
  if(p.k==='edge')nextPhase();else resumeTempo();s.restT=performance.now();s.predDone=false;
- cmd(short?say('holdShort'):say(long?'holdLong':'edgeDone'),sub||(long?`Держал ${Math.round(dur)} с`:''),true,'edge');save()}
+ const ds=s.dhSub;s.dhSub='';cmd(short?say('holdShort'):say(long?'holdLong':'edgeDone'),[ds,sub||(long?`Держал ${Math.round(dur)} с`:'')].filter(Boolean).join(' · '),true,'edge');save()}
 function resumeTempo(){const s=sess;if(!s)return;const p=phase();Tempo.set(['stop','deny','chap'].includes(p.k)?0:(p.bpm||(p.k==='trap'?s.t.bpmHi:s.t.bpmLo)))}
 function begPress(){const s=sess;if(!s||s.wheel||s.trick||s.hold)return;const n=performance.now();if(n-s.begT<45000)return cmd(pick(['Рано. Я сказала: жди.','Опять? Подожди.','Не так часто.']),'',true);s.begT=n;s.begs++;
  const p=clamp(s.mood/100*.7*CH[curCh()].beg/(1+(s.begs-1)*.35)*(curCh()==='domme'?.4:1),.03,.8);if(s.abs)showQuote();
@@ -1268,7 +1269,7 @@ function runTrick(t){const s=sess;
  if(t.k==='extend'){s.extendNext=true;return}
  if(t.k==='close'){if(s.frame&&recover(s.frame,ri(1,2)))cmd(say('close'),'',true);return}
  if(t.k==='fakeFin'||t.k==='realFin'){const w=Math.max(12,Math.min(30,s.t.finWin*rnd(.5,.9)))*1000;s.trick={k:'fin',fake:t.k==='fakeFin'||s.abs,end:s.el+w,reveal:s.el+Math.max(6000,w*rnd(.45,.85))};Tempo.set(0);cmd('ФИНИШ РАЗРЕШЁН','Осталось '+Math.round(w/1000)+' с',true,'fin');$('#fin').classList.add('go');Tempo.alert('fin')}}
-async function finishPress(){const s=sess;if(!s||s.wheel)return;const p=phase(),tr=s.trick;if(p.k==='climax')return endSession('finished');
+async function finishPress(){const s=sess;if(!s||s.wheel)return;const p=phase(),tr=s.trick;if(p.k==='climax')return endSession(s.relief?'relief':'finished');
  if(tr&&tr.k==='fin'){if(tr.fake)return punish(false);return endSession('finished')}
  if(p.k==='fin'){if(p.fake)return punish(true);return endSession('finished')}
  if(s.P==='rival'&&s.board){const f=s.board.fav||boardTask(2,true,s.t);D.debt+=2;insertNext(JSON.parse(JSON.stringify(f)));nextPhase();cmd(say('youLose'),'+2 в долг · её любимое задание ещё раз',true,'stop');save();return}
@@ -1293,7 +1294,7 @@ function finChance(s){const k=curPk(),M=[];let p=baseFin(k);M.push([s.opt.src===
  if(s.opt.turbo)add('Турбо',25);add('Пресет «Жёстко»',D.set.preset==='hard'&&!s.opt.turbo?-10:0);
  add('Длинная сессия',Math.min(10,Math.floor(Math.max(0,s.opt.dur-10)/5)*2));add('Долг',-Math.min(18,(D.debt||0)*3));
  add('Края',Math.min(24,s.edges*3));add('Удержание 20+ с',s.holdMax>=20?5:0);add('Её настроение',(s.mood-50)/5);
- add('Поверил обману',-(s.caught||0)*8);add('Модель дня',s.motd?5:0);
+ add('Поверил обману',-(s.caught||0)*8);add('Модель дня',s.motd?5:0);add('Забота о тебе',s.opt.soft?10:0);
  if(s.P==='apai'&&s.contract){const ok=s.contract.every(c=>c.ok());s.contractOk=ok?1:0;add(ok?'Договор выполнен':'Договор провален',ok?15:s.opt.turbo?0:-10);if(s.harsh)add('Строгий режим',-15)}
  if(s.P==='rebel'&&s.brk!==undefined){const st=s.brk<40?0:s.brk<80?1:2;add(['Она не сломлена','Она сдаётся','Она сломлена'][st],[-20,0,20][st])}
  let force=null;if(s.honest)force=[100,'Честный вечер'];if(s.P==='host'&&!s.ready)force=[0,'Завтрак не готов'];if(s.abs)force=[0,vdNo()&&!D.abs.on?'Вердикт дня: нет':'Ты на замке'];if(s.opt.vd)force=[100,'Вердикт дня: да'];
@@ -1337,13 +1338,14 @@ function endSession(res){const s=sess;if(!s)return;sess=null;clearInterval(s.tim
  const min=s.el/60000,pk=s.wheelPk||s.opt.pk||s.lastPk;
  if(res==='quit'){save();return}
  D.st.sessions++;D.st.edges+=s.edges;const x0=D.st.xp,t0=D.tok;xp(Math.round(min*2)+s.edges*15+Math.round(s.holds));
- const R={finished:[40,'f'],denied:[60,'d'],held:[50,'d'],caught:[-20,'c'],lose:[-40,'l']}[res];xp(R[0]);if(s.opt.fc==='low'&&(res==='denied'||res==='held')){xp(Math.round(R[0]*.5));D.tok++}
+ const R={relief:[0,'r'],finished:[40,'f'],denied:[60,'d'],held:[50,'d'],caught:[-20,'c'],lose:[-40,'l']}[res];xp(R[0]);if(s.opt.fc==='low'&&(res==='denied'||res==='held')){xp(Math.round(R[0]*.5));D.tok++}
  let debtOff=0;if((res==='denied'||res==='held')&&D.debt>0){debtOff=Math.min(2,D.debt);D.debt-=debtOff}
  if(res==='finished')D.st.wins++;if(res==='denied'||res==='held'){D.st.denied++;D.tok++;ach('deny1');if(D.st.denied>=10)ach('deny10')}if(res==='caught'){D.st.losses++;ach('caught')}if(res==='lose')D.st.losses++;
  if(res==='lose')D.debt+=5;if(res==='caught')D.debt+=3;
  let betRes=null;if(s.opt.bet){if(res==='lose'||res==='caught'){D.debt+=res==='lose'?5:3;xp(R[0]);betRes='lost'}else{xp(Math.max(0,R[0]));D.tok++;betRes='won'}}
  if(charOf(pk).type==='bitch'){xp(Math.round((D.st.xp-x0)*.5));if(res==='lose')D.debt+=5}
- pxEnd(s,res,min,pk);obAdd(Math.min(10,s.edges*1.5)+(s.holdMax>=20?3:0)+({denied:6,held:6,finished:1,caught:-10,lose:-20}[res]||0)+(s.debtPaid||0)*2-(s.begs>3?3:0));if(vdNo()&&(res==='finished'||res==='lose')){obAdd(-25);D.debt+=3}if(s.opt.vd&&res==='finished'&&D.vd)D.vd.used=1;
+ if(res==='finished'||res==='relief')D.lastFin=Date.now();if(res==='relief')bbLog(3,{min,edges:s.edges,res,pk},1);dhSync(s.dhK||pk);if(!s.dhK&&s.debtPaid>0&&D.debt>0&&Math.random()<.3){const tp=dhTop();if(tp&&tp!==pk&&PBY.has(tp)){D.debt++;dhSync(tp);addLetter(tp,sayFor(tp,'dhJeal'))}}
+ pxEnd(s,res,min,pk);obAdd(Math.min(10,s.edges*1.5)+(s.holdMax>=20?3:0)+({denied:6,held:6,finished:1,relief:0,caught:-10,lose:-20}[res]||0)+(s.debtPaid||0)*2-(s.begs>3?3:0));if(vdNo()&&(res==='finished'||res==='lose')){obAdd(-25);D.debt+=3}if(s.opt.vd&&res==='finished'&&D.vd)D.vd.used=1;
  if(s.edges>=5)D.tok++;if(s.motd){xp(Math.round((D.st.xp-x0)*.5));D.tok++}
  for(const k of s.persons)lg(k,'s',1);if(pk){lg(pk,R[1],1);D.last[pk]={t:Date.now(),min:Math.round(min),e:s.edges,res}}
  let battle=null;if(s.opt.src==='battle'){const a=s.opt.pa,b=s.opt.pb,sa=s.score[a]||0,sb=s.score[b]||0,w=sa>sb||(sa===sb&&Math.random()<.5)?a:b,l=w===a?b:a;duelRes(w,l);battle={w,l,sa:s.score[w]||0,sb:s.score[l]||0}}
@@ -1352,9 +1354,51 @@ function endSession(res){const s=sess;if(!s)return;sess=null;clearInterval(s.tim
  const d=today();if(D.st.lastDay!==d){D.st.streak=D.st.lastDay===dayKey(Date.now()-864e5)?D.st.streak+1:1;D.st.lastDay=d}
  if(s.caught){D.st.losses+=0;lg(pk,'c',s.caught)}ach('first');if(s.edges>=5)ach('edge5');if(min>=60)ach('mara');if(D.st.streak>=3)ach('str3');if(D.st.streak>=7)ach('str7');if(D.abs.on&&absDay()>=7)ach('abs7');
  const r={res,min,edges:s.edges,holdMax:s.holdMax,xp:0,tok:0,debtPaid:s.debtPaid+debtOff,frames:s.frames,opt:s.opt,pk,absBroke,tease,betRes,battle,motd:s.motd,offer:tease&&D.abs.on&&Math.random()<.3*([.6,1,1.4][D.set.cun]??1)};
- r.xp=D.st.xp-x0;r.tok=D.tok-t0;r.chance=s.chance;r.verdict=s.finLine&&res==='denied'?s.finLine:res==='finished'&&s.climax?sayFor(pk,'finDone'):verdict(r);
+ r.xp=D.st.xp-x0;r.tok=D.tok-t0;r.chance=s.chance;r.verdict=res==='relief'?sayFor(pk,'care'):s.finLine&&res==='denied'?s.finLine:res==='finished'&&s.climax?sayFor(pk,'finDone'):verdict(r);
  if(pk){const lt=pick(LET[res]||LET.denied).replace('{m}',Math.round(min)).replace('{e}',s.edges);addLetter(pk,lt);if(AI.on())aiLetter(pk,r).then(t=>{if(t){const L=D.inbox.find(x=>x.k===pk&&!x.read);if(L){L.txt=t;save()}}}).catch(e=>console.warn(e))}
  save();LAST=r;go('result',null,'replace')}
+{const L={SH:{dhClear:['Долг закрыт. Я довольна.','Ты мне больше ничего не должен. Пока.'],dhLetter:['Ты должен мне {n}. Я жду. И думаю, как ты будешь отрабатывать.','{n} — столько ты мне должен. Приходи, я сделаю отработку приятной.'],dhJeal:['Отрабатывал у другой? Мой долг никуда не делся. +1.'],care:['Береги себя. Можно, без штрафа.','Игра на паузе. Тебе можно, без штрафа.']},
+ apai:{dhClear:['Ох, бай… долг закрыт, зай. Апай довольна. Завтра колесо будет к тебе добрее.','Рахмет, хулиган. Ты больше ничего не должен татешке. Пока.'],dhLetter:['Зайчик, ты должен апай {n}. Приходи отрабатывать, апай приготовила кое-что приятное.','Хулиган, долг {n} сам себя не отработает. Апай ждёт и скучает.'],dhJeal:['Ох, бай… у другой отрабатывал? А долг апай кто вернёт? +1, хулиган.'],care:['Зай, апай мучает тебя ради удовольствия, а не ради боли. Можно.','Ох, бай… больно? Всё, зайчик, можно. Без штрафа.']},
+ ring:{dhClear:['Долг закрыт, глупыш. Пульт доволен.'],dhLetter:['Глупыш, на пульте висит долг {n}. Приходи, устроим аукцион.'],dhJeal:['Писюлечка отрабатывала у другой? Мой долг на месте. +1.'],care:['Глупыш, пульт для игры, а не для боли. Открываю.']},
+ rival:{dhClear:['Долг закрыт. Чистый счёт, застенчивый.'],dhLetter:['Счёт {n} в мою пользу. Приходи отыгрываться.'],dhJeal:['Играл на долг с другой? Мой счёт никуда не делся. +1.'],care:['Тайм-аут по здоровью. Без штрафа, застенчивый.']},
+ star:{dhClear:['Коть, всё, ты мне ничего не должен! Я так рада.'],dhLetter:['Коть… ты мне должен {n}. Но я не злюсь. Приходи.'],dhJeal:['Коть, ты у другой отрабатывал?.. Я обиделась. +1.'],care:['Коть, тебе больно? Можно, конечно можно.']},
+ rebel:{dhClear:['Ну и что. Долг закрыт. Бесишь меньше.'],dhLetter:['Ты мне должен {n}. Бесишь. Приходи.'],dhJeal:['Отрабатывал у другой? Ну и вали. +1.'],care:['Эй… ну раз больно, давай. Я не настолько злая.']},
+ host:{dhClear:['Посуда вымыта, долг закрыт. Хороший, зай.'],dhLetter:['Зай, за тобой ещё {n}. Посуда ждёт.'],dhJeal:['У другой отрабатывал? А посуда у меня стоит. +1.'],care:['Зай, отложи всё. Сначала ты. Можно.']}};
+ Object.assign(SH,L.SH);for(const t of['apai','ring','rival','star','rebel','host'])for(const[k,a]of Object.entries(L[t]))PH[t][k]=(PH[t][k]||[]).concat(a);
+ LET.relief=['Ты сказал, что больно, и я остановилась. Так и надо. Береги себя.'];}
+const dhSum=()=>Object.values(D.dh||{}).reduce((a,b)=>a+b,0);
+const dhTop=()=>Object.keys(D.dh||{}).sort((a,b)=>D.dh[b]-D.dh[a])[0]||null;
+function dhMigrate(){if(D.dhInit||!PERSONS.length)return;D.dhInit=1;D.dh=D.dh||{};D.dhT=D.dhT||{};const n=D.debt||0;if(!n)return save();
+ const w={};for(const Lg of Object.values(D.log))for(const[k,r]of Object.entries(Lg)){const x=(r.l||0)*2+(r.c||0);if(x&&PBY.has(k))w[k]=(w[k]||0)+x}
+ if(!Object.keys(w).length)for(const[k,x]of Object.entries(D.last))if(PBY.has(k)&&(x.res==='lose'||x.res==='caught'))w[k]=1;
+ if(!Object.keys(w).length){const k=apKey()||PERSONS[0].k;w[k]=1}
+ const tot=Object.values(w).reduce((a,b)=>a+b,0),parts=Object.entries(w).map(([k,v])=>({k,f:n*v/tot,v:Math.floor(n*v/tot)}));let g=parts.reduce((a,p)=>a+p.v,0);
+ parts.sort((a,b)=>(b.f-b.v)-(a.f-a.v));for(let i=0;g<n;i++,g++)parts[i%parts.length].v++;parts.forEach(p=>{if(p.v){D.dh[p.k]=p.v;D.dhT[p.k]=Date.now()}});save()}
+function dhSync(k){D.dh=D.dh||{};D.dhT=D.dhT||{};const d=(D.debt||0)-dhSum();
+ if(d>0){const t=k&&PBY.has(k)?k:dhTop()||apKey()||(PERSONS[0]&&PERSONS[0].k);if(t){if(!D.dh[t])D.dhT[t]=Date.now();D.dh[t]=(D.dh[t]||0)+d}}
+ else if(d<0){let r=-d;const o=[k,...Object.keys(D.dh).sort((a,b)=>D.dh[b]-D.dh[a])].filter(Boolean);for(const x of o){if(!r)break;const v=Math.min(r,D.dh[x]||0);if(v){D.dh[x]-=v;r-=v}}}
+ for(const x in D.dh)if(D.dh[x]<=0){delete D.dh[x];delete D.dhT[x]}}
+function dhPay(s,n){const before=s.dhK?(D.dh[s.dhK]||0):0,m=s.dhK?n*2:n,x=Math.min(m,D.debt||0);if(!x)return 0;D.debt-=x;s.debtPaid=(s.debtPaid||0)+x;dhSync(s.dhK||curPk());
+ if(s.dhK){const hk=s.dhK;if(s.P==='apai'||!s.P){const g=hotGen(hk);if(g)loadEntry(g(),true);const sl=(charOf(hk).sealed||'').split('\n').map(t=>t.trim()).filter(Boolean);s.dhSub='−'+x+' долга · горячее фото на очереди'+(s.P==='apai'&&sl.length&&Math.random()<.3?' · «'+pick(sl)+'»':'')}else s.dhSub='−'+x+' долга';
+  if(before>0&&!(D.dh[hk]>0))dhClear(s)}save();return x}
+function dhClear(s){D.fbonus=10;const g=hotGen(s.dhK);if(g)for(let i=0;i<3;i++)loadEntry(g(),true);s.dhSub='Долг ей закрыт · +10% к колесу фортуны';setTimeout(()=>{if(sess===s&&!s.hold)cmd(sayFor(s.dhK,'dhClear'),'Долг закрыт · горячие фото подряд',true,'fin')},2500)}
+function dhLetters(){if(D.dhLD===today()||!D.dh)return;D.dhLD=today();const o=Object.keys(D.dh).filter(k=>PBY.has(k)&&Date.now()-(D.dhT[k]||Date.now())>3*864e5).sort((a,b)=>D.dh[b]-D.dh[a]);if(o[0]){addLetter(o[0],sayFor(o[0],'dhLetter',{n:D.dh[o[0]]}))}save()}
+const DHD={apai:'Отработка у апай: каждый край в счёт долга гасит 2 и ставит в очередь её горячее фото, иногда с запечатанной репликой.',ring:'Аукцион пульса: край в счёт долга гасит 2, удержание 20+ с — ещё 2, 40+ с — ещё 2.',rival:'Играй на долг: время от времени Коря предлагает бросок. Выиграл — −2, проиграл — +1. Края гасят 2.',star:'Откажешь ей в финале — она спишет до 3 с твоего долга. Края гасят 2.',host:'Тихая отработка: проваленные тиски не добавляют долг, выдержанные гасят 2.',rebel:'Выдержишь её «слабо?» — минус 2 долга. Края гасят 2.'};
+function dhPrep(k){const n=k&&D.dh&&D.dh[k];if(!n)return'';return`<div class="desc" style="border:1px solid var(--acc)"><b>Ты должен ей ${n}.</b> ${esc(DHD[persOf(k)]||'Отработка: каждый край в счёт долга гасит 2, а за погашение — её горячее фото.')} Закроешь долг полностью — горячие фото подряд и +10% к колесу фортуны.</div>`}
+function dhBanner(){if(!D.debt||!D.dh)return'';const o=Object.entries(D.dh).filter(([k])=>PBY.has(k)).sort((a,b)=>b[1]-a[1]);if(!o.length)return'';
+ return`<button class="banner" data-go="prep" data-arg="${esc(o[0][0])}" style="border-color:var(--acc)"><b>Долги: ${o.slice(0,4).map(([k,v])=>esc(nameOf(k))+' '+v).join(' · ')}${o.length>4?' · …':''}</b><small>Отработка у хозяйки долга гасит вдвое и приятнее. Тапни — к самой большой.</small></button>`}
+function dhHTML(){const o=Object.entries(D.dh||{}).filter(([k])=>PBY.has(k)).sort((a,b)=>b[1]-a[1]);if(!o.length)return'';
+ return`<h2>Кому ты должен</h2>${o.map(([k,v])=>`<button class="wkr" data-go="prep" data-arg="${esc(k)}"><b>${esc(nameOf(k))}: ${v}</b><small>висит ${Math.max(0,Math.floor((Date.now()-(D.dhT[k]||Date.now()))/864e5))} дн. · отработать у неё</small></button>`).join('')}`}
+const BBL=['ничего','тянет','ноет','сильно'];
+function bbSoft(){const t=Date.now()-4*864e5;return(D.bb||[]).filter(x=>x.t>t&&x.v>=2).length>=2}
+function bbLog(v,r,auto){D.bb=(D.bb||[]).concat({t:Date.now(),v,min:Math.round(r.min||0),e:r.edges||0,res:r.res,pk:r.pk||null,ds:D.lastFin?Math.floor((Date.now()-D.lastFin)/864e5):null,auto:auto?1:0}).slice(-300);save()}
+function bbHTML(){const b=D.bb||[];if(!b.length)return'';const c=[0,0,0,0];b.forEach(x=>c[x.v]++);const hi=b.filter(x=>x.v>=2),lo=b.filter(x=>x.v<2),av=(a,f)=>a.length?Math.round(a.reduce((s,x)=>s+(x[f]||0),0)/a.length):0;
+ const pm={};hi.forEach(x=>{if(x.pk)pm[x.pk]=(pm[x.pk]||0)+1});const tp=Object.entries(pm).sort((a,b)=>b[1]-a[1])[0];
+ let ins='';if(hi.length&&lo.length){ins=`Когда ноет или сильно: в среднем ${av(hi,'min')} мин и ${av(hi,'e')} краёв. Когда нормально: ${av(lo,'min')} мин и ${av(lo,'e')} краёв.`;const hd=hi.filter(x=>x.ds!=null),ld=lo.filter(x=>x.ds!=null);if(hd.length&&ld.length)ins+=` Без разрядки до этого: ${av(hd,'ds')} дн. против ${av(ld,'ds')} дн.`}
+ return`<h2>Самочувствие</h2><div class="kv">${BBL.map((l,i)=>`<div><b>${c[i]}</b><small>${l}</small></div>`).join('')}</div>${ins?`<p class="hint">${ins}</p>`:''}${tp&&tp[1]>=2?`<p class="hint">Чаще всего после сессий с ${esc(nameOf(tp[0]))}.</p>`:''}<small>Если боль резкая, внезапная, с одной стороны, с отёком или держится дольше нескольких часов — это не «синие яйца», а повод сразу к врачу.</small>`}
+function reliefNow(s){s.relief=1;s.abs=false;s.trick=null;$('#fake').hidden=true;s.plan.splice(s.i+1);startClimax(s);cmd(say('care'),'Без штрафа. Тапни зелёную кнопку, когда кончишь',true,'fin')}
+function sosPress(){const s=sess;if(!s||s.wheel)return;setPause(true);ask('Сильный дискомфорт? Можно разрядиться без штрафа: это не срыв, долг, замок и вердикт дня не трогаются.','Да, нужно','Нет, всё нормально').then(y=>{if(!sess)return;setPause(false);if(y)reliefNow(sess)})}
+
 const vdDay=()=>dayKey(Date.now()-9*36e5);
 function vd(){const v=D.vd;return v&&v.day===vdDay()?v:null}
 function vdNo(){const v=vd();return!!v&&v.res==='no'}
@@ -1363,7 +1407,7 @@ function obAdd(n){D.ob=clamp((D.ob??30)+n,0,100)}
 const vdCost=()=>(D.ob??30)>=45?0:3;
 function vdChance(){const M=[['База',45,1]];let p=45;const add=(l,v)=>{v=Math.round(v);if(v){M.push([l,v]);p+=v}};
  add('Её благосклонность',((D.ob??30)-40)/3);add('Долг',-Math.min(18,(D.debt||0)*3));add('Серия дней',Math.min(6,D.st.streak||0));
- add('Недавний срыв',D.ap.lastLose&&Date.now()-D.ap.lastLose<2*864e5?-10:0);return{p:clamp(p,10,85),M}}
+ add('Долг закрыт',D.fbonus||0);add('Забота о тебе',bbSoft()?10:0);add('Недавний срыв',D.ap.lastLose&&Date.now()-D.ap.lastLose<2*864e5?-10:0);return{p:clamp(p,10,85),M}}
 function vdPickChance(){const M=[['База',15,1]];let p=15;const add=(l,v)=>{v=Math.round(v);if(v){M.push([l,v]);p+=v}};
  add('Послушание',(D.ob??30)*.6);const a=D.ap;
  if(apKey()){const lv=APL.filter(x=>(a.rel||0)>=x[0]).length-1;add('Апай: '+APL[Math.max(0,lv)][1],Math.max(0,lv)*3);if(a.harsh)add('Апай строгая',-10)}
@@ -1392,7 +1436,7 @@ S.fortune=()=>{if(vd()||D.abs.on)return go('home',null,'replace');const c=vdCost
  app.innerHTML=back('Колесо фортуны')+`<div class="wrap" style="text-align:center;display:flex;flex-direction:column;gap:14px"><p class="hint" style="margin:0">Вердикт на сегодня. Действует до 9:00 утра, отменить нельзя.</p><div id="fw">${wheelHTML(P,'Кончаю','Нет','#3ddc97','#ff3d6e')}</div>
 <div class="wodds" id="fo"><span style="color:#3ddc97">Кончаю ${ch.p}%</span> · <span style="color:#ff3d6e">Нет ${100-ch.p}%</span></div><div id="fm">${modsHTML(ch)}</div><div class="wres" id="wr"></div><p class="persona" id="fl" style="margin:0;font-size:18px"></p>
 <button class="btn pri big" id="fs">${c?`Крутить · ${c} жетона (у тебя ${D.tok})`:'Крутить бесплатно'}</button></div>`;bind();
- $('#fs').onclick=()=>{if(c&&D.tok<c)return toast('Не хватает жетонов. Или заслужи её благосклонность.');D.tok-=c;$('#fs').disabled=true;Tempo.init();const yes=Math.random()<P;save();
+ $('#fs').onclick=()=>{if(c&&D.tok<c)return toast('Не хватает жетонов. Или заслужи её благосклонность.');D.tok-=c;D.fbonus=0;$('#fs').disabled=true;Tempo.init();const yes=Math.random()<P;save();
   spinSvg(app.querySelector('.fsvg'),P,yes,()=>{if(!$('#wr'))return;const wr=$('#wr');wr.textContent=yes?'КОНЧАЕШЬ':'НЕТ';wr.style.color=yes?'#3ddc97':'#ff3d6e';Tempo.vib(yes?[60,40,200]:[300]);
    if(!yes){D.vd={day:vdDay(),res:'no'};obAdd(2);save();const l=sayFor(k,'vdNo');$('#fl').textContent='«'+l+'»';speak(l);$('#fs').disabled=false;$('#fs').textContent='Принято';$('#fs').onclick=()=>go('home',null,'replace');return}
    setTimeout(()=>{if(!$('#fw'))return;const c2=vdPickChance(),P2=c2.p/100;$('#fw').innerHTML=wheelHTML(P2,'Выбор','Микс','#b58cff','#ffc04d');$('#fo').innerHTML=`<span style="color:#b58cff">Сам выбираешь ${c2.p}%</span> · <span style="color:#ffc04d">Микс ${100-c2.p}%</span>`;$('#fm').innerHTML=modsHTML(c2);wr.textContent='Теперь: как?';wr.style.color='';
@@ -1402,8 +1446,8 @@ S.fortune=()=>{if(vd()||D.abs.on)return go('home',null,'replace');const c=vdCost
       const b=document.createElement('button');b.className='btn ghost';b.textContent='Позже, до 9:00';b.onclick=()=>go('home',null,'replace');$('#fs').after(b)})}},1600)})}};
 
 S.result=()=>{const r=LAST;if(!r)return go('home',null,'replace');
- const T={finished:['Разрешила','Финиш по её правилам.'],denied:['Отказ',r.tease?'Дразнилка дня пройдена. Завтра будет ещё.':'Сегодня без финала.'],held:['Окно закрылось','Разрешение было, но ты им не воспользовался.'],caught:['Попался','Разрешения не было. Долг +3.'],lose:['Срыв','Финиш без разрешения. Долг +5.']}[r.res];
- const good=r.res==='denied'||r.res==='held'||r.res==='finished';
+ const T={relief:['Передышка','Разрядка без штрафа: не срыв, долг, замок и вердикт не тронуты. Береги себя.'],finished:['Разрешила','Финиш по её правилам.'],denied:['Отказ',r.tease?'Дразнилка дня пройдена. Завтра будет ещё.':'Сегодня без финала.'],held:['Окно закрылось','Разрешение было, но ты им не воспользовался.'],caught:['Попался','Разрешения не было. Долг +3.'],lose:['Срыв','Финиш без разрешения. Долг +5.']}[r.res];
+ const good=r.res==='denied'||r.res==='held'||r.res==='finished'||r.res==='relief';
  app.innerHTML=`<div class="wrap"><div class="res-big"><h1 style="color:${good?'var(--gold)':'var(--acc)'}">${T[0]}</h1><p class="hint" style="margin:0">${T[1]}</p></div>
 ${r.pk?`<div class="card" style="text-align:center"><small>${esc(nameOf(r.pk))}</small><p class="persona" style="margin:6px 0 0;font-size:17px">«${esc(r.verdict)}»</p>${r.chance!=null?`<small>Колесо: шанс финала был ${r.chance}%</small>`:''}</div>`:''}
 ${r.battle?`<div class="card" style="text-align:center"><small>Битва за тебя</small><h3 style="margin:6px 0">${esc(nameOf(r.battle.w))} побеждает ${r.battle.sa}:${r.battle.sb}</h3><small>${esc(nameOf(r.battle.l))} теряет рейтинг</small></div>`:''}
@@ -1411,7 +1455,10 @@ ${r.battle?`<div class="card" style="text-align:center"><small>Битва за �
 ${r.betRes?`<div class="desc" style="border:1px solid ${r.betRes==='won'?'var(--ok)':'var(--acc)'}">Ставка ${r.betRes==='won'?'сыграла: награда ×2 и жетон.':'проиграна: штраф удвоен.'}</div>`:''}
 ${r.motd?'<div class="desc" style="border:1px solid var(--gold)">Модель дня: +50% XP и жетон.</div>':''}
 ${r.absBroke?`<div class="desc" style="border:1px solid var(--acc)">Замок открыт: воздержание прервано.</div>`:''}
-<div id="offer"></div><button class="btn pri" id="ag">Ещё раз</button><button class="btn ghost" data-go="home">На главную</button></div>`;bind();
+${r.res!=='relief'?`<div class="card" id="bbq"><small>Как ощущения внизу?</small><div class="seg" style="--n:4;margin-top:8px">${BBL.map((l,i)=>`<button data-v="${i}">${l}</button>`).join('')}</div></div>`:''}<div id="offer"></div><button class="btn pri" id="ag">Ещё раз</button><button class="btn ghost" data-go="home">На главную</button></div>`;bind();
+ app.querySelectorAll('#bbq button').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;bbLog(v,r);const q=$('#bbq');
+  if(v===3){q.innerHTML=`<p class="persona" style="margin:0 0 8px">«${esc(sayFor(r.pk,'care'))}»</p><small>Можно разрядиться без штрафа: это не срыв, долг, замок и вердикт дня не трогаются. Если боль резкая, с одной стороны, с отёком или не проходит несколько часов — к врачу.</small><button class="btn pri" id="rlf" style="margin-top:10px">Разрядка без штрафа</button>`;$('#rlf').onclick=()=>{Tempo.init();startSession({dur:5,mode:'free',src:r.pk?'model':'mix',pk:r.pk||null,relief:true,fc:'mid',bet:false})}}
+  else q.innerHTML=`<small>${v===2?'Записала. Если будет повторяться, сессии станут чуть короче, а шанс на колесе — выше.':'Записала.'}</small>`});
  $('#ag').onclick=()=>r.tease?go('abs',null,'replace'):go('prep',['model','story'].includes(r.opt.src)?r.opt.pk:r.opt.src==='favs'?'__favs':null,'replace');
  if(r.offer&&D.abs.on){const a=D.abs,left=dayDiff(today(),a.target);if(left>=2){const n=Math.min(left,ri(2,4));$('#ag').textContent='К воздержанию';
   $('#offer').innerHTML=`<div class="card" style="border-color:var(--gold)"><h3>${esc(nameOf(a.kh))}</h3><p>«${esc(sayFor(a.kh,'offer'))}»</p><p><small>Она предлагает сократить срок на ${n} ${plural(n,'день','дня','дней')}.</small></p><div class="row"><button class="btn ghost" id="od">Отказаться</button><button class="btn pri" id="oa">Принять</button></div></div>`;
@@ -1621,8 +1668,8 @@ function pxTimeout(s,p){if(p.k==='vise'){viseResult(s,p,0);return true}
  if(p.k==='fin'&&p.night)return endSession('held'),true;
  return false}
 function viseResult(s,p,dur){const ok=dur>=p.need;const rb=s.P==='rebel'||p.dare;nextPhase();
- if(ok){if(rb){s.brk+=30;D.tok++;s.tok++;cmd(say('dareOk'),'+1 жетон',true,'edge')}else{addPaint(25);xp(20);cmd(say(s.P==='host'?'viseOk':'holdLong'),'+25% краски',true,'edge')}}
- else{if(rb){s.brk-=20;cmd(say('dareFail'),'',true,'stop')}else{s.paint=0;updPaint();if(s.P==='host')D.debt++;cmd(say(s.P==='host'?'viseFail':'holdShort'),s.P==='host'?'Краска сгорела · +1 в долг':'Краска сгорела',true,'stop')}}save()}
+ if(ok){if(s.dhK&&(s.P==='host'||rb))dhPay(s,1);if(rb){s.brk+=30;D.tok++;s.tok++;cmd(say('dareOk'),'+1 жетон',true,'edge')}else{addPaint(25);xp(20);cmd(say(s.P==='host'?'viseOk':'holdLong'),'+25% краски',true,'edge')}}
+ else{if(rb){s.brk-=20;cmd(say('dareFail'),'',true,'stop')}else{s.paint=0;updPaint();if(s.P==='host'&&!s.dhK)D.debt++;cmd(say(s.P==='host'?'viseFail':'holdShort'),s.P==='host'?'Краска сгорела · +1 в долг':'Краска сгорела',true,'stop')}}save()}
 function showTurn(p){const s=sess;s.wheel=true;Tempo.set(0);const b=s.board,ov=$('#wov');ov.hidden=false;const z=Math.min(4,Math.floor(b.pos/4));
  ov.innerHTML=`<div class="wtitle">${p.final?'Финальный бросок':'Ход '+(b.pos+1)+' · зона «'+ZN[z]+'»'}</div><div class="dice"><div><small>Ты</small><b id="d1">?</b></div><div><small>${esc(nameOf(curPk()))}</small><b id="d2">?</b></div></div><div class="wres" id="wr"></div><button class="btn pri big" id="wsp" style="max-width:360px">Бросить кубики</button>`;
  $('#wsp').onclick=()=>{$('#wsp').disabled=true;let k=0;const ti=setInterval(()=>{$('#d1').textContent=ri(1,6);$('#d2').textContent=ri(1,6);Tempo.tone(900,.02,.06);Tempo.vib(6);if(++k>12){clearInterval(ti);roll()}},80);
@@ -1641,7 +1688,7 @@ function showPlea(p){const s=sess;if(s.opt.sub==='night'){s.wheel=true;Tempo.set
  s.wheel=true;Tempo.set(0);const ov=$('#wov');ov.hidden=false;const pl=say('plea');speak(pl);
  ov.innerHTML=`<div class="wtitle">${esc(pl)}</div><p class="hint" style="text-align:center;max-width:360px">Разрешишь — она разрешит и тебе. Откажешь — она станет ещё щедрее, но сегодня без финала. Три отказа за неделю, и она сдастся.</p><button class="btn pri big" id="pa" style="max-width:360px">Разрешить ей</button><button class="btn ghost big" id="pb" style="max-width:360px">Отказать</button>`;
  $('#pa').onclick=()=>{ov.hidden=true;s.wheel=false;s.lt=performance.now();if(s.abs){insertNext([{k:'fin',d:Math.max(30,s.t.finWin),fake:true}]);nextPhase()}else startClimax(s);cmd(say('allowed'),'',true,'fin')};
- $('#pb').onclick=()=>{ov.hidden=true;s.wheel=false;s.lt=performance.now();D.star.ref++;D.tok+=2;s.tok+=2;if(D.star.ref>=3){D.star.give=1;D.star.ref=0}save();insertNext([{k:'deny',d:7}]);nextPhase();cmd(say('refused'),'+2 жетона'+(D.star.give?' · в следующий раз она сдастся':''),true,'stop')}}
+ $('#pb').onclick=()=>{ov.hidden=true;s.wheel=false;s.lt=performance.now();D.star.ref++;D.tok+=2;s.tok+=2;if(D.debt){const kk=curPk(),y=Math.min(3,(D.dh&&D.dh[kk])||1,D.debt);D.debt-=y;s.debtPaid=(s.debtPaid||0)+y;dhSync(kk)}if(D.star.ref>=3){D.star.give=1;D.star.ref=0}save();insertNext([{k:'deny',d:7}]);nextPhase();cmd(say('refused'),'+2 жетона'+(D.star.give?' · в следующий раз она сдастся':''),true,'stop')}}
 function pxWheel(s,w){const T=s.P;if(T==='apai'){if(s.contract.every(c=>c.ok())){w.yes*=2;s.contractOk=1}else s.contractOk=0;if(s.harsh)w.yes*=.6}
  if(T==='rebel'){const st=s.brk<40?0:s.brk<80?1:2;w.yes*=[.3,.9,2.4][st]}if(T==='host'&&!s.ready){w.yes=0;w.win=0}}
 function pxEnd(s,res,min,pk){const T=s.P,a=D.ap,k=apKey();D.prevSess={pk,t:Date.now()};D.sessHist=(D.sessHist||[]).concat(pk).slice(-10);
