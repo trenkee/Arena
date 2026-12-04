@@ -240,7 +240,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='6.0',VERD='4 декабря';
+const LS='arena.v1';const VER='6.1',VERD='4 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -521,7 +521,7 @@ const SH={fakeEnd:['На сегодня всё. Ты молодец.','Дост�
  extend:['Ещё {s} секунд. Я так решила.','Нет-нет, ещё {s} секунд.','Добавлю {s} секунд. Ты же не против?'],
  wheel:['Ну что, испытаем удачу?','Крути. Посмотрим, что тебе светит.','Судьба решит. Или я.','Твоя судьба на кону. Крути.'],
  closed:['Окно закрылось.','Не успел. Твои проблемы.','Время вышло.'],missed:['Не дошёл? Значит, плохо старался.','Время вышло. Слабо.','Опоздал.'],
- debt:['Сначала долг. До края.','Долги надо отдавать. Край.','Ты мне должен. Край.'],almostNo:['Почти. Но нет.','Рано. Ещё раз.','Ещё не заслужил.','Чуть-чуть не хватило. Снова.','Закрыла. Попробуй ещё.'],almostYes:['Ладно. Смотри.','Заслужил. Открываю.','Хорошо. Твоё.'],almostGone:['Нет. Это фото не для тебя.','Закрыла. Следующее.','Передумала. Другое.'],  revealed:['Кадр твой.','Заслужил. Смотри.','Всё твоё. Пока что.'],
+ debt:['Сначала долг. До края.','Долги надо отдавать. Край.','Ты мне должен. Край.'],almostNo:['Почти. Но нет.','Рано. Ещё раз.','Ещё не заслужил.','Чуть-чуть не хватило. Снова.','Закрыла. Попробуй ещё.'],almostYes:['Ладно. Смотри.','Заслужил. Открываю.','Хорошо. Твоё.'],almostGone:['Нет. Это фото не для тебя.','Закрыла. Следующее.','Передумала. Другое.'],  relayIn:['Моя очередь.','Всё, теперь я.'],  revealed:['Кадр твой.','Заслужил. Смотри.','Всё твоё. Пока что.'],
  abs:['Помни: тебе нельзя.','Ты на замке. Только смотреть.','Финала не будет. Ты сам этого хотел.'],
  teaseHello:['Дразнилка дня. Финала не будет, ты знаешь.','Пришёл? Хорошо. Я поиграю с тобой немного.','Ежедневная пытка. Начинаем.'],
  rules:['Правило простое: три края подряд. Потом поговорим.','Сейчас три раза до края. Без фокусов.'],bored:['Скучно. Следующее.','Не стираешь? Тогда смотри другое.'],
@@ -702,7 +702,7 @@ S.home=()=>{wkDecay();dhMigrate();dhSync(D.prevSess&&D.prevSess.pk);dhLetters();
  app.innerHTML=`<header class="top"><div><div class="lv">Ур. ${l.L} · ${esc(l.title)} · ${st.xp} XP</div><div class="bar"><i style="width:${(l.p*100).toFixed(1)}%"></i></div></div></header>
 <main class="wrap"><div class="ver">Арена v${VER} · ${VERD}</div><div class="badges">${st.streak?`<span class="bdg">🔥 ${st.streak} ${plural(st.streak,'день','дня','дней')}</span>`:''}<span class="bdg">Жетоны: ${D.tok}</span>${D.debt?`<span class="bdg r">Долг: ${D.debt}</span>`:''}${a.on?`<span class="bdg g">На замке: день ${absDay()}</span>`:''}<span class="bdg">Пресет: ${D.set.preset==='custom'?'Свой':PRESETS[D.set.preset]?.t||'—'}</span></div>
 ${L?`<button class="banner letter-b" data-go="inbox" style="border-color:var(--acc)"><b>${esc(nameOf(L.k))} пишет${unread.length>1?' · ещё '+(unread.length-1):''}</b><span class="persona">«${esc(L.txt.length>110?L.txt.slice(0,110)+'…':L.txt)}»</span></button>`:''}
-${pcBanner()}${vdBanner()}${dhBanner()}${teaseReady?`<button class="banner" data-go="abs"><b>Дразнилка дня ждёт</b><small>${esc(nameOf(a.kh))} уже приготовила кое-что</small></button>`:''}
+${pcBanner()}${vdBanner()}${relayBanner()}${dhBanner()}${teaseReady?`<button class="banner" data-go="abs"><b>Дразнилка дня ждёт</b><small>${esc(nameOf(a.kh))} уже приготовила кое-что</small></button>`:''}
 ${mo?`<button class="banner" data-go="prep" data-arg="${esc(mo.k)}" style="border-color:var(--line)"><b>Модель дня: ${esc(mo.name)}</b><small>С ней краска капает быстрее, +50% XP и жетон за сессию</small></button>`:''}
 ${SUGG.length?`<button class="banner" data-go="sugg" style="border-color:var(--line)"><b>Похоже на одну и ту же: ${SUGG.length}</b><small>Проверь, склеить ли папки</small></button>`:''}
 ${isFri()&&apKey()?`<button class="banner" data-go="prep" data-arg="${esc(apKey())}" style="border-color:#a3284f"><b>Жұма кеші</b><small>Пятница — день дразнения у апай. Наград больше, стопов тоже.</small></button>`:''}<button class="hero" data-go="prep"><span class="hk">Сессия</span><span class="hs">Выбери её или доверься судьбе</span></button>${pxHome()}
@@ -713,7 +713,7 @@ ${isFri()&&apKey()?`<button class="banner" data-go="prep" data-arg="${esc(apKey(
 <button class="tile" data-go="favs"><b>Избранное</b><small>${Object.keys(D.likes).length} шт.</small></button><button class="tile" data-go="cards"><b>Сценарии</b><small>${D.cards.length} шт.</small></button></div>
 <div class="stats"><div><b>${st.sessions}</b><small>сессий</small></div><div><b>${st.denied}</b><small>отказов</small></div><div><b>${st.edges}</b><small>краёв</small></div><div><b>${Math.round(st.minutes)}</b><small>минут</small></div></div>
 <h2>Ачивки · ${Object.keys(D.ach).length}/${ACH.length}</h2><div class="ach">${ACH.map(x=>`<div class="a ${D.ach[x[0]]?'on':''}"><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div>
-<button class="btn ghost" data-go="settings" style="margin-top:20px">Настройки</button>${D.link==='demo'?'<p class="hint">Сейчас демо-режим. Подключить MEGA можно в настройках.</p>':''}${!AI.on()?'<p class="hint">Подключи ИИ в настройках, и модели заговорят живыми фразами.</p>':''}<div style="height:20px"></div></main>`;bind();const wb=$('#wish');if(wb)wb.onclick=pxWish;const vb=$('#vdgo');if(vb)vb.onclick=vdStart;const pc=$('#pcgo');if(pc)pc.onclick=pcResume};
+<button class="btn ghost" data-go="settings" style="margin-top:20px">Настройки</button>${D.link==='demo'?'<p class="hint">Сейчас демо-режим. Подключить MEGA можно в настройках.</p>':''}${!AI.on()?'<p class="hint">Подключи ИИ в настройках, и модели заговорят живыми фразами.</p>':''}<div style="height:20px"></div></main>`;bind();const wb=$('#wish');if(wb)wb.onclick=pxWish;const vb=$('#vdgo');if(vb)vb.onclick=vdStart;const pc=$('#pcgo');if(pc)pc.onclick=pcResume;const rl=$('#rly');if(rl)rl.onclick=relayStart};
 
 /* ---- турнир (только фото) ---- */
 function pickA(pool){const s=[...pool].sort((a,b)=>(D.games[a.k]||0)-(D.games[b.k]||0));return pick(s.slice(0,Math.max(2,Math.ceil(s.length/4))))}
@@ -1141,7 +1141,7 @@ function phaseTimeout(){const s=sess,p=phase();
  nextPhase()}
 function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=performance.now();return}const n=performance.now(),dt=n-s.lt;s.lt=n;if(s.paused||!$('#panic').hidden||s.wheel)return;
  s.el+=dt;const pk=curPk();if(pk)lg(pk,'min',dt/60000);D.st.minutes+=dt/60000;if(n-(s.saved||0)>10000){s.saved=n;save()}
- const T=s.opt.dur*60000;$('#pb').style.width=Math.min(100,s.el/T*100)+'%';
+ const T=s.opt.dur*60000;$('#pb').style.width=Math.min(100,s.el/T*100)+'%';if(s.opt.relay)relayTick(s);
  if(s.P)pxPassive(s,dt,n);updFinUI(s);
  if(!s.finalStarted&&s.el>=T&&!s.hold&&finalOk(s))return startFinal(s);
  if(s.dhDice&&s.el>=s.dhDice&&!s.hold&&!s.trick&&phase().k==='go'&&D.debt>0){s.dhDice=(s.dhN=(s.dhN||0)+1)<3?s.el+180000:0;setPause(true);ask('Бросок на долг: выиграешь — −2, проиграешь — +1. Ничья — ничего.','Бросить','Не сейчас').then(y=>{if(!sess)return;if(y){const a=ri(1,6),c=ri(1,6);if(a>c){const x=Math.min(2,D.debt);D.debt-=x;s.debtPaid=(s.debtPaid||0)+x}else if(a<c)D.debt++;dhSync(s.dhK);save();cmd(a>c?'Ладно, твоя взяла. −2.':a<c?'Ха! Мой бросок. +1, застенчивый.':'Ничья. Ещё сыграем.',`Ты ${a} : ${c} ${nameOf(s.dhK)} · долг ей ${D.dh[s.dhK]||0}`,true,a>c?'edge':'stop')}setPause(false)});return}
@@ -1318,6 +1318,12 @@ host:{
 };
 for(const[k,v]of Object.entries(LX)){if(!PH[k])PH[k]={};for(const[q,a]of Object.entries(v))PH[k][q]=(PH[k][q]||[]).concat(a)}
 const ALM={apai:{inc:.05,full:1,gone:.7,max:.95},rival:{inc:.08,full:.8,gone:1.4,max:.93},rebel:{inc:.06,full:1.1,gone:1,max:.98,st:1.08},star:{inc:.09,full:1.4,gone:.6,max:.92},ring:{inc:.06,full:.85,gone:1.1,max:.95},host:{inc:.07,full:.75,gone:1.2,max:.94}};
+const RLX={apai:['Всё, зай, хватит с неё. Теперь апай.','Нагулялся, хулиган? Иди к апай.','Ох, бай, после неё ты весь мой. Начнём.','Апай забирает своего зайчика обратно.'],ring:['Моя очередь, глупыш. Кольцо ждёт.','Отдохнул от неё? Теперь пульт у меня.','Писюлечка, к ноге. Теперь я.'],rival:['Смена игрока. Теперь я, застенчивый.','Ход переходит ко мне. Держись.','Ну что, после неё ты лёгкая добыча.'],star:['Коть, теперь я! Я так ждала.','Моя очередь… я специально для тебя старалась.','Коть, иди ко мне. Я соскучилась.'],rebel:['Ну и что, что не звал. Теперь я. Бесишь.','Наигрался с ней? Фыр. Теперь я.','Моя очередь. И не смотри так.']};
+for(const[k,v]of Object.entries(RLX)){if(!PH[k])PH[k]={};PH[k].relayIn=(PH[k].relayIn||[]).concat(v)}
+function relayKeys(){const ks=['apai','ring','rival','star','rebel'].map(persKey).filter(k=>k&&PBY.has(k)&&(PBY.get(k).imgs||[]).length);if(ks.length>=2)return ks;return visPool().slice(0,5).map(p=>p.k)}
+function relayBanner(){const ks=relayKeys();if(ks.length<2)return'';return`<button class="banner" id="rly" style="border-color:#a3284f"><b>Эстафета</b><small>20 минут в режиме «Почти», только самые горячие кадры. ${ks.map(nameOf).join(', ')} по очереди забирают тебя друг у друга.</small></button>`}
+function relayStart(){const ks=relayKeys();if(ks.length<2)return toast('Нужно минимум 2 модели');Tempo.init();startSession({src:'mix',mode:'almost',dur:20,fc:'mid',bet:false,relay:true});const s=sess;if(!s)return;s.rk=ks.sort(()=>Math.random()-.5);s.rh={};for(const k of s.rk)s.rh[k]=hotGen(k);s.rIdx=0;const og=s.gen;s.gen=p=>{const k=s.rk[s.rIdx%s.rk.length],h=s.rh[k];return(h&&h())||og(p)};s.wheelPk=s.rk[0];s.q=[];fillQ();setTimeout(()=>{if(sess===s)cmd(sayFor(s.rk[0],'relayIn'),nameOf(s.rk[0])+' начинает',true,'edge')},1500)}
+function relayTick(s){if(!s.rk||s.climax)return;const cur=s.rk[s.rIdx%s.rk.length];if(s.frame&&s.frame.it.m!==cur&&s.q.some(e=>e.it.m===cur&&!e.err)&&performance.now()-(s.rTry||0)>1500&&!['trap','vise'].includes(phase().k)){s.rTry=performance.now();while(s.q.length&&s.q[0].it.m!==cur)s.q.shift();nav(1)}const n=s.rk.length,i=Math.min(n*3,Math.floor(s.el/(s.opt.dur*60000/n)))%n;if(i===s.rIdx%n)return;s.rIdx=i;const k=s.rk[i];s.wheelPk=k;s.q=[];fillQ();cmd(sayFor(k,'relayIn'),nameOf(k)+' забирает тебя',true,'edge');Tempo.vib([40,30,40])}
 function almM(f){return ALM[charOf(f.it.m).type]||{inc:.07,full:1,gone:1,max:.95}}
 function almInit(s,f){const M=almM(f);f.rv=0;f.tries=0;f.cap=Math.min(M.max,rnd(.72,.82)*(M.st||1));if(s.nextHalf){s.nextHalf=false;f.cap=Math.min(M.max,f.cap+.1);f.tries=2}}
 function almTick(s,p,dt){const f=s.frame;if(!f||f.vid||f.rv===undefined||f.full||f.gone||s.wheel)return;const blocked=['stop','deny','chap','fin','trap','vise'].includes(p.k)||!!s.hold||!!s.paused;
@@ -1920,7 +1926,7 @@ async function start(){if(!D.link){go('setup',null,'replace');return}
  try{await Promise.race([loadLib().then(()=>{applyPersonal();persDaily()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('MEGA не ответила за 40 секунд. Проверь интернет и попробуй снова.')),40000))]);Cache.raw('meta:lastVisit',Date.now());if(D.tokDay!==today()){D.tok++;D.tokDay=today()}if(D.abs.on&&D.abs.kh&&D.abs.letterDay!==today()){D.abs.letterDay=today();addLetter(D.abs.kh,pick(LET.abs).replace('{a}',absDay()))}if(D.motd.day!==today()||!PBY.has(D.motd.k)){const pl=PERSONS.filter(p=>p.imgs.length);D.motd={day:today(),k:pl.length?wpick(pl).k:''}}save();absMissCheck();go('home',null,'replace')}catch(e){console.error(e);go('setup',String(e&&e.message||e),'replace')}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(sess)setPause(true);save()}else{if(sess)lockScreen();Cache.raw('meta:lastVisit',Date.now())}});
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
-window.__arena={get PH(){return PH},get SH(){return SH},almHit,almTick,get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine,weakStrike,vidShare,get PBY(){return PBY},makeGen};
+window.__arena={relayStart,get PH(){return PH},get SH(){return SH},almHit,almTick,get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine,weakStrike,vidShare,get PBY(){return PBY},makeGen};
 Cache.init().then(()=>{history.replaceState({name:'home'},'');start()});
 }
 </script>
