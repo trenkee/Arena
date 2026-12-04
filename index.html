@@ -240,7 +240,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='5.9',VERD='4 декабря';
+const LS='arena.v1';const VER='6.0',VERD='4 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -521,7 +521,7 @@ const SH={fakeEnd:['На сегодня всё. Ты молодец.','Дост�
  extend:['Ещё {s} секунд. Я так решила.','Нет-нет, ещё {s} секунд.','Добавлю {s} секунд. Ты же не против?'],
  wheel:['Ну что, испытаем удачу?','Крути. Посмотрим, что тебе светит.','Судьба решит. Или я.','Твоя судьба на кону. Крути.'],
  closed:['Окно закрылось.','Не успел. Твои проблемы.','Время вышло.'],missed:['Не дошёл? Значит, плохо старался.','Время вышло. Слабо.','Опоздал.'],
- debt:['Сначала долг. До края.','Долги надо отдавать. Край.','Ты мне должен. Край.'],revealed:['Кадр твой.','Заслужил. Смотри.','Всё твоё. Пока что.'],
+ debt:['Сначала долг. До края.','Долги надо отдавать. Край.','Ты мне должен. Край.'],almostNo:['Почти. Но нет.','Рано. Ещё раз.','Ещё не заслужил.','Чуть-чуть не хватило. Снова.','Закрыла. Попробуй ещё.'],almostYes:['Ладно. Смотри.','Заслужил. Открываю.','Хорошо. Твоё.'],almostGone:['Нет. Это фото не для тебя.','Закрыла. Следующее.','Передумала. Другое.'],  revealed:['Кадр твой.','Заслужил. Смотри.','Всё твоё. Пока что.'],
  abs:['Помни: тебе нельзя.','Ты на замке. Только смотреть.','Финала не будет. Ты сам этого хотел.'],
  teaseHello:['Дразнилка дня. Финала не будет, ты знаешь.','Пришёл? Хорошо. Я поиграю с тобой немного.','Ежедневная пытка. Начинаем.'],
  rules:['Правило простое: три края подряд. Потом поговорим.','Сейчас три раза до края. Без фокусов.'],bored:['Скучно. Следующее.','Не стираешь? Тогда смотри другое.'],
@@ -867,10 +867,10 @@ function lightbox(list,i,onCh){const el=document.createElement('div');el.classNa
 
 /* ================= сессия ================= */
 const TUNE=[['bpmLo','Темп: минимум',30,200,5,' уд/мин'],['bpmHi','Темп: максимум',60,260,5,' уд/мин'],['stopLen','Длина стопа',5,90,1,' с'],['stopEvery','Стоп примерно раз в',20,300,5,' с'],['edgeTime','Время, чтобы дойти до края',20,180,5,' с'],['edges','Приказов «к краю» за 10 минут',0,8,.5,''],['slide','Смена фото',3,60,1,' с'],['events','Ловушки и задания примерно раз в',30,400,10,' с'],['finWin','Окно финиша',5,120,5,' с'],['paintRate','Скорость краски',.3,6,.1,' %/с'],['paintStart','Краска на старте',0,100,5,' %'],['brush','Размер штриха',4,25,1,''],['blur','Размытие закрытого',0,30,1,' px']];
-const PRESETS={fast:{t:'Быстро',bpmLo:90,bpmHi:210,stopLen:12,stopEvery:60,edgeTime:60,edges:3,slide:6,events:90,finWin:30,paintRate:3,paintStart:60,brush:14,blur:8},
- classic:{t:'Классика',bpmLo:70,bpmHi:170,stopLen:20,stopEvery:100,edgeTime:90,edges:2,slide:10,events:150,finWin:60,paintRate:2,paintStart:45,brush:12,blur:9},
- marathon:{t:'Марафон',bpmLo:55,bpmHi:140,stopLen:25,stopEvery:140,edgeTime:120,edges:1.5,slide:14,events:200,finWin:60,paintRate:1.6,paintStart:40,brush:12,blur:10},
- hard:{t:'Жёстко',bpmLo:80,bpmHi:220,stopLen:35,stopEvery:70,edgeTime:50,edges:4,slide:7,events:80,finWin:15,paintRate:1.2,paintStart:25,brush:10,blur:14}};
+const PRESETS={fast:{t:'Быстро',bpmLo:90,bpmHi:210,stopLen:12,stopEvery:60,edgeTime:60,edges:3,slide:6,events:90,finWin:30,paintRate:3,paintStart:60,brush:18,blur:8},
+ classic:{t:'Классика',bpmLo:70,bpmHi:170,stopLen:20,stopEvery:100,edgeTime:90,edges:2,slide:10,events:150,finWin:60,paintRate:2,paintStart:45,brush:16,blur:9},
+ marathon:{t:'Марафон',bpmLo:55,bpmHi:140,stopLen:25,stopEvery:140,edgeTime:120,edges:1.5,slide:14,events:200,finWin:60,paintRate:1.6,paintStart:40,brush:16,blur:10},
+ hard:{t:'Жёстко',bpmLo:80,bpmHi:220,stopLen:35,stopEvery:70,edgeTime:50,edges:4,slide:7,events:80,finWin:15,paintRate:1.2,paintStart:25,brush:13,blur:14}};
 const tune=()=>D.set.preset==='custom'?Object.assign({},PRESETS.classic,D.tune):(PRESETS[D.set.preset]||PRESETS.fast);
 const SRC={mix:'Умный микс',roulette:'Рулетка',model:'Выбрать',favs:'Избранное',battle:'Битва',story:'Сюжет'};
 const SRCD={mix:'Все модели по нарастающей, под конец фаворитки. Командует та, чей кадр на экране.',roulette:'Рулетка крутится у тебя на глазах. Не нравится? Перекрут за жетон или +1 край в долг.',model:'Вся сессия с одной, которую выберешь сам.',favs:'Только лайкнутое.',battle:'Две модели по очереди. С кем чаще доходишь до края, та и решает твой финал и забирает рейтинг.',story:'Сессия по главам: знакомство, дразнилка, правила, испытание, финал.'};
@@ -884,7 +884,7 @@ S.prep=arg=>{const isFav=arg==='__favs';const opt={dur:D.set.dur,mode:D.set.mode
  function updFc(){const el=$('#fcd');if(!el)return;const c=preChance(opt);el.innerHTML=(opt.fc==='low'?'Шанс −20%, зато за отказ +50% XP и жетон.':opt.fc==='high'?'Шанс +20%.':'Шанс как есть.')+' '+(vdNo()?'Но вердикт дня — нет: финала сегодня не будет.':c==='—'?'У неё свой финал, без колеса.':`Сейчас примерно <b>${c}%</b>. По ходу растёт за края и долгие удержания, падает от долга, злого настроения и попаданий на обман.`)}
  const sw=(k,t)=>`<div class="tg"><span>${t}</span><button class="sw ${D.set[k]?'on':''}" data-k="${k}" role="switch" aria-label="${t}"></button></div>`;
  app.innerHTML=back('Новая сессия')+`<div class="wrap"><button class="btn turbo big" id="turbo">Турбо · 5 минут</button><small>Быстро и горячо: высокий темп, короткие стопы, частые края, самые горячие фото, без обманок. С кем — выбери ниже.</small><h2>С кем</h2><div class="seg" id="src" style="--n:3">${Object.entries(SRC).map(([k,t])=>`<button data-v="${k}">${esc(t)}</button>`).join('')}</div><div class="desc" id="srcd"></div>
-<div id="pxp"></div><h2>Режим</h2><div class="seg" id="mode" style="--n:2"><button data-v="game">Игра</button><button data-v="free">Свободно</button></div><div class="desc" id="moded"></div>
+<div id="pxp"></div><h2>Режим</h2><div class="seg" id="mode" style="--n:3"><button data-v="game">Игра</button><button data-v="almost">Почти</button><button data-v="free">Свободно</button></div><div class="desc" id="moded"></div>
 <h2>Пресет</h2><div class="seg" id="pre" style="--n:3">${Object.entries(PRESETS).map(([k,v])=>`<button data-v="${k}">${v.t}</button>`).join('')}<button data-v="custom">Свой</button></div><button class="btn ghost" data-go="tune">Настроить всё ползунками</button>
 <h2>Длительность</h2><div class="seg" id="dur" style="--n:5">${[10,20,30,45,60].map(v=>`<button data-v="${v}">${v} мин</button>`).join('')}</div>
 <h2>Финал</h2><div class="seg" id="fc" style="--n:3"><button data-v="low">Скупо</button><button data-v="mid">Честно</button><button data-v="high">Щедро</button></div><div class="desc" id="fcd"></div>
@@ -896,7 +896,7 @@ ${vdNo()?`<div class="desc" style="border:1px solid var(--acc)">Вердикт �
  const srcUpd=()=>{app.querySelectorAll('#src button').forEach(b=>{b.classList.toggle('on',b.dataset.v===opt.src);if(b.dataset.v==='model')b.textContent=opt.pk?nameOf(opt.pk):'Выбрать'});$('#srcd').innerHTML=esc(SRCD[opt.src])+(opt.src==='favs'?` (${likedItems().length} шт.)`:'')+(opt.src==='model'&&opt.pk?' '+chip(opt.pk)+traits(opt.pk):'');$('#pxp').innerHTML=opt.src==='model'?pxPrep(opt)+dhPrep(opt.pk):'';updFc();const sb=$('#sub');if(sb){const u=()=>sb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sub===(opt.sub||'')));sb.querySelectorAll('button').forEach(b=>b.onclick=()=>{opt.sub=b.dataset.sub;u()});u()}};
  app.querySelectorAll('#src button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='model')return pickModel(k=>{opt.pk=k;opt.src='model';opt.sub='';srcUpd()});opt.src=b.dataset.v;opt.sub='';srcUpd()});srcUpd();
  const seg=(id,get,set,f)=>{const el=$('#'+id);const upd=()=>{el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(get())));f&&f()};el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);upd()});upd()};
- seg('mode',()=>opt.mode,v=>opt.mode=v,()=>{$('#moded').textContent=opt.mode==='game'?'Фото слегка размыто. Стираешь пальцем, краска капает, пока слушаешься. Откроешь достаточно, и она прикажет дойти до края на этом фото.':'Всё открыто сразу, фото листаются сами. Остаются команды, края, ловушки, обманы и колесо.'});
+ seg('mode',()=>opt.mode,v=>opt.mode=v,()=>{$('#moded').textContent=opt.mode==='almost'?'Фото в блюре. Держи палец на фото, и оно проявляется. Отпустишь, и блюр вернётся. Почти в конце она закрывает: каждый раз дальше, но откроет полностью, только если сама захочет.':opt.mode==='game'?'Фото слегка размыто. Стираешь пальцем, краска капает, пока слушаешься. Откроешь достаточно, и она прикажет дойти до края на этом фото.':'Всё открыто сразу, фото листаются сами. Остаются команды, края, ловушки, обманы и колесо.'});
  seg('pre',()=>D.set.preset,v=>{D.set.preset=v;save()},updFc);seg('dur',()=>opt.dur,v=>opt.dur=+v,updFc);seg('fc',()=>opt.fc,v=>{opt.fc=v;D.set.fc=v;save()},updFc);
  $('#turbo').onclick=()=>{opt.turbo=true;opt.sub='';if(opt.src==='story')opt.src='mix';$('#go').onclick()};
  $('#bet').onclick=()=>{opt.bet=!opt.bet;$('#bet').classList.toggle('on',opt.bet)};
@@ -1090,17 +1090,17 @@ S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
  hb.addEventListener('pointerdown',e=>{e.preventDefault();try{hb.setPointerCapture(e.pointerId)}catch(er){}if(sess&&sess.finUI){clearTimeout(hb._ft);hb._ft=setTimeout(()=>{hb._ft=null;holdStart()},600);return}holdStart()});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>hb.addEventListener(ev,()=>{if(hb._ft){clearTimeout(hb._ft);hb._ft=null;if(ev==='pointerup')finishPress();return}holdEnd()}));
  const cv=$('#cv');let down=null;cv.oncontextmenu=e=>e.preventDefault();
- cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};try{cv.setPointerCapture(e.pointerId)}catch(er){}if(s.mode==='game')scratch(e);const LP=s.mode==='game'?750:600,pl=$('#play'),pr=pl.getBoundingClientRect(),rg=document.createElement('div');rg.className='bring';rg.style.left=(e.clientX-pr.left)+'px';rg.style.top=(e.clientY-pr.top)+'px';rg.style.setProperty('--d',(LP-150)+'ms');down.rg=rg;down.rt=setTimeout(()=>{if(down&&!down.moved)pl.append(rg)},150);
- down.lp=setTimeout(()=>{if(down&&!down.moved){down.begged=true;rg.classList.add('go');const tx=document.createElement('div');tx.className='btxt';tx.textContent='молю…';tx.style.left=rg.style.left;tx.style.top=rg.style.top;pl.append(tx);setTimeout(()=>{rg.remove();tx.remove()},1100);Tempo.vib([20,60,20]);if(sess&&!pxBeg(sess,false))begPress()}},LP)});
+ cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};try{cv.setPointerCapture(e.pointerId)}catch(er){}if(s.mode==='game')scratch(e);if(s.mode==='almost')s.touch=true;const LP=s.mode==='game'?750:600,pl=$('#play'),pr=pl.getBoundingClientRect(),rg=document.createElement('div');rg.className='bring';rg.style.left=(e.clientX-pr.left)+'px';rg.style.top=(e.clientY-pr.top)+'px';rg.style.setProperty('--d',(LP-150)+'ms');down.rg=rg;down.rt=setTimeout(()=>{if(down&&!down.moved&&s.mode!=='almost')pl.append(rg)},150);
+ down.lp=setTimeout(()=>{if(down&&!down.moved&&s.mode!=='almost'){down.begged=true;rg.classList.add('go');const tx=document.createElement('div');tx.className='btxt';tx.textContent='молю…';tx.style.left=rg.style.left;tx.style.top=rg.style.top;pl.append(tx);setTimeout(()=>{rg.remove();tx.remove()},1100);Tempo.vib([20,60,20]);if(sess&&!pxBeg(sess,false))begPress()}},LP)});
  cv.addEventListener('pointermove',e=>{if(!down)return;if(s.P==='apai')s.wiped=Math.min(.9,(s.wiped||0)+.012);if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>12){down.moved=true;clearTimeout(down.lp);clearTimeout(down.rt);if(!down.begged)down.rg&&down.rg.remove()}if(s.mode==='game')scratch(e)});
  let lastTap=null;const dtap=e=>{const n=performance.now();if(lastTap&&n-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<45){lastTap=null;if(!s.frame||s.wheel)return;const pl=$('#play'),r=pl.getBoundingClientRect(),hd=document.createElement('div');hd.className='dheart';hd.textContent='♥';hd.style.left=(e.clientX-r.left)+'px';hd.style.top=(e.clientY-r.top)+'px';pl.append(hd);setTimeout(()=>hd.remove(),850);Tempo.vib(15);if(!D.likes[s.frame.it.id])$('#lk').onclick()}else lastTap={t:n,x:e.clientX,y:e.clientY}};
- const up=e=>{if(!down)return;clearTimeout(down.lp);clearTimeout(down.rt);if(!down.begged&&down.rg)down.rg.remove();if(!down.moved&&!down.begged&&performance.now()-down.t<260)dtap(e);if(!down.begged&&s.mode!=='game'){const dx=e.clientX-down.x;if(Math.abs(dx)>60&&performance.now()-down.t<600)nav(dx<0?1:-1)}down=null;if(sess)sess.lastScratch=performance.now()};
+ const up=e=>{if(sess)sess.touch=false;if(!down)return;clearTimeout(down.lp);clearTimeout(down.rt);if(!down.begged&&down.rg)down.rg.remove();if(!down.moved&&!down.begged&&performance.now()-down.t<260)dtap(e);if(!down.begged&&s.mode!=='game'){const dx=e.clientX-down.x;if(Math.abs(dx)>60&&performance.now()-down.t<600)nav(dx<0?1:-1)}down=null;if(sess)sess.lastScratch=performance.now()};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  window.onresize=()=>drawFrame();s.restT=performance.now();updPaint();updMood();lockScreen();Tempo.start();fillQ();enterPhase();s.timer=setInterval(tick,200)};
 function setPause(p){if(!sess)return;sess.paused=p;$('#pp')&&($('#pp').textContent=p?'▶':'⏸');const v=$('#stage video');if(v){p?v.pause():v.play().catch(()=>{})}if(p){Tempo.vib(0);try{speechSynthesis.cancel()}catch(e){}}}
 function cmd(t,sub,flash,kind){const c=$('#cmd');if(!c)return;$('#ct').textContent=t;$('#cs').textContent=sub||'';c.className='cmd'+(kind?' k-'+kind:'');if(flash){void c.offsetWidth;c.classList.add('flash');if(t)speak(t)}}
-const revOf=f=>!f||f.vid||!f.cover?1:f.cl/(f.mc*f.mr);
-function updPaint(pop){const o=$('#ops'),s=sess;if(!o||!s)return;o.textContent=s.mode==='game'?`Краска ${Math.floor(s.paint)}% · открыто ${Math.round(revOf(s.frame)*100)}%`:`Свободно · ${s.edges} ${plural(s.edges,'край','края','краёв')}`;if(pop){o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop')}}
+const revOf=f=>!f||f.vid||!f.cover?1:f.rv!==undefined?(f.full?1:f.rv):f.cl/(f.mc*f.mr);
+function updPaint(pop){const o=$('#ops'),s=sess;if(!o||!s)return;o.textContent=s.mode==='almost'?`Почти · открыто ${Math.round(revOf(s.frame)*100)}%${s.frame&&s.frame.tries?' · попытка '+(s.frame.tries+1):''}`:s.mode==='game'?`Краска ${Math.floor(s.paint)}% · открыто ${Math.round(revOf(s.frame)*100)}%`:`Свободно · ${s.edges} ${plural(s.edges,'край','края','краёв')}`;if(pop){o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop')}}
 const MOODW=[[20,'в ярости','#ff3d6e'],[40,'недовольна','#ff8a3d'],[60,'спокойна','#a998b0'],[80,'довольна','#3ddc97'],[101,'в восторге','#ffc04d']];
 function updMood(){const o=$('#mood'),s=sess;if(!o||!s)return;const v=clamp(s.mood+s.lie,0,100),w=MOODW.find(x=>v<x[0]);o.textContent=(s.opt.src==='mix'?'Она':nameOf(curPk()))+': '+w[1];o.style.borderColor=w[2];o.style.color=w[2]}
 function addPaint(n){if(sess.mode!=='game')return;sess.paint=clamp(sess.paint+n,0,100);updPaint(true)}
@@ -1165,7 +1165,7 @@ function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=p
  else if(s.tricks.length&&s.el>=s.tricks[0].at&&phase().k==='go'){runTrick(s.tricks.shift());return}
  else if(s.events.length&&s.el>=s.events[0].at&&phase().k==='go'){const e=s.events.shift();insertNext([e.k==='trap'?{k:'trap',d:ri(20,35)}:e.k==='focus'?{k:'focus',d:30}:{k:'card',d:25,txt:pick(D.cards)}]);return nextPhase()}
  s.phT+=dt;const p=phase();
- if(s.mode==='game'&&!['stop','deny','chap','fin'].includes(p.k)){const m=s.t.paintRate*CH[curCh()].rate*(.6+s.mood/100)*(s.motd?1.3:1)*(1-s.dp);s.paint=Math.min(100,s.paint+m*dt/1000);if((s.pt=(s.pt||0)+dt)>1000){s.pt=0;updPaint()}}
+ if(s.mode==='almost')almTick(s,p,dt);  if(s.mode==='game'&&!['stop','deny','chap','fin'].includes(p.k)){const m=s.t.paintRate*CH[curCh()].rate*(.6+s.mood/100)*(s.motd?1.3:1)*(1-s.dp);s.paint=Math.min(100,s.paint+m*dt/1000);if((s.pt=(s.pt||0)+dt)>1000){s.pt=0;updPaint()}}
  if(p.k==='fin'&&p.fake&&s.phT>=p.reveal*1000){$('#fin').classList.remove('go');insertNext([{k:'stop',d:ri(15,25),cut:1},s.respins<3?{k:'wheel'}:{k:'deny',d:7}]);nextPhase();cmd(say('test'),'Стоп.',true,'stop');return}
  if(p.k==='go'&&s.restT&&!s.predDone){const k=curPk(),pp=D.tmP[k],avg=pp&&pp.n>=3?pp.s/pp.n:D.tm.n>=3?D.tm.s/D.tm.n:0,since=n-s.restT;
   if(avg&&since>avg*.72){s.predDone=true;const r=Math.random();if(r<.4){cmd(say('predict',{s:Math.max(5,Math.round((avg-since)/1000))}),'',true,'edge');return}if(r<.75){insertNext([{k:'stop',d:Math.max(6,Math.round(s.t.stopLen*rnd(.5,1))),pre:1}]);nextPhase();cmd(say('preStop'),'',true,'stop');return}}}
@@ -1188,7 +1188,7 @@ function frames(n){const s=sess,f=s.frame,p=phase();
  else if(f.done&&!lock)due=true;
  else if(f.full&&n-f.full>Math.max(4000,sl))due=true;
  else if(s.mode==='game'&&p.k==='go'&&!f.edgeAsked&&revOf(f)>=CH[curCh()].thr){f.edgeAsked=true;insertNext([{k:'edge',d:s.t.edgeTime,bpm:s.t.bpmHi,fe:1}]);return nextPhase()}
- else if(s.mode==='game'){if(age>sl*1.8&&n-(s.lastScratch||0)>3000)due=true}
+ else if(s.mode==='almost'&&p.k==='go'&&f.full&&!f.edgeAsked){f.edgeAsked=true;insertNext([{k:'edge',d:s.t.edgeTime,bpm:s.t.bpmHi,fe:1}]);return nextPhase()}  else if(s.mode==='almost'){if(!f.full&&age>sl*3.5&&n-(s.lastScratch||0)>4000)due=true}  else if(s.mode==='game'){if(age>sl*1.8&&n-(s.lastScratch||0)>3000)due=true}
  else if(age>sl)due=true;
  if(due&&!lock&&!nav(1))loadInd()}
 function weakShow(e,p){const s=sess;(s.weakIds||(s.weakIds=new Set())).add(e.it.id);showNew(e,true);s.weakHold=performance.now()+30000;const b=Math.min(260,Math.round(Math.max(p.bpm||s.t.bpmLo,s.t.bpmHi)*1.1));p.bpm=b;p.d=Math.max(p.d||0,s.phT/1000+35);Tempo.set(b);cmd(say('weakFast'),'Твоя слабость · темп '+b+' уд/мин',true,'edge');Tempo.alert('go')}
@@ -1200,6 +1200,134 @@ function fillQ(){const s=sess;if(!s)return;let guard=0;
  if(s.reward>0&&!s.q.some(e=>e.it.kind==='vid')){const v=s.vgen();s.reward--;if(v)loadEntry(v,true)}
  while(s.q.filter(e=>!e.err).length<2&&guard++<6){const it=s.gen(Math.min(1,s.el/(s.opt.dur*60000)));if(!it)break;loadEntry(it,false)}}
 function weakStrike(){const s=sess,w=weakFor(s.opt.pk||(s.opt.src==='mix'||s.opt.src==='favs'?null:curPk()));if(!w||(s.frame&&s.frame.it.id===w.id))return;s.weakE=loadEntry(w,null)}
+const LX={
+apai:{
+ hello:['Пришёл, зайчик? Апай ждала. Садись поудобнее.','Ох, бай, кто явился. Ну, рассказывай, скучал?','Сәлем, хулиган. Сегодня апай в настроении. Тебе не повезло.','Опять ко мне? Правильно. Больше никуда не ходи.','Зай, ты вовремя. Апай как раз придумала, что с тобой делать.','Ну здравствуй, Еркем мой непослушный. Начнём медленно.','Апай соскучилась. Поэтому будет строже, чем обычно.','Иди сюда, зай. Только руки пока держи при себе.'],
+ go:['Ещё, зайчик. Апай нравится смотреть.','Не ленись, хулиган. Я всё вижу.','Вот так. Ровно. Как апай учила.','Ох, бай, старается мой зай.','Медленно не значит лениво, Еркем.','Продолжай. Апай считает каждое движение.','Да-да, вот так. Только не увлекайся.','Хороший мальчик. Ещё немного для апай.','Ты же хочешь, чтобы апай тобой гордилась? Тогда работай.','Смотри на меня, зай, а не в потолок.','Апай довольна. Пока что.','Тише-тише, зай. Апай сказала «продолжай», а не «гони».'],
+ slow:['Медленнее, зай. Апай никуда не спешит.','Помедленнее, хулиган. Растяни для меня.','Тш-ш. Плавно. Как будто апай рядом сидит.','Ох, куда разогнался? Медленно, я сказала.','Еле-еле, зайчик. Вот так мне нравится.','Медленно. Пусть мучается.'],
+ fast:['Быстрее, зай. Покажи апай, на что способен.','Ну-ка, живее, хулиган!','Ох, бай, давай-давай, не спи.','Быстрее. Но кончать нельзя, помнишь?','Темп, Еркем. Апай хочет видеть, как ты стараешься.','Быстро, зай. Раз уж начал.'],
+ stop:['Стоп, зай. Апай передумала.','Руки убрал. Посиди, подумай о своём поведении.','Тш-ш. Ни движения. Апай смотрит.','Замри, хулиган. Я сказала замри.','Всё, пауза. Подыши, зайчик.','Стоп. Не надо так на меня смотреть.','Ох, бай, а ну-ка остановился.','Руки на колени, Еркем. Терпи.'],
+ edge:['До края, зай. Для апай.','Доведи себя до самой грани. И ни шагу дальше.','Край, хулиган. Покажи, что умеешь останавливаться.','Иди к краю, зайчик. Апай поймает, если что.','Край. И не смей меня разочаровать.','Ох, бай, сейчас будет интересно. До края.'],
+ edgeDone:['Умничка, зай. Апай довольна.','Рахмет, хулиган. Выдержал.','Ох, как близко. Мне понравилось.','Хороший зайчик. Остыл? Тогда продолжим.','Татешка гордится. Немного.','Вот это мой Еркем.','Апай видела, как тебе было тяжело. Мило.'],
+ hold:['Держи, зай. Апай считает.','Держись на краю, хулиган. Не падай.','Тш-ш. Ещё чуть-чуть. Для апай.','Держи. Ты справишься, зайчик.'],
+ holdLong:['Ох, бай, как долго держался. Апай впечатлена.','Еркем. Вот это терпение.','Долго держал, зай. Заслужил ласковое слово. Вот оно: умничка.','Апай таких терпеливых любит.'],
+ holdShort:['Уже всё? Слабенько, зай.','Так быстро? Апай ждала большего.','Хулиган, это не край, это шутка.','Держать надо дольше, зайчик. Ещё раз.'],
+ finNo:['Нет, зай. Апай сегодня жадная.','Не заслужил ещё, хулиган.','Ох, бай, даже не проси. Нет.','Потерпишь до завтра. Апай так решила.','Нет-нет, зайчик. Помучайся ещё.','Апай любит, когда ты голодный.'],
+ finYes:['Можно, зай. Апай разрешает.','Давай, Еркем. Ты заслужил.','Ох, бай… ну давай, хулиган. Сейчас.'],
+ begYes:['Ладно, зай. Апай сегодня добрая.','Ох, как красиво просишь. Держи.','Ну раз так умоляешь, хулиган…'],
+ begNo:['Проси лучше, зайчик.','Апай не слышит. Громче.','Ох, бай, нытик. Нет.','Попроси завтра, хулиган.'],
+ revealed:['Смотри, зай. Это тебе от апай.','Открыла. Только слюни не пускай.','Заслужил, Еркем. Любуйся.'],
+ trapOk:['Успел, зай. Ловкий.','Ох, бай, быстрый какой. Держи награду.'],
+ trapFail:['Не успел, хулиган. Медленный.','Ох, зай. Апай расстроена.'],
+ focus:['Сюда смотри, зай. Только сюда.','Глазки сюда, хулиган. Апай показывает.'],
+ noticeLike:['Нравится, да, зай? Апай запомнила.','Лайкнул? Ох, бай, у тебя вкус есть.','Запомнила, хулиган. Буду показывать чаще.'],
+ noticeSkip:['Не понравилось? Обидно, зай.','Листаешь? Апай всё видит.'],
+ test:['Проверка, зай. Ты ведь помнишь правила?','Апай проверяет, слушаешься ли ты.'],
+ wheel:['Крути, зай. Пусть судьба решит. Хотя решаю я.','Ох, бай, колесо. Страшно, хулиган?'],
+ climax:['Давай, Еркем. Для апай.','Сейчас, зайчик. Апай смотрит.','Ох, бай… да, вот так, хулиган.'],
+ almostNo:['Ой, закрыла. Рука дрогнула, зай.','Ещё чуть-чуть было, да? Апай знает.','Нет, Еркем. Терпи ещё.','Ох, бай, как ты смотришь. Поэтому закрыла.','Рано, хулиган. Попробуй снова.','Апай пока не готова тебе показывать.'],
+ almostYes:['Ох, бай. Ну смотри, хулиган.','Апай сдаётся. Только в этот раз.'],
+ almostGone:['Нет. Это фото апай для себя оставит.','Ох, зай, обойдёшься. Следующее.']},
+ring:{
+ hello:['Привет, глупыш. Кольцо уже на месте.','Пришёл, зай? Покажи пульс.','Глупыш вернулся. Писюлечка соскучилась?','Садись, зай. Сегодня я управляю всем.','Ну привет. Кольцо закрыто, ключ у меня.','Пришёл сам. Хороший глупыш.'],
+ go:['Давай, зай. Я смотрю на цифры.','Вот так, глупыш. Красивый пульс.','Писюлечка старается. Умничка.','Продолжай. Кольцо всё записывает.','Ещё. Хочу видеть, как цифры растут.','Хороший мальчик. Ровно, не сбивайся.','Зай, ты такой послушный сегодня.','Нравится, когда я решаю? Продолжай.','Работай, глупыш. Пульт у меня.','Мм, пульс прыгнул. Это из-за меня?'],
+ slow:['Медленнее, глупыш. Пульс слишком высокий.','Тише, зай. Растяни.','Медленно. Кольцо любит медленно.','Еле-еле, глупыш. Я так сказала.','Помедленнее. Писюлечке некуда спешить.'],
+ fast:['Быстрее, зай. Хочу увидеть пик.','Ну-ка, глупыш, живее.','Разгонись. Посмотрим, что скажет кольцо.','Быстро. Но без разрешения ни-ни.'],
+ stop:['Стоп. Кольцо закрыто.','Руки убрал, глупыш.','Пауза, зай. Пульс должен упасть.','Тш-ш. Писюлечка отдыхает.','Замри. Я не разрешала.','Стоп. Посмотрим, как ты успокоишься.'],
+ edge:['К краю, глупыш. Кольцо следит.','До грани, зай. И стоп по моей команде.','Край. Покажи мне красивый пик.','Доведи писюлечку до края. Только до края.'],
+ edgeDone:['Умничка, зай. Красивый график.','Хороший глупыш. Выдержал.','Мм, какие цифры. Мне понравилось.','Писюлечка молодец. Отдыхай.','Вот так, зай. Ты мой послушный.'],
+ hold:['Держи, глупыш. Я смотрю на пульс.','Держись, зай. Кольцо не отпустит.','Ещё немного. Не смей сорваться.'],
+ holdLong:['Ого, зай. Долго держался. Хороший.','Глупыш, ты меня удивил.','Вот это выдержка. Кольцо довольно.'],
+ holdShort:['Уже? Слабенько, глупыш.','Зай, это не край. Это смешно.','Ещё раз. И держи дольше.'],
+ finNo:['Нет, глупыш. Кольцо закрыто.','Не сегодня, зай.','Писюлечка подождёт.','Нет. Мне нравится, когда ты просишь.','Ключ останется у меня.'],
+ finYes:['Можно, зай. Кольцо открыто.','Давай, глупыш. Разрешаю.'],
+ begYes:['Ладно, глупыш. Ты мило просишь.','Хорошо, зай. Один раз.'],
+ begNo:['Не-а, глупыш.','Проси лучше, зай.','Кольцо не открывается от нытья.'],
+ revealed:['Смотри, зай. Награда.','Открыла, глупыш. Заслужил.'],
+ trapOk:['Успел, зай. Быстрый глупыш.','Хороший. Держи награду.'],
+ trapFail:['Не успел, глупыш. Медленный.','Ох, зай. Кольцо недовольно.'],
+ focus:['Сюда смотри, глупыш.','Глазки сюда, зай.'],
+ noticeLike:['Нравится, глупыш? Я запомнила.','Лайк? Буду чаще показывать.'],
+ noticeSkip:['Не понравилось? Странный глупыш.'],
+ climax:['Давай, зай. Сейчас.','Вот так, глупыш. Для меня.'],
+ almostNo:['Не-а. Закрыто, глупыш.','Почти? Почти не считается, зай.','Ещё раз. Пульс должен быть выше.','Кольцо говорит рано.'],
+ almostYes:['Ладно, глупыш. Смотри.','Открываю, зай. Награда.'],
+ almostGone:['Нет. Это не для глупышей.','Закрыла совсем, зай. Следующее.']},
+rival:{
+ hello:['О, застенчивый пришёл. Сыграем?','Ну что, реванш?','Готов проигрывать? Я готова выигрывать.','Привет. Кубики уже ждут.','Застенчивый, садись. Правила знаешь.'],
+ go:['Не отставай, застенчивый.','Давай-давай. Очки сами себя не наберут.','Работай. Я в тебя не верю, но вдруг.','Ход твой. Покажи что-нибудь.','Темп держи, а то проиграешь.','Ха, неплохо. Продолжай.','Ну же. Скучно смотреть.','Играй честно, застенчивый.'],
+ slow:['Медленнее. Растяни ход.','Не спеши, застенчивый. Игра длинная.','Тише. Тактика важнее.'],
+ fast:['Быстрее! Время хода идёт.','Живее, застенчивый.','Разгоняйся. Посмотрим, кто кого.'],
+ stop:['Стоп. Пропускаешь ход.','Замри. Правила.','Руки прочь, застенчивый.','Пауза. Я думаю над следующим ходом.'],
+ edge:['Край. Это задание.','До края, застенчивый. Карта так сказала.','Край. Не сорвись, а то очко мне.'],
+ edgeDone:['Засчитано.','Ха. Держишься.','Очко тебе. Пока что.','Неплохо, застенчивый. Я впечатлена. Чуть-чуть.'],
+ holdShort:['Ха, слабак. Очко мне.','Это даже не попытка.'],
+ holdLong:['Ого. Ладно, признаю, сильно.','Застенчивый, ты меня пугаешь. Долго.'],
+ finNo:['Проиграл. Без финала.','Кубик сказал нет.','Не сегодня, застенчивый.','Ха. В следующий раз повезёт. Может быть.'],
+ begNo:['Умолять в игре? Смешно.','Нет. Правила есть правила.'],
+ begYes:['Ладно. Бонусный ход.'],
+ noticeLike:['Нравится? Записала себе в преимущество.','Ага, слабое место нашла.'],
+ almostNo:['Ха, поверил? Закрыто.','Почти! Минус ход.','Не повезло. Кидай ещё.','Ты так смешно ждёшь, застенчивый.'],
+ almostYes:['Ладно, джекпот. Смотри.','Выпала шестёрка. Твоё.'],
+ almostGone:['Карта «отмена». Следующее.','Проиграл это фото. Дальше.']},
+star:{
+ hello:['Коть, ты пришёл! Я ждала.','Привет, коть… я так рада тебя видеть.','Коть, я сегодня особенно старалась для тебя.','Ты здесь… давай потерпим вместе?'],
+ go:['Коть, вот так… мне нравится.','Продолжай, я смотрю только на тебя.','Ты такой молодец, коть.','Я тоже еле держусь, правда.','Ещё чуть-чуть, коть… для меня.','Мне так приятно, когда ты стараешься.'],
+ slow:['Медленнее, коть… не торопись.','Тише-тише. Растянем вместе.','Помедленнее, а то я не выдержу.'],
+ fast:['Быстрее, коть… ох.','Давай-давай, я хочу посмотреть.'],
+ stop:['Подожди, коть… давай вместе.','Стоп… я тоже не могу.','Тшш, коть. Терпим.','Замри… а то я сорвусь.'],
+ edge:['До края, коть… вместе со мной.','Иди к краю. Я рядом.','Край, коть. Я тоже на грани.'],
+ edgeDone:['Умничка, коть. Я горжусь.','Ох… как близко. Мы молодцы.','Ты такой сильный, коть.'],
+ holdShort:['Ой… уже? Ничего, коть.','Коть, давай ещё раз, подольше.'],
+ holdLong:['Коть… ты такой терпеливый. Я таю.','Вау. Я бы так не смогла.'],
+ finNo:['Нельзя, коть… мне тоже нельзя.','Потерпим вместе, ладно?','Не сегодня, коть. Обещаю, скоро.'],
+ begNo:['Коть, я бы рада… но нельзя.','Не проси, а то я сдамся.'],
+ begYes:['Ох… ладно, коть. Ты так просишь.'],
+ noticeLike:['Тебе нравится? Я так рада, коть!','Правда? Я старалась!'],
+ almostNo:['Ой, нет-нет, коть, рано ещё!','Стой, я стесняюсь… потом.','Чуть-чуть подожди, ладно?','Коть, ещё разок… я почти готова.'],
+ almostYes:['Ладно… смотри, коть. Только тебе.','Хорошо… но я краснею.'],
+ almostGone:['Ой, нет, это слишком, коть. Другое.','Это я не покажу… прости.']},
+rebel:{
+ hello:['Опять ты. Бесишь.','Пришёл? Ну и что. Садись.','Чего уставился? Начинай уже.','Фыр. Явился.'],
+ go:['Работай. Мне всё равно.','Бесишь. Продолжай.','Ну и что? Давай дальше.','Не для тебя стараюсь, понял?','Задолбал. Не останавливайся только.','Хм. Ладно, нормально. Всё равно бесишь.'],
+ slow:['Медленнее, тупой.','Куда гонишь? Бесишь.'],
+ fast:['Быстрее. Скучно.','Ну давай уже, живее.'],
+ stop:['Стоп. Бесишь.','Ну и что, стоп. Мне плевать.','Руки убрал. Сказала же.'],
+ edge:['Край. И не ной.','До края. Если сможешь, конечно.'],
+ edgeDone:['Хм. Неплохо. Всё равно бесишь.','Ну и что? Это всё?','Фыр. Справился.'],
+ holdShort:['Ха. Слабак.','Это всё? Смешно.'],
+ holdLong:['Ну… ладно. Это было долго. Не зазнавайся.','Хм. Сильно. Бесишь ещё больше.'],
+ finNo:['Нет. Ненавижу тебя.','Задолбал. Нет.','Обойдёшься.'],
+ begNo:['Ныть будешь? Нет.','Фу. Нет.','Умоляешь? Бесишь.'],
+ begYes:['Ладно. Только заткнись.','Фыр. Держи. Не привыкай.'],
+ noticeLike:['Нравится? Ну и что. Мне всё равно.','Лайкнул. Фу, предсказуемый.'],
+ almostNo:['Ой, палец соскользнул. Специально.','Ещё чуть-чуть… а вот и нет. Бесишь.','Почти! Ну и что.','Ты так смешно ждёшь. Ещё раз.'],
+ almostYes:['Ладно, смотри. Мне просто скучно.','Открыла. Не благодари, бесишь.'],
+ almostGone:['Неа. Это я себе оставлю.','Передумала. Следующее, быстро.']},
+host:{
+ hello:['Проходи, зай. Кофе почти готов.','Доброе утро, зай. Садись к столу.','Пришёл? Подожди, я дожарю.'],
+ go:['Не спеши, зай. Как тесто месить.','Ровно, как я помешиваю соус.','Вот так. А я пока посолю.','Хорошо, зай. Продолжай, а я тут.'],
+ slow:['Медленно, зай. Как на слабом огне.','Тише. Томим.'],
+ fast:['Быстрее, зай, пока не остыло.','Как взбивать белки. Живее.'],
+ stop:['Стоп. Я переворачиваю блин.','Замри, зай. Не мешай.','Пауза. Пусть отдохнёт, как тесто.'],
+ edgeDone:['Вот так. Терпеливый.','Хорошо, зай. Почти готово.'],
+ finNo:['Завтрак не готов. Значит, нет.','Не сегодня, зай. Ешь и отдыхай.'],
+ almostNo:['Рано, зай. Ещё не дошло.','Подожди. Как пирог в духовке.','Не открывай раньше времени. Осядет.'],
+ almostYes:['Готово, зай. Смотри.','Можно. Горячее.'],
+ almostGone:['Подгорело. Следующее.','Это не для тебя, зай.']}
+};
+for(const[k,v]of Object.entries(LX)){if(!PH[k])PH[k]={};for(const[q,a]of Object.entries(v))PH[k][q]=(PH[k][q]||[]).concat(a)}
+const ALM={apai:{inc:.05,full:1,gone:.7,max:.95},rival:{inc:.08,full:.8,gone:1.4,max:.93},rebel:{inc:.06,full:1.1,gone:1,max:.98,st:1.08},star:{inc:.09,full:1.4,gone:.6,max:.92},ring:{inc:.06,full:.85,gone:1.1,max:.95},host:{inc:.07,full:.75,gone:1.2,max:.94}};
+function almM(f){return ALM[charOf(f.it.m).type]||{inc:.07,full:1,gone:1,max:.95}}
+function almInit(s,f){const M=almM(f);f.rv=0;f.tries=0;f.cap=Math.min(M.max,rnd(.72,.82)*(M.st||1));if(s.nextHalf){s.nextHalf=false;f.cap=Math.min(M.max,f.cap+.1);f.tries=2}}
+function almTick(s,p,dt){const f=s.frame;if(!f||f.vid||f.rv===undefined||f.full||f.gone||s.wheel)return;const blocked=['stop','deny','chap','fin','trap','vise'].includes(p.k)||!!s.hold||!!s.paused;
+ if(s.touch&&!blocked){const sp=(.7+s.mood/200)/Math.max(3,s.t.slide*.8);f.rv=Math.min(f.cap,f.rv+sp*dt/1000);s.lastScratch=performance.now();if(f.rv>=f.cap-.0005)almHit(s,f)}
+ else{if(s.touch&&p.k==='stop'&&performance.now()-(s.almT||0)>3000){s.almT=performance.now();cmd(pick(['Сказала же: стоп.','Руки прочь. Сейчас пауза.']),'Во время стопа фото закрывается',true,'stop')}f.rv=Math.max(0,f.rv-(s.touch?2.5:1.5)/Math.max(3,s.t.slide)*dt/1000)}
+ if(Math.abs(f.rv-(f._dr||0))>.003){f._dr=f.rv;drawFrame()}if((s.alT=(s.alT||0)+dt)>400){s.alT=0;updPaint()}}
+function almHit(s,f){const M=almM(f);f.tries++;const k=f.it.m;const pf=clamp((.02+s.mood/700+(f.tries-1)*.1)*M.full*(1-Math.min(.5,D.debt*.04)),.04,.7),pg=f.tries>=2?clamp(.08*M.gone*(f.tries-1),0,.4):0,r=Math.random();
+ if(f.tries>=6||r<pf){f.rv=1;f.full=performance.now();s.frames++;D.st.frames++;xp(10);if(D.st.frames>=25)ach('frames');moodAdd(3);cmd(sayFor(k,'almostYes'),'Открыла полностью',true,'edge');Tempo.vib([30,40,30]);drawFrame();updPaint(true);return}
+ if(r<pf+pg){f.rv=0;f.gone=1;drawFrame();cmd(sayFor(k,'almostGone'),'Закрыла совсем',true,'stop');Tempo.vib(80);setTimeout(()=>{if(sess&&sess.frame===f&&!nav(1))loadInd()},1800);return}
+ f.rv=0;f.cap=Math.min(M.max,f.cap+M.inc*rnd(.8,1.3));drawFrame();cmd(sayFor(k,'almostNo'),'Попытка '+f.tries+' · держи снова',true,'stop');Tempo.vib(60);updPaint(true)}
 function makeCover(im){const ar=im.naturalHeight/im.naturalWidth,CW=420,CHh=Math.max(60,Math.round(420*ar)),b=sess.t.blur;const C=document.createElement('canvas');C.width=CW;C.height=CHh;const g=C.getContext('2d');
  if(b>0&&'filter'in g){g.filter=`blur(${b}px)`;g.drawImage(im,-b*2,-b*2,CW+b*4,CHh+b*4);g.filter='none'}else{const sm=document.createElement('canvas');sm.width=Math.max(8,Math.round(60-b*1.6));sm.height=Math.max(6,Math.round(sm.width*ar));sm.getContext('2d').drawImage(im,0,0,sm.width,sm.height);g.imageSmoothingEnabled=b===0;g.drawImage(sm,0,0,CW,CHh)}
  g.fillStyle='rgba(12,6,16,.16)';g.fillRect(0,0,CW,CHh);
@@ -1217,7 +1345,7 @@ function nav(d){const s=sess;if(!s)return false;if(d<0){if(s.hp>0){s.hp--;showFr
  s.q=s.q.filter(e=>!e.err);const i=s.q.findIndex(e=>e.url);if(i<0){fillQ();return false}showNew(s.q.splice(i,1)[0]);return true}
 function showNew(e,open){const s=sess;let f;
  if(e.it.kind==='vid')f={it:e.it,vid:true,url:e.url,shownAt:performance.now()};
- else{f={it:e.it,img:e.img,shownAt:performance.now(),full:0,done:false,edgeAsked:false};if(s.mode==='game'&&!open){Object.assign(f,makeCover(e.img));if(s.nextHalf){s.nextHalf=false;let g=0;while(f.cl/(f.mc*f.mr)<.5&&g++<200)eraseAt(f,rnd(.05,.95),rnd(.05,.95),.1)}}}
+ else{f={it:e.it,img:e.img,shownAt:performance.now(),full:0,done:false,edgeAsked:false};if((s.mode==='game'||s.mode==='almost')&&!open){Object.assign(f,makeCover(e.img));if(s.mode==='almost')almInit(s,f);else if(s.nextHalf){s.nextHalf=false;let g=0;while(f.cl/(f.mc*f.mr)<.5&&g++<200)eraseAt(f,rnd(.05,.95),rnd(.05,.95),.1)}}}
  s.hist.push(f);if(s.hist.length>30)s.hist.shift();s.hp=s.hist.length-1;showFrame(f);
  s.persons.add(e.it.m);s.lastPk=e.it.m;if(!s.opt.pk&&dayKey(D.seen[e.it.m]||0)!==today())markSeen(e.it.m);fillQ()}
 function showFrame(f){const s=sess,st=$('#stage'),cv=$('#cv');if(!st)return;s.waitT=0;$('#ld').classList.remove('on');st.querySelector('video')?.remove();s.focus=null;f.viewAt=performance.now();s.frame=f;
@@ -1228,12 +1356,12 @@ function drawFrame(){if(drawReq)return;drawReq=requestAnimationFrame(()=>{drawRe
 function drawNow(){const s=sess,f=s&&s.frame,cv=$('#cv');if(!f||f.vid||!cv)return;const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(2,devicePixelRatio||1);
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
  const im=f.img,r=Math.min(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r,x=(W-w)/2,y=(H-h)/2;f.r={x,y,w,h};
- g.drawImage(im,x,y,w,h);if(f.cover&&!f.full&&!(f.peek>performance.now()))g.drawImage(f.cover,x,y,w,h);
+ g.drawImage(im,x,y,w,h);if(f.cover&&!f.full&&!(f.peek>performance.now())){if(f.rv!==undefined)g.globalAlpha=Math.max(0,1-f.rv);g.drawImage(f.cover,x,y,w,h);g.globalAlpha=1}
  const fc=s.focus;if(fc&&fc.it===f.it){g.save();g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.rect(0,0,W,H);g.arc(x+fc.x*w,y+fc.y*h,fc.r*w,0,Math.PI*2,true);g.fill('evenodd');g.strokeStyle='#ffc04d';g.lineWidth=2;g.beginPath();g.arc(x+fc.x*w,y+fc.y*h,fc.r*w,0,Math.PI*2);g.stroke();g.restore()}}
 function scratch(e){const s=sess,f=s&&s.frame;if(!f||f.vid||!f.cover||f.full||!f.r||s.wheel)return;const b=$('#cv').getBoundingClientRect(),px=(e.clientX-b.left-f.r.x)/f.r.w,py=(e.clientY-b.top-f.r.y)/f.r.h;if(px<0||py<0||px>1||py>1)return;
  if(s.paint<.5){if(performance.now()-(s.npT||0)>2500){s.npT=performance.now();cmd(pick(['Краска кончилась. Заслужи.','Сначала послушание. Потом смотреть.','Хочешь больше? Слушайся.']),'Краска капает, пока ты слушаешься',true)}return}
  const nw=eraseAt(f,px,py,s.t.brush/100);if(nw){s.paint=Math.max(0,s.paint-nw/(f.mc*f.mr)*100);updPaint()}s.lastScratch=performance.now();drawFrame();
- if(f.cl/(f.mc*f.mr)>=.95){f.full=performance.now();s.frames++;D.st.frames++;xp(10);if(D.st.frames>=25)ach('frames');cmd(say('revealed'),'',true);drawFrame();updPaint()}}
+ if(f.cl/(f.mc*f.mr)>=.75){f.full=performance.now();s.frames++;D.st.frames++;xp(10);if(D.st.frames>=25)ach('frames');cmd(say('revealed'),'',true);drawFrame();updPaint()}}
 function holdStart(){const s=sess;if(!s||s.wheel||s.trick?.k==='fakeEnd'||s.hold)return;const p=phase();
  if(['stop','deny','chap'].includes(p.k)){cmd(pick(['Сказала же: стоп.','Руки прочь. Сейчас пауза.','Какой край? Стоп!']),'',true,'stop');return}
  const n=performance.now();s.hold={t0:n,p:p.k};const f=s.frame;s.hold.f=f;s.hold.fdt=f?n-(f.viewAt||f.shownAt):0;s.hold.prev=s.hp>0?s.hist[s.hp-1]:null;s.hold.rdt=n-(s.restT||n);s.hold.pk=curPk();
@@ -1246,7 +1374,7 @@ function holdEnd(){const s=sess;if(!s||!s.hold)return;const dur=(performance.now
 function edgeDone(dur){const s=sess,p=phase(),f=s.frame;if(p.k==='vise'){s.edges++;s.holds+=dur;s.holdMax=Math.max(s.holdMax,dur);lg(curPk(),'e',1);pxEdge(s,dur,p);return viseResult(s,p,dur)}if(s.P)pxEdge(s,dur,p);s.edges++;s.holds+=dur;s.holdMax=Math.max(s.holdMax,dur);D.wk.hold=(D.wk.hold||0)+dur;lg(curPk(),'e',1);if(f)s.score[f.it.m]=(s.score[f.it.m]||0)+1;capText();
  if(p.debt)dhPay(s,1);if(s.dhK&&s.P==='ring'&&dur>=20)dhPay(s,dur>=40?2:1);
  if(s.abs&&Math.random()<.3)showQuote();
- const long=dur>=8,short=dur<3;if(dur>=30)ach('hold30');if(dur>=20&&D.debt>0&&!p.debt&&!(s.dhK&&s.P==='ring')){const x=dhPay(s,1);toast('Долгое удержание: −'+x+' к долгу')}
+ const long=dur>=8,short=dur<3;if(short&&s.mode==='almost'&&f&&!f.full&&f.rv!==undefined){f.rv=0;drawFrame()}if(dur>=30)ach('hold30');if(dur>=20&&D.debt>0&&!p.debt&&!(s.dhK&&s.P==='ring')){const x=dhPay(s,1);toast('Долгое удержание: −'+x+' к долгу')}
  if(s.trick?.k==='fin'||p.k==='fin'){cmd(say(long?'holdLong':'edgeDone'),'',true);resumeTempo();return}
  if(p.k==='trap'){const o=wkey({tok:1,paint:s.mode==='game'?2:0,xp:1}),mu=curCh()==='tease'?2:1;moodAdd(6);nextPhase();
   if(o==='tok'){D.tok+=mu;s.tok+=mu}else if(o==='paint')addPaint(30*mu);else xp(25*mu);cmd(say('trapOk'),(o==='tok'?'+'+mu+' жетон':o==='paint'?'+'+30*mu+'% краски':'+'+25*mu+' XP')+(mu>1?' · двойная награда':''),true,'edge');resumeTempo();save();return}
@@ -1792,7 +1920,7 @@ async function start(){if(!D.link){go('setup',null,'replace');return}
  try{await Promise.race([loadLib().then(()=>{applyPersonal();persDaily()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('MEGA не ответила за 40 секунд. Проверь интернет и попробуй снова.')),40000))]);Cache.raw('meta:lastVisit',Date.now());if(D.tokDay!==today()){D.tok++;D.tokDay=today()}if(D.abs.on&&D.abs.kh&&D.abs.letterDay!==today()){D.abs.letterDay=today();addLetter(D.abs.kh,pick(LET.abs).replace('{a}',absDay()))}if(D.motd.day!==today()||!PBY.has(D.motd.k)){const pl=PERSONS.filter(p=>p.imgs.length);D.motd={day:today(),k:pl.length?wpick(pl).k:''}}save();absMissCheck();go('home',null,'replace')}catch(e){console.error(e);go('setup',String(e&&e.message||e),'replace')}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(sess)setPause(true);save()}else{if(sess)lockScreen();Cache.raw('meta:lastVisit',Date.now())}});
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
-window.__arena={get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine,weakStrike,vidShare,get PBY(){return PBY},makeGen};
+window.__arena={get PH(){return PH},get SH(){return SH},almHit,almTick,get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine,weakStrike,vidShare,get PBY(){return PBY},makeGen};
 Cache.init().then(()=>{history.replaceState({name:'home'},'');start()});
 }
 </script>
