@@ -240,7 +240,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='6.1',VERD='4 декабря';
+const LS='arena.v1';const VER='6.2',VERD='6 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1068,7 +1068,8 @@ const say=(key,vars)=>sayFor(curPk(),key,vars);
 function startSession(opt){dhSync(D.prevSess&&D.prevSess.pk);if(opt.turbo){opt.dur=5;opt.mode='free';opt.sub=''}else if(!opt.relief&&!opt.softDone&&bbSoft()){opt.dur=Math.max(5,Math.round(opt.dur*.75));opt.softDone=1;opt.soft=1}const t=opt.turbo?Object.assign({},tune(),TURBO):tune(),T=opt.dur*60,tease=opt.src==='tease',story=opt.src==='story',debt=tease?0:Math.min(D.debt,6),g=makeGen(opt);
  let t2=t;const k0=opt.pk||opt.pa||null,c=CH[charOf(k0).type],ct=charOf(k0).type,P=persOf(opt.pk||opt.pa);if(ct==='tease')t2=Object.assign({},t,{stopEvery:t.stopEvery*.7});if(P)t2=pxTune(P,t2,opt.sub);const motd=!!D.motd.k&&(opt.pk===D.motd.k||opt.pa===D.motd.k||opt.pb===D.motd.k);
  const dp=Math.min(.5,(D.debt||0)*.05);
- sess={opt,t,dp,abs:D.abs.on||tease||vdNo(),mode:opt.mode||'game',plan:opt.sub==='night'?buildNight(T,t2):opt.sub==='evening'||opt.sub==='honest'?buildEvening(T,t2):P==='rival'&&!tease?buildBoard():story?buildStory(T,t2):buildPlan(T,t2,debt,tease),P,i:0,phT:0,el:0,edges:0,holds:0,holdMax:0,debtPaid:0,paint:Math.min(100,t.paintStart*c.ps*(1-dp)+(D.bonusPaint||0)),mood:Math.max(5,c.mood-(D.debt||0)*3),lie:0,lieT:60000,paused:false,lt:performance.now(),q:[],frame:null,hist:[],hp:-1,gen:g.img,vgen:g.vid,reward:0,respins:0,trick:null,tricks:[],events:[],extendNext:false,persons:new Set(),waitT:0,lastPk:k0,frames:0,wheel:false,begs:0,begT:-1e9,score:{},tok:0,ai:{},lastScratch:0,motd,focus:null,nextHalf:false,hold:null,restT:0,predDone:false,memSaid:false};
+ sess={opt,t,dp,abs:D.abs.on||tease||vdNo(),mode:opt.mode||'game',plan:opt.sub==='night'?buildNight(T,t2):opt.sub==='evening'||opt.sub==='honest'?buildEvening(T,t2):P==='rival'&&!tease?buildBoard():story?buildStory(T,t2):buildPlan(T,t2,debt,tease),P,i:0,phT:0,el:0,edges:0,holds:0,holdMax:0,debtPaid:0,paint:Math.min(100,t.paintStart*c.ps*(1-dp)+(D.bonusPaint||0)),mood:Math.max(5,c.mood-(D.debt||0)*3),lie:0,lieT:60000,paused:false,lt:performance.now(),q:[],frame:null,hist:[],hp:-1,gen:g.img,vgen:g.vid,reward:0,respins:0,trick:null,tricks:[],events:[],extendNext:false,persons:new Set(),waitT:0,lastPk:k0,frames:0,wheel:false,begs:0,begT:-1e9,score:{},tok:0,ai:{},lastScratch:0,motd,focus:null,nextHalf:false,hold:null,restT:0,predDone:false,memSaid:false,ringGoSinceStop:0,ringStopAt:-1e9};
+ if(P==='ring')sess.plan=ringPlan(sess.plan);
  if(ct==='domme'&&!tease&&!story)sess.plan.splice(1,0,{k:'edge',d:t.edgeTime,bpm:t.bpmHi,ritual:1});sess.lastAct=performance.now();sess.peekT=rnd(50,100)*1000;sess.flipT=rnd(50,90)*1000;sess.dealT=rnd(150,260)*1000;
  D.bonusPaint=0;plantTricks(sess,T);plantEvents(sess,T);if(P){sess.t=t2;pxInit(sess)}sess.dhK=opt.pk&&D.dh&&D.dh[opt.pk]>0&&opt.src!=='tease'?opt.pk:null;if(sess.dhK&&sess.P==='rival')sess.dhDice=60000;if(opt.relief||opt.resume){sess.relief=opt.relief?1:0;sess.abs=false;sess.tricks=[];sess.events=[];sess.mode='free';sess.climax=1;sess.finalStarted=true;const g=hotGen(opt.pk||null);if(g)sess.gen=()=>g();sess.plan=[{k:'climax',d:300,bpm:Math.round((t.bpmLo+t.bpmHi)/2),I:1}]}if(opt.vd){sess.tricks=sess.tricks.filter(x=>x.k!=='fakeFin'&&x.k!=='fakeEnd');const hg=hotGen(opt.vd==='pick'?opt.pk:null),og=sess.gen,w=opt.vd==='pick'?.7:.4;if(hg)sess.gen=p=>Math.random()<w?hg():og(p)}if(opt.turbo){sess.tricks=[];sess.events=[];const hg=hotGen(opt.pk||null),og=sess.gen;if(hg)sess.gen=p=>Math.random()<.55?hg():og(p)}if(opt.sub==='night'){sess.mode='free'}if(opt.pk)markSeen(opt.pk);save();
  if(AI.on()){const ks=opt.pa?[opt.pa,opt.pb]:k0?[k0]:[];const me=sess;ks.forEach(k=>aiSession(k).then(l=>{if(me===sess&&l)sess.ai[k]=l}).catch(e=>console.warn('AI',e)))}
@@ -1107,7 +1108,7 @@ function addPaint(n){if(sess.mode!=='game')return;sess.paint=clamp(sess.paint+n,
 function moodAdd(n){sess.mood=clamp(sess.mood+n,0,100);updMood()}
 function showQuote(){const a=D.abs;if(!a.on||!a.reason.trim())return;const q=$('#qt');if(!q)return;const parts=a.reason.split(/(?<=[.!?…])\s+/).filter(x=>x.length>8);q.innerHTML='<small>Ты писал:</small><br>'+esc(parts.length?pick(parts):a.reason.slice(0,220));q.hidden=false;clearTimeout(q._t);q._t=setTimeout(()=>q.hidden=true,6000)}
 function capText(){const s=sess;if(!s||!$('#cap'))return;if(s.opt.src==='battle'){const a=s.opt.pa,b=s.opt.pb;$('#cap').textContent=`${nameOf(a)} ${s.score[a]||0} : ${s.score[b]||0} ${nameOf(b)}`}else if(s.frame)$('#cap').textContent=nameOf(s.frame.it.m)+(subOf(s.frame.it)?' · '+subOf(s.frame.it):'')+(s.hist.length>1?` · ${s.hp+1}/${s.hist.length}`:'')}
-function enterPhase(){const s=sess,p=phase(),pl=$('#play');if(!pl)return;
+function enterPhase(){const s=sess,p=phase(),pl=$('#play');if(!pl)return;if(s.P==='ring'){if(p.k==='stop'){s.ringGoSinceStop=0;s.ringStopAt=s.el}else if(p.k==='go')s.ringGoSinceStop++}
  if(p.k==='wheel'){if(!s.finalStarted&&s.el<s.opt.dur*60000-15000&&s.P!=='rival'&&s.opt.sub!=='night'){s.plan.splice(s.i,0,...padPlan(s));return enterPhase()}s.finalStarted=true;return showWheel()}pxBegLabel(s);
  if(s.P&&pxEnterPhase(s,p)){pl.classList.toggle('stop',p.k==='stop');if(p.k==='stop'&&p.dead)cmd(say('dead'),'Пульс '+Math.round(s.pulse),true,'stop');if(p.k==='stop'&&p.lock&&!p.dead)cmd(say('rule'),'Блокировка',true,'stop');return}
  pl.classList.toggle('stop',p.k==='stop'||p.k==='deny'||p.k==='chap');
@@ -1128,10 +1129,10 @@ function enterPhase(){const s=sess,p=phase(),pl=$('#play');if(!pl)return;
  else{let t=say(p.say||(p.I<.35?'slow':p.I>.7?'fast':'go')),sub=tempoOn&&p.bpm?p.bpm+' уд/мин':'';if(p.say==='hello'&&!s.memSaid){s.memSaid=true;const x=crossLine(curPk()),m=memLine(curPk()),pi=s.P?pxIntro(s):null;if(pi&&pi.t)t=pi.t;else if(x&&Math.random()<.85)t=x;else if(m&&Math.random()<.85)t=m;if(pi&&pi.sub)sub=pi.sub}cmd(t,sub,true);Tempo.alert('go');
   const gap=s.opt.turbo?55000:150000;if(p.k==='go'&&!p.say&&!s.climax&&s.el>(s.opt.turbo?30000:90000)&&s.el-(s.lastWeak||-1e9)>gap&&Math.random()<(s.opt.turbo?.4:.2)){s.lastWeak=s.el;weakStrike()}}}
 function nextPhase(){const s=sess,p=phase();if(p.k==='stop'&&!p.cut){addPaint(curCh()==='kind'?12:6);moodAdd(2)}if(['stop','edge','trap','deny','chap'].includes(p.k)){s.restT=performance.now();s.predDone=false}s.i=Math.min(s.i+1,s.plan.length-1);s.phT=0;enterPhase()}
-function insertNext(arr){sess.plan.splice(sess.i+1,0,...arr)}
+function insertNext(arr){const s=sess;let prev=s.plan[s.i]?.k==='stop'||s.plan[s.i+1]?.k==='stop';const out=[];for(const p of arr){if(s.P==='ring'&&p.k==='stop'){if(prev||s.ringGoSinceStop<2||s.el-s.ringStopAt<25000)continue;p.d=p.dead?6:Math.min(4,p.d||4);prev=true}out.push(p)}s.plan.splice(s.i+1,0,...out)}
 function phaseTimeout(){const s=sess,p=phase();
  if(s.P&&pxTimeout(s,p))return;
- if(p.k==='stop'&&s.extendNext){s.extendNext=false;const a=ri(10,25);p.d+=a;cmd(say('extend',{s:a}),'',true,'stop');Tempo.alert('stop');return}
+ if(p.k==='stop'&&s.extendNext){s.extendNext=false;if(s.P==='ring'&&!p.cut)return nextPhase();const a=ri(10,25);p.d=s.P==='ring'?Math.min(6,p.d+a):p.d+a;cmd(say('extend',{s:a}),'',true,'stop');Tempo.alert('stop');return}
  if(p.k==='edge'){const st=curCh()==='strict'&&!p.debt;if(st)D.debt++;if(!p.debt&&CH[curCh()].close>.25&&s.frame&&recover(s.frame,1))cmd(say('missed'),'Часть кадра снова закрыта'+(st?' · +1 в долг':''),true);else if(st)cmd(say('missed'),'+1 в долг',true);moodAdd(-4);return nextPhase()}
  if(p.k==='trap'){s.paint=0;moodAdd(-8);const hard=s.t.stopLen>=30;if(hard)D.debt++;nextPhase();cmd(say('trapFail'),s.mode==='game'?'Краска сгорела'+(hard?' · +1 в долг':''):(hard?'+1 в долг':''),true,'stop');updPaint();return}
  if(p.k==='focus'){s.focus=null;addPaint(10);moodAdd(3);drawFrame();return nextPhase()}
@@ -1426,7 +1427,8 @@ function finalOk(s){const p=phase();return s.P!=='rival'&&s.opt.sub!=='night'&&!
 function startFinal(s){s.finalStarted=true;s.plan.splice(s.i+1);s.plan.push(s.opt.src==='tease'?{k:'deny',d:7}:{k:'wheel'});nextPhase()}
 function padPlan(s){const t=s.t,lo=t.bpmLo,hi=Math.max(lo,t.bpmHi),a=[];let x=0;const R=Math.max(20,(s.opt.dur*60000-s.el)/1000);
  while(x<R){const d=ri(15,35),I=rnd(.4,1);a.push({k:'go',d,bpm:Math.round(lo+(hi-lo)*I),I});x+=d;const r=Math.random();
-  if(r<.3){const sd=Math.max(4,Math.round(t.stopLen*rnd(.6,1.2)));a.push({k:'stop',d:sd});x+=sd}else if(r<.45){a.push({k:'edge',d:t.edgeTime,bpm:hi});x+=t.edgeTime*.5}}return a}
+  if(s.P==='ring'){if(r<.45){a.push({k:'edge',d:t.edgeTime,bpm:hi});x+=t.edgeTime*.5}}
+  else if(r<.3){const sd=Math.max(4,Math.round(t.stopLen*rnd(.6,1.2)));a.push({k:'stop',d:sd});x+=sd}else if(r<.45){a.push({k:'edge',d:t.edgeTime,bpm:hi});x+=t.edgeTime*.5}}return a}
 function baseFin(k){return Math.round(clamp(k?CH[charOf(k).type].fin:.35,.15,.6)*100)}
 function preChance(opt){const k=opt.pk||opt.pa||null,P=k?persOf(k):null;if(D.abs.on||opt.src==='tease'||vdNo())return 0;if(P==='star'||P==='rival')return'—';
  let p=baseFin(k);const fc=opt.fc||'mid';p+=fc==='low'?-20:fc==='high'?20:0;if(opt.turbo)p+=25;if(D.set.preset==='hard')p-=10;
@@ -1707,7 +1709,8 @@ function persDaily(){const k=apKey(),a=D.ap,wk=weekKey();
   if(a.rel>=40&&a.letterDay!==today()){a.letterDay=today();const h=new Date().getHours();addLetter(k,isFri()?pick(LETA.friday):h<12?pick(LETA.morning):pick(LETA.evening))}
   if(!a.nightReady&&nightConds().every(c=>c[1]>=1))a.nightReady=1}
  if(D.star.refWeek!==wk){D.star.refWeek=wk;D.star.ref=0}save()}
-function pxTune(type,t,sub){t=Object.assign({},t);if(type==='apai'){if(isFri())t.stopEvery*=.7;if(D.ap.lockWeek===weekKey()||D.ap.harsh)t.stopEvery*=.75}if(sub==='night'){t.paintStart=100}return t}
+function pxTune(type,t,sub){t=Object.assign({},t);if(type==='apai'){if(isFri())t.stopEvery*=.7;if(D.ap.lockWeek===weekKey()||D.ap.harsh)t.stopEvery*=.75}if(type==='ring'){t.stopEvery=Math.max(65,t.stopEvery*1.5);t.stopLen=Math.min(4,t.stopLen)}if(sub==='night'){t.paintStart=100}return t}
+function ringPlan(plan){let elapsed=0,last=-1e9,moves=0,prev='';return plan.filter(p=>{if(p.k==='stop'){if(prev==='stop'||elapsed-last<25||moves<2)return false;p.d=p.dead?6:Math.min(4,p.d||4);last=elapsed;moves=0}else if(p.k==='go')moves++;elapsed+=p.d||0;prev=p.k;return true})}
 function buildEvening(T,t){const ph=[];let x=0;const lo=t.bpmLo,hi=Math.max(t.bpmLo,t.bpmHi),add=o=>{ph.push(o);x+=o.d||0},g=(I,d)=>add({k:'go',d:d||ri(20,40),bpm:Math.round(lo+(hi-lo)*I),I});
  add({k:'chap',d:5,title:'Вечер с апай. Встреча'});add({k:'go',d:30,bpm:lo,I:0,say:'hello'});g(.2,35);
  add({k:'chap',d:5,title:'Договор'});g(.3,30);add({k:'stop',d:Math.max(6,t.stopLen)});
@@ -1772,7 +1775,7 @@ function pxPassive(s,dt,n){const T=s.P;if(!T)return;const p=phase(),sec=dt/1000;
 function choose(title,opts){return new Promise(r=>{setPause(true);const m=modal(`<p><b>${esc(title)}</b></p>${opts.map((o,i)=>`<button class="btn ${i?'ghost':'pri'}" data-i="${i}" style="text-align:left">${esc(o.t)}${o.sub?`<br><small>${esc(o.sub)}</small>`:''}</button>`).join('')}`);m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{m.remove();setPause(false);r(+b.dataset.i)})})}
 function pxActive(s,n){const T=s.P;if(!T)return false;const t=s.t,hi=t.bpmHi;
  if(T==='apai'&&s.heat>=98&&!s.broke&&!s.abs){s.broke=1;insertNext([{k:'fin',d:45,fake:false,apaiBreak:1}]);nextPhase();cmd(say('broke'),'Она сорвалась сама. Это правда.',true,'fin');return true}
- if(T==='ring'&&(s.pulse>=150||s.deadPending)){s.deadPending=0;insertNext([{k:'stop',d:ri(18,28),dead:1,cut:1}]);nextPhase();cmd(say('dead'),'Пульс '+Math.round(s.pulse),true,'stop');return true}
+ if(T==='ring'&&(s.pulse>=150||s.deadPending)&&s.el-s.ringStopAt>=25000&&s.ringGoSinceStop>=2){const dead=!!s.deadPending;s.deadPending=0;insertNext([{k:'stop',d:dead?6:2,dead:1,cut:1}]);nextPhase();cmd(say('dead'),'Пульс '+Math.round(s.pulse),true,'stop');return true}
  if(T==='star'&&s.px.t1<=0){s.px.t1=rnd(240,360)*1000;insertNext([{k:'rebel',d:45,bpm:Math.min(260,Math.round(hi*1.05))}]);nextPhase();return true}
  if(T==='host'){if(!s.ready&&s.bf>=100){s.ready=true;cmd(say('ready'),'Теперь финиш возможен',true,'fin');return false}
   if(s.px.t1<=0){s.px.t1=rnd(200,300)*1000;const need=ri(20,40);insertNext([{k:'vise',need,d:need+25}]);nextPhase();return true}
@@ -1790,7 +1793,7 @@ function pxEdge(s,dur,p){const T=s.P;if(!T)return;if(p.k==='edge')s.cEdges++;
  if(T==='rebel')s.brk+=Math.min(20,dur*1.5)+(p.k==='edge'?10:0);
  if(T==='host'&&!s.ready)s.bf=Math.min(100,s.bf+4+dur*.6);
  if(T==='ring'){if(s.pulse>=150)s.deadPending=1;else if(s.rules.some(r=>r.id==='minHold')&&dur<10)pxViolate(s)}}
-function pxViolate(s){s.viol=(s.viol||0)+1;moodAdd(-8);insertNext([{k:'stop',d:ri(20,30),lock:1,cut:1}]);nextPhase();cmd(say('rule'),'Блокировка кольцом',true,'stop')}
+function pxViolate(s){s.viol=(s.viol||0)+1;moodAdd(-8);insertNext([{k:'stop',d:3,lock:1,cut:1}]);nextPhase();cmd(say('rule'),'Блокировка кольцом',true,'stop')}
 function pxSkip(s){const T=s.P;s.skips++;if(T==='ring'&&s.rules.some(r=>r.id==='noSkip'))return pxViolate(s);if(T==='star'){moodAdd(-6);s.nextHalf=true;cmd(say('skip'),'',true)}if(T==='rebel')s.brk-=10}
 function pxLike(s,on){const T=s.P;if(!on)return false;if(T==='star'){s.vz=Math.min(100,s.vz+12);addPaint(10);moodAdd(5);cmd(say('likeThx'),'+10% краски',true);return true}if(T==='apai')s.heat=Math.min(100,s.heat+3);return false}
 function pxBegLabel(s){const b=$('#bg');if(!b)return;const p=phase(),T=s.P;let l='Молю';
@@ -1800,7 +1803,7 @@ function pxBeg(s,long){const T=s.P,p=phase();
  if(T==='rival'&&p.k==='tickle'){const b=s.board,nn=performance.now();if(nn-(s.tkT||0)<220)return true;s.tkT=nn;b.tick=Math.min(100,b.tick+5*(p.m||1));Tempo.vib(15);if(Math.random()<.3)cmd(say('tickle'),'Щекотка '+Math.round(b.tick)+'%',true);pxPills(s);
   if(b.tick>=100&&!b.broken){b.broken=true;s.plan.splice(s.i+1);s.plan.push({k:'fin',d:Math.max(30,s.t.finWin),fake:!!s.abs,rival:1});nextPhase();cmd(say('giveup'),'Она сдалась. Финал твой.',true,'fin')}return true}
  if(T==='ring'&&!long){const n=performance.now();if(n-s.sassT<30000){cmd('Рано дерзишь, глупыш.','',true);return true}s.sassT=n;const pr=clamp(s.mood/100*.8,.2,.75);
-  if(Math.random()<pr){addPaint(20);moodAdd(8);xp(15);cmd(say('sassOk'),'+20% краски',true)}else if(Math.random()<.5){insertNext([{k:'stop',d:25,lock:1,cut:1}]);nextPhase();cmd(say('sassBad'),'Блокировка',true,'stop')}else{insertNext([{k:'go',d:40,bpm:Math.min(260,s.t.bpmHi+20),I:1}]);nextPhase();cmd(say('sassBad'),'Темп вверх',true,'edge')}return true}
+  if(Math.random()<pr){addPaint(20);moodAdd(8);xp(15);cmd(say('sassOk'),'+20% краски',true)}else if(Math.random()<.5){insertNext([{k:'stop',d:3,lock:1,cut:1}]);nextPhase();cmd(say('sassBad'),'Блокировка',true,'stop')}else{insertNext([{k:'go',d:40,bpm:Math.min(260,s.t.bpmHi+20),I:1}]);nextPhase();cmd(say('sassBad'),'Темп вверх',true,'edge')}return true}
  if(T==='ring'&&long){if(s.rules.some(r=>r.id==='noBeg')){pxViolate(s);return true}s.begs++;if(s.begs>=5&&Math.random()<(s.begs-4)*.15){const w=Math.max(15,Math.min(40,s.t.finWin))*1000;s.trick={k:'fin',fake:!!s.abs,end:s.el+w,reveal:s.el+w*.9};Tempo.set(0);cmd(say('soft'),'Осталось '+Math.round(w/1000)+' с',true,'fin');$('#fin').classList.add('go');return true}cmd(say('begNo'),`Мольб: ${s.begs}`,true);return true}
  if(T==='rebel'){s.begs++;s.brk-=25;moodAdd(-6);cmd(say('begNo'),'Откат: она снова бесится',true,'stop');return true}
  return false}
