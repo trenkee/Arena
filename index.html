@@ -101,7 +101,7 @@ small{color:var(--mut);font-size:13px}
 .hud.t{top:0;padding-top:calc(10px + env(safe-area-inset-top));background:linear-gradient(#000b,transparent)}
 .hud.b{bottom:0;padding-bottom:calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000d)}
 .hud .ic{background:#ffffff1f;backdrop-filter:blur(6px)}
-.tm{flex:1;text-align:center}.tm b{font-family:var(--hd);font-size:18px}
+.tm{flex:1;text-align:center}.tm b{display:none;font-family:var(--hd);font-size:18px}
 .pbar{height:4px;background:#ffffff26;border-radius:9px;margin-top:4px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc);width:0}
 .eb{flex:2;min-height:52px;border-radius:14px;background:#ffffff26;font-weight:800;font-family:var(--hd);font-size:15px}
 .eb.hot{background:var(--gold);color:#1a1000;animation:glow2 1s infinite alternate}
@@ -240,7 +240,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='6.3',VERD='6 декабря';
+const LS='arena.v1';const VER='6.4',VERD='6 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -992,7 +992,8 @@ function speak(t){if(!D.set.voice||!t||!('speechSynthesis'in window))return;try{
 if('speechSynthesis'in window)try{speechSynthesis.onvoiceschanged=()=>{VOICE=null}}catch(e){}
 
 let sess=null,wake=null,LAST=null,drawReq=0;
-async function lockScreen(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
+async function lockScreen(){if(!sess||document.visibilityState!=='visible')return;try{if(wake?.released)wake=null;if(!wake){wake=await navigator.wakeLock?.request('screen');const w=wake;w?.addEventListener('release',()=>{if(wake===w)wake=null})}}catch(e){wake=null}}
+document.addEventListener('visibilitychange',()=>{if(sess&&document.visibilityState==='visible')lockScreen()});
 const phase=()=>sess.plan[sess.i];
 const curPk=()=>sess?(sess.wheelPk||sess.opt.pk||sess.frame?.it.m||sess.lastPk):null;
 const curCh=()=>charOf(curPk()).type;
@@ -1084,8 +1085,9 @@ S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
 <div class="quote" id="qt" hidden></div><div class="fake" id="fake" hidden></div><div class="wov" id="wov" hidden></div><div class="winb" id="winb" hidden></div>
 <div class="hud t"><button class="ic" id="px" aria-label="Выйти">←</button><div class="tm"><b id="clk">0:00</b><div class="pbar"><i id="pb"></i></div></div><button class="ic" id="sos" aria-label="Дискомфорт" style="font-size:12px;font-weight:800">SOS</button></div>
 <div class="dock"><div class="info"><div class="sbar"><span class="pill" id="mood"></span><span class="pill" id="ops"></span><span class="pill" id="sp" hidden></span></div><div class="cap" id="cap"></div></div>
-<div class="ctl"><button class="holdb" id="hb"><b>КРАЙ</b><small>держи</small></button><div class="btns"><button class="ic" id="pv" aria-label="Назад">‹</button><button class="ic" id="nx" aria-label="Вперёд">›</button><button class="ic" id="lk" aria-label="Лайк">♡</button><button class="ic beg" id="bg">Молю</button><button class="ic fin" id="fin">Финиш</button><button class="ic" id="pp" aria-label="Пауза">⏸</button></div></div></div></div>`;bind();
+<div class="ctl"><button class="holdb" id="hb"><b>КРАЙ</b><small>держи</small></button><div class="btns"><button class="ic" id="hot" aria-label="Показать горячее фото" title="Показать горячее">🔥</button><button class="ic" id="pv" aria-label="Назад">‹</button><button class="ic" id="nx" aria-label="Вперёд">›</button><button class="ic" id="lk" aria-label="Лайк">♡</button><button class="ic beg" id="bg">Молю</button><button class="ic fin" id="fin">Финиш</button><button class="ic" id="pp" aria-label="Пауза">⏸</button></div></div></div></div>`;bind();
  $('#px').onclick=()=>history.back();$('#sos').onclick=sosPress;$('#pp').onclick=()=>setPause(!s.paused);
+ $('#hot').onclick=()=>{if(s.hold||s.wheel||s.trick)return; if(weakStrike()){s.lastWeak=s.el;cmd('Нашла твоё горячее фото','Смотри внимательнее',true)}else toast('Пока нет подходящего фото')};
  $('#lk').onclick=()=>{if(!s.frame)return;const on=toggleLike(s.frame.it);$('#lk').textContent=on?'♥':'♡';s.lastAct=performance.now();if(pxLike(s,on)){}else if(on&&curCh()==='flirt'){addPaint(10);moodAdd(5);cmd(say('noticeLike'),'+10% краски: она любит комплименты',true)}else if(on&&Math.random()<.4)cmd(say('noticeLike'),'',true)};
  $('#nx').onclick=()=>{s.lastAct=performance.now();if(s.P&&s.hp===s.hist.length-1&&s.frame)pxSkip(s);if(curCh()==='kind'&&s.hp===s.hist.length-1){moodAdd(-8);cmd(say('jealous'),'Она ревнует',true)}else if(s.mode==='game'&&s.frame&&!s.frame.full&&!s.frame.vid&&s.hp===s.hist.length-1){moodAdd(-2);if(Math.random()<.25)cmd(say('noticeSkip'),'',true)}if(!nav(1))toast('Следующее ещё грузится…')};
  $('#pv').onclick=()=>{if(!nav(-1))toast('Это первое фото')};
@@ -1203,7 +1205,7 @@ function loadEntry(it,front){const s=sess;const e={it,url:null,img:null,err:fals
 function fillQ(){const s=sess;if(!s)return;let guard=0;
  if(s.reward>0&&!s.q.some(e=>e.it.kind==='vid')){const v=s.vgen();s.reward--;if(v)loadEntry(v,true)}
  while(s.q.filter(e=>!e.err).length<2&&guard++<6){const it=s.gen(Math.min(1,s.el/(s.opt.dur*60000)));if(!it)break;loadEntry(it,false)}}
-function weakStrike(){const s=sess,w=weakFor(s.opt.pk||(s.opt.src==='mix'||s.opt.src==='favs'?null:curPk()));if(!w||(s.frame&&s.frame.it.id===w.id))return;s.weakE=loadEntry(w,null)}
+function weakStrike(){const s=sess;if(!s)return false;const w=weakFor(s.opt.pk||(s.opt.src==='mix'||s.opt.src==='favs'?null:curPk()));if(!w||(s.frame&&s.frame.it.id===w.id))return false;s.weakE=loadEntry(w,null);return true}
 const LX={
 apai:{
  hello:['Пришёл, зайчик? Апай ждала. Садись поудобнее.','Ох, бай, кто явился. Ну, рассказывай, скучал?','Сәлем, хулиган. Сегодня апай в настроении. Тебе не повезло.','Опять ко мне? Правильно. Больше никуда не ходи.','Зай, ты вовремя. Апай как раз придумала, что с тобой делать.','Ну здравствуй, Еркем мой непослушный. Начнём медленно.','Апай соскучилась. Поэтому будет строже, чем обычно.','Иди сюда, зай. Только руки пока держи при себе.'],
