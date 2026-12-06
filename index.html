@@ -111,7 +111,7 @@ small{color:var(--mut);font-size:13px}
 .cmd{position:absolute;left:0;right:0;top:calc(66px + env(safe-area-inset-top));text-align:center;padding:0 16px;pointer-events:none;text-shadow:0 2px 12px #000,0 0 3px #000;z-index:2}
 .cmd b{display:block;font-family:var(--hd);font-size:clamp(20px,6vw,32px);line-height:1.15}
 .cmd small{color:#fff;opacity:.9;font-size:15px}
-.cmd.flash{animation:flash .7s}
+.cmd.flash{animation:flash .7s}.cmd.typing b{font-style:italic;opacity:.82}
 @keyframes flash{0%{transform:scale(1.25);opacity:0}100%{transform:none;opacity:1}}
 .play.stop .cmd b{color:var(--acc)}
 .cmd.k-fin b{color:var(--ok);font-size:clamp(26px,8vw,40px)}
@@ -240,7 +240,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='6.2',VERD='6 декабря';
+const LS='arena.v1';const VER='6.3',VERD='6 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -548,7 +548,7 @@ const LET={finished:['Я разрешила. Не привыкай: в след�
  lose:['Сорвался. Я разочарована. Долг сам себя не отдаст.','Слабо. Я ждала от тебя большего.'],abs:['День {a}. Ты на замке, а я думаю, как сделать тебе ещё тяжелее.','Доброе утро. Помнишь, что тебе нельзя? Я помню.','День {a}. Я знаю, что ты обо мне думаешь. Терпи.']};
 function charOf(k){if(!k)return{type:'tease',prompt:'',lines:''};let c=D.chars[k];if(!c){c=D.chars[k]={type:pick(['kind','tease','strict','bitch','cold','domme','brat','sly','flirt']),prompt:'',lines:''};save()}if(!CH[c.type])c.type='tease';return c}
 function detectType(txt){const t=txt.toLowerCase();const sc={domme:/госпож|повелит|властн|доминант|хозяйк/g,strict:/строг|приказ|дисциплин|требовател|жёстк|жестк/g,bitch:/стерв|издева|насмеш|высокомер|груб|токсич|язвит|презир/g,brat:/капризн|вредин|избалован|бунтар|дерзк|нахальн/g,sly:/хитр|лукав|манипул|обман|лис|коварн|интриг/g,flirt:/кокет|флирт|соблазн|игрив|кокетлив/g,tease:/дразн|озорн|шаловл|провоцир/g,kind:/нежн|добр|ласков|мила|заботл|тёпл|тепл|мягк/g,cold:/холодн|равнодуш|отстранён|отстранен|молчалив|ледян|сдержан/g};let best=null,bv=0;for(const k in sc){const n=(t.match(sc[k])||[]).length;if(n>bv){bv=n;best=k}}return best}
-const MYC=[['hello','Приветствие'],['go','Темп'],['slow','Медленнее'],['fast','Быстрее'],['stop','Стоп'],['edge','Приказ к краю'],['hold','Пока держишь край'],['holdLong','Долго держишь'],['edgeDone','После края'],['finNo','Отказ в финале'],['test','«Передумала»'],['begYes','Мольба: да'],['begNo','Мольба: нет'],['wheel','Перед колесом']];
+const MYC=[['hello','Приветствие'],['go','Темп'],['slow','Медленнее'],['fast','Быстрее'],['stop','Стоп'],['beforeEdge','Перед краем'],['edge','Приказ к краю'],['onEdge','На краю'],['hold','Пока держишь край'],['holdLong','Долго держишь'],['edgeDone','После края'],['afterRefusal','После отказа'],['onPhoto','На этом фото'],['afterFinish','После финиша'],['finNo','Отказ в финале'],['test','«Передумала»'],['begYes','Мольба: да'],['begNo','Мольба: нет'],['wheel','Перед колесом']];
 const traits=k=>{const c=CH[charOf(k).type];return`<div class="traits"><div><b>+</b> ${c.pro}</div><div><b>−</b> ${c.con}</div><div><b>★</b> ${c.feat}</div></div>`};
 const chip=k=>{const c=CH[charOf(k).type];return`<span class="chr" style="background:${c.c}">${c.t}</span>`};
 /* ================= личные персонажи: данные и реплики ================= */
@@ -983,7 +983,9 @@ const Tempo={bpm:0,ctx:null,t:null,nx:0,n:0,
  vib(p){if(p!==0&&!D.set.vibe)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}},
  beat(){this.n++;this.tone(this.n%2?1500:1150,.05);this.vib(28);
   if(D.set.visual){const r=$('#pulse');r&&r.animate&&r.animate([{transform:'scale(.6)',opacity:.95},{transform:'scale(1.5)',opacity:0}],{duration:Math.min(520,60000/this.bpm)})}},
- alert(k){if(k==='stop'){this.tone(330,.25,.3);this.tone(220,.35,.3,.28);this.vib([300,100,300])}else if(k==='fin'){this.tone(660,.15,.28);this.tone(880,.15,.28,.17);this.tone(1100,.3,.28,.34);this.vib([100,60,100,60,300])}else if(k==='edge'){this.tone(740,.2,.25);this.tone(740,.2,.25,.25);this.vib([150,80,150])}else{this.tone(520,.15,.2);this.vib(120)}}};
+ alert(k){const p=sess&&sess.P,patterns={edge:{apai:[120,80,240],ring:[45,45,45],rival:[60,130,60],rebel:[30,35,30]},stop:{apai:[180,130,320],ring:[240],rival:[45,90,45],rebel:[25,35,25]},trap:{apai:[70,45,220],ring:[35,35,130,35,35],rival:[55,110,45,130],rebel:[25,25,90,25]},deny:{apai:[220,160,100],ring:[180,120,70],rival:[200,130,70],rebel:[170,100,55]},fin:{apai:[120,90,220],ring:[60,45,60,45,210],rival:[55,120,55,160,55],rebel:[35,40,35,40,120]}},fallback={edge:[55,55,55],stop:[420],trap:[35,35,150,35,45],deny:[180,120,70],fin:[60,50,60,50,220]};
+ if(k==='stop'){this.tone(330,.25,.3);this.tone(220,.35,.3,.28)}else if(k==='fin'){this.tone(660,.15,.28);this.tone(880,.15,.28,.17);this.tone(1100,.3,.28,.34)}else if(k==='edge'){this.tone(740,.2,.25);this.tone(740,.2,.25,.25)}else this.tone(520,.15,.2);
+ if(k==='climax'){this.vib(45);return}this.vib(patterns[k]?.[p]||fallback[k]||120)}};
 let VOICE=null;
 function speak(t){if(!D.set.voice||!t||!('speechSynthesis'in window))return;try{const ss=speechSynthesis;if(!VOICE){const vs=ss.getVoices().filter(v=>/^ru/i.test(v.lang));VOICE=vs.find(v=>/female|жен|milena|alena|irina|anna|#female|ru-ru-x-(ruc|ruf|rue)/i.test(v.name+v.voiceURI))||vs[0]||null}
  ss.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[«»"]/g,''));u.lang='ru-RU';if(VOICE)u.voice=VOICE;u.rate=1.04;u.pitch=1.12;ss.speak(u)}catch(e){}}
@@ -1059,12 +1061,13 @@ flirt:{finYes:['Можно, милый. Ты заслужил.'],climax:['Смо
 function sayFor(k,key,vars={}){const c=charOf(k),ch=c.type;const fill=t=>String(t).replace(/\{(\w+)\}/g,(_,x)=>x==='n'?nameOf(k):(vars[x]??''));
  if(key==='nightHello')return np(['Сегодня твоя ночь, Еркем. Апай сдаётся… но сначала помучаю тебя ещё чуть-чуть.','Ты прошёл весь путь, зайчик. Сегодня апай твоя.'],'night');
  if(ch==='rebel'&&sess&&sess.brk!==undefined){const st=sess.brk<40?1:sess.brk<80?2:3;const v=st>1&&PH.rebel[key+st];if(v&&v.length&&Math.random()<.85)return fill(np(v,ch+key))}
- const my=c.my&&c.my[key];if(my){const a=my.split('\n').map(x=>x.trim()).filter(Boolean);if(a.length&&Math.random()<.7)return fill(np(a,ch+key))}
+ const my=c.my&&c.my[key];if(my){const a=my.split('\n').map(x=>x.trim()).filter(Boolean);if(a.length&&(MYC.some(x=>x[0]===key&&['beforeEdge','onEdge','afterRefusal','onPhoto','afterFinish'].includes(key))||Math.random()<.7))return fill(np(a,ch+key))}
  const sa=sess&&sess.ai[k]&&sess.ai[k][key];if(sa&&sa.length&&Math.random()<.6)return fill(np(sa,ch+key));
  const ca=c.ai&&c.ai[key];if(ca&&ca.length&&Math.random()<.5)return fill(np(ca,ch+key));
  const own=(c.lines||'').split('\n').map(x=>x.trim()).filter(Boolean);if(own.length&&['go','slow','fast','stop','edgeDone','hello','hold'].includes(key)&&Math.random()<.35)return fill(np(own,ch+key));
  const pool=PH[ch]?.[key]&&PH[ch][key].length?PH[ch][key]:SH[key]||PH.tease[key]||[key];return fill(np(pool,ch+key))}
 const say=(key,vars)=>sayFor(curPk(),key,vars);
+function eventLine(k,key,fallback){const c=k&&charOf(k),a=c&&c.my&&c.my[key];return a&&a.trim()?sayFor(k,key):typeof fallback==='function'?fallback():fallback}
 function startSession(opt){dhSync(D.prevSess&&D.prevSess.pk);if(opt.turbo){opt.dur=5;opt.mode='free';opt.sub=''}else if(!opt.relief&&!opt.softDone&&bbSoft()){opt.dur=Math.max(5,Math.round(opt.dur*.75));opt.softDone=1;opt.soft=1}const t=opt.turbo?Object.assign({},tune(),TURBO):tune(),T=opt.dur*60,tease=opt.src==='tease',story=opt.src==='story',debt=tease?0:Math.min(D.debt,6),g=makeGen(opt);
  let t2=t;const k0=opt.pk||opt.pa||null,c=CH[charOf(k0).type],ct=charOf(k0).type,P=persOf(opt.pk||opt.pa);if(ct==='tease')t2=Object.assign({},t,{stopEvery:t.stopEvery*.7});if(P)t2=pxTune(P,t2,opt.sub);const motd=!!D.motd.k&&(opt.pk===D.motd.k||opt.pa===D.motd.k||opt.pb===D.motd.k);
  const dp=Math.min(.5,(D.debt||0)*.05);
@@ -1099,7 +1102,7 @@ S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  window.onresize=()=>drawFrame();s.restT=performance.now();updPaint();updMood();lockScreen();Tempo.start();fillQ();enterPhase();s.timer=setInterval(tick,200)};
 function setPause(p){if(!sess)return;sess.paused=p;$('#pp')&&($('#pp').textContent=p?'▶':'⏸');const v=$('#stage video');if(v){p?v.pause():v.play().catch(()=>{})}if(p){Tempo.vib(0);try{speechSynthesis.cancel()}catch(e){}}}
-function cmd(t,sub,flash,kind){const c=$('#cmd');if(!c)return;$('#ct').textContent=t;$('#cs').textContent=sub||'';c.className='cmd'+(kind?' k-'+kind:'');if(flash){void c.offsetWidth;c.classList.add('flash');if(t)speak(t)}}
+function cmd(t,sub,flash,kind){const c=$('#cmd');if(!c)return;clearTimeout(c._typeTimer);const id=c._typeId=(c._typeId||0)+1;c.className='cmd'+(kind?' k-'+kind:'');if(flash&&t&&!['stop','edge','fin'].includes(kind)&&String(t).length>8){$('#ct').textContent='Печатает…';$('#cs').textContent='';c.classList.add('typing');c._typeTimer=setTimeout(()=>{if(c._typeId!==id)return;$('#ct').textContent=t;$('#cs').textContent=sub||'';c.classList.remove('typing');void c.offsetWidth;c.classList.add('flash');speak(t)},380+rnd(0,350));return}$('#ct').textContent=t;$('#cs').textContent=sub||'';if(flash){void c.offsetWidth;c.classList.add('flash');if(t)speak(t)}}
 const revOf=f=>!f||f.vid||!f.cover?1:f.rv!==undefined?(f.full?1:f.rv):f.cl/(f.mc*f.mr);
 function updPaint(pop){const o=$('#ops'),s=sess;if(!o||!s)return;o.textContent=s.mode==='almost'?`Почти · открыто ${Math.round(revOf(s.frame)*100)}%${s.frame&&s.frame.tries?' · попытка '+(s.frame.tries+1):''}`:s.mode==='game'?`Краска ${Math.floor(s.paint)}% · открыто ${Math.round(revOf(s.frame)*100)}%`:`Свободно · ${s.edges} ${plural(s.edges,'край','края','краёв')}`;if(pop){o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop')}}
 const MOODW=[[20,'в ярости','#ff3d6e'],[40,'недовольна','#ff8a3d'],[60,'спокойна','#a998b0'],[80,'довольна','#3ddc97'],[101,'в восторге','#ffc04d']];
@@ -1118,11 +1121,11 @@ function enterPhase(){const s=sess,p=phase(),pl=$('#play');if(!pl)return;if(s.P=
  if(p.k!=='focus'&&s.focus){s.focus=null;drawFrame()}
  const tempoOn=D.set.visual||D.set.sound||D.set.vibe;
  if(p.k==='stop'){cmd(say('stop'),'',true,'stop');Tempo.alert('stop')}
- else if(p.k==='climax'){cmd(s.relief?say('care'):say('climax'),'Тапни большую зелёную кнопку, когда кончишь',true,'fin');Tempo.alert('fin')}
- else if(p.k==='edge'){cmd(p.debt?say('debt'):p.ritual?say('ritual'):say('edge'),p.debt?'Это в счёт долга':'Зажми «КРАЙ», когда дойдёшь',true,'edge');Tempo.alert('edge')}
- else if(p.k==='trap'){cmd('УСПЕЙ ДО КРАЯ',p.d+' с',true,'edge');Tempo.alert('edge')}
+ else if(p.k==='climax'){cmd(s.relief?say('care'):say('climax'),'Тапни большую зелёную кнопку, когда кончишь',true,'fin');Tempo.alert('climax')}
+ else if(p.k==='edge'){cmd(p.debt?say('debt'):p.ritual?say('ritual'):eventLine(curPk(),'beforeEdge',()=>say('edge')),p.debt?'Это в счёт долга':'Зажми «КРАЙ», когда дойдёшь',true,'edge');Tempo.alert('edge')}
+ else if(p.k==='trap'){cmd('УСПЕЙ ДО КРАЯ',p.d+' с',true,'edge');Tempo.alert('trap')}
  else if(p.k==='fin'){cmd('ФИНИШ РАЗРЕШЁН','Осталось '+p.d+' с',true,'fin');Tempo.alert('fin')}
- else if(p.k==='deny'){const l=say('finNo');s.finLine=s.finLine||l;cmd(l,s.abs?say('abs'):'',true,'stop');Tempo.alert('stop')}
+ else if(p.k==='deny'){const l=eventLine(curPk(),'afterRefusal',()=>say('finNo'));s.finLine=s.finLine||l;cmd(l,s.abs?say('abs'):'',true,'stop');Tempo.alert('deny')}
  else if(p.k==='chap'){cmd(p.title,'',true,'edge')}
  else if(p.k==='focus'){if(p.d>20)p.d=20;placeFocus(s);if(!s.focus){p.d=1}cmd(say('focus'),p.d+' с · только сюда',true,'edge');Tempo.alert('go')}
  else if(p.k==='card'){cmd(String(p.txt||'').replace(/\{n\}/g,nameOf(curPk())),'',true,'card');Tempo.alert('go')}
@@ -1165,7 +1168,7 @@ function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=p
    $('#cs').textContent='Осталось '+Math.ceil(left/1000)+' с';frames(n);return}}
  else if(s.tricks.length&&s.el>=s.tricks[0].at&&phase().k==='go'){runTrick(s.tricks.shift());return}
  else if(s.events.length&&s.el>=s.events[0].at&&phase().k==='go'){const e=s.events.shift();insertNext([e.k==='trap'?{k:'trap',d:ri(20,35)}:e.k==='focus'?{k:'focus',d:30}:{k:'card',d:25,txt:pick(D.cards)}]);return nextPhase()}
- s.phT+=dt;const p=phase();
+ s.phT+=dt;const p=phase();if(p.k==='climax'&&D.set.vibe&&s.phT>=(s.vibeNext||0)){Tempo.vib(45);s.vibeNext=s.phT+Math.max(350,1300-s.phT/55)}
  if(s.mode==='almost')almTick(s,p,dt);  if(s.mode==='game'&&!['stop','deny','chap','fin'].includes(p.k)){const m=s.t.paintRate*CH[curCh()].rate*(.6+s.mood/100)*(s.motd?1.3:1)*(1-s.dp);s.paint=Math.min(100,s.paint+m*dt/1000);if((s.pt=(s.pt||0)+dt)>1000){s.pt=0;updPaint()}}
  if(p.k==='fin'&&p.fake&&s.phT>=p.reveal*1000){$('#fin').classList.remove('go');insertNext([{k:'stop',d:ri(15,25),cut:1},s.respins<3?{k:'wheel'}:{k:'deny',d:7}]);nextPhase();cmd(say('test'),'Стоп.',true,'stop');return}
  if(p.k==='go'&&s.restT&&!s.predDone){const k=curPk(),pp=D.tmP[k],avg=pp&&pp.n>=3?pp.s/pp.n:D.tm.n>=3?D.tm.s/D.tm.n:0,since=n-s.restT;
@@ -1353,7 +1356,7 @@ function nav(d){const s=sess;if(!s)return false;if(d<0){if(s.hp>0){s.hp--;showFr
 function showNew(e,open){const s=sess;let f;
  if(e.it.kind==='vid')f={it:e.it,vid:true,url:e.url,shownAt:performance.now()};
  else{f={it:e.it,img:e.img,shownAt:performance.now(),full:0,done:false,edgeAsked:false};if((s.mode==='game'||s.mode==='almost')&&!open){Object.assign(f,makeCover(e.img));if(s.mode==='almost')almInit(s,f);else if(s.nextHalf){s.nextHalf=false;let g=0;while(f.cl/(f.mc*f.mr)<.5&&g++<200)eraseAt(f,rnd(.05,.95),rnd(.05,.95),.1)}}}
- s.hist.push(f);if(s.hist.length>30)s.hist.shift();s.hp=s.hist.length-1;showFrame(f);
+ s.hist.push(f);if(s.hist.length>30)s.hist.shift();s.hp=s.hist.length-1;showFrame(f);const pline=eventLine(e.it.m,'onPhoto');if(pline)cmd(pline,'',true);
  s.persons.add(e.it.m);s.lastPk=e.it.m;if(!s.opt.pk&&dayKey(D.seen[e.it.m]||0)!==today())markSeen(e.it.m);fillQ()}
 function showFrame(f){const s=sess,st=$('#stage'),cv=$('#cv');if(!st)return;s.waitT=0;$('#ld').classList.remove('on');st.querySelector('video')?.remove();s.focus=null;f.viewAt=performance.now();s.frame=f;
  if(f.vid){cv.style.display='none';const v=document.createElement('video');v.src=f.url;v.autoplay=true;v.playsInline=true;v.muted=!D.set.vsound;v.onerror=()=>nav(1);v.onclick=()=>{D.set.vsound=!D.set.vsound;v.muted=!D.set.vsound;save();toast(D.set.vsound?'Звук включён':'Звук выключен')};st.append(v);cmd('Награда','Смотри. Это за послушание. Тап по видео: звук.',true,'edge')}
@@ -1372,7 +1375,7 @@ function scratch(e){const s=sess,f=s&&s.frame;if(!f||f.vid||!f.cover||f.full||!f
 function holdStart(){const s=sess;if(!s||s.wheel||s.trick?.k==='fakeEnd'||s.hold)return;const p=phase();
  if(['stop','deny','chap'].includes(p.k)){cmd(pick(['Сказала же: стоп.','Руки прочь. Сейчас пауза.','Какой край? Стоп!']),'',true,'stop');return}
  const n=performance.now();s.hold={t0:n,p:p.k};const f=s.frame;s.hold.f=f;s.hold.fdt=f?n-(f.viewAt||f.shownAt):0;s.hold.prev=s.hp>0?s.hist[s.hp-1]:null;s.hold.rdt=n-(s.restT||n);s.hold.pk=curPk();
- s.lastAct=n;Tempo.set(0);$('#hb').classList.add('on');cmd(say('hold'),'Держи, пока ты на краю',true,'edge');Tempo.vib([40,30,40])}
+ s.lastAct=n;Tempo.set(0);$('#hb').classList.add('on');cmd(eventLine(curPk(),'onEdge',()=>say('hold')),'Держи, пока ты на краю',true,'edge');Tempo.vib([40,30,40])}
 function holdEnd(){const s=sess;if(!s||!s.hold)return;const dur=(performance.now()-s.hold.t0)/1000,H=s.hold;s.hold=null;
  if(dur>=.7&&!s.climax){const f=H.f;if(f){const w=s.weakIds&&s.weakIds.has(f.it.id)?.5:1;if(H.fdt<2500&&H.prev){recEdge(H.prev.it,H.fdt+((H.prev.viewAt&&f.viewAt)?f.viewAt-H.prev.viewAt:5000),w);recEdge(f.it,H.fdt,w*.4)}else recEdge(f.it,H.fdt,w)}
   const dt=H.rdt;if(dt>3000&&dt<900000){D.tm.n++;D.tm.s+=dt;const k=H.pk;if(k){const x=D.tmP[k]||(D.tmP[k]={n:0,s:0});x.n++;x.s+=dt}}}$('#hb').classList.remove('on');
@@ -1459,9 +1462,9 @@ function showWheel(){const s=sess;s.finalStarted=true;$('#fin').classList.remove
 function spinFinal(s,P){$('#wsp').disabled=true;Tempo.init();const yes=Math.random()<P,svg=$('#wsvg'),A=P*360,m1=Math.min(8,A*.2),m2=Math.min(8,(360-A)*.2),a=yes?rnd(m1,A-m1):rnd(A+m2,360-m2);
  const rot=1440+((360-a)%360);requestAnimationFrame(()=>{svg.style.transform=`rotate(${rot}deg)`});
  let tk=0;const ti=setInterval(()=>{Tempo.tone(1200,.02,.08);Tempo.vib(8);if(++tk>22)clearInterval(ti)},150);setTimeout(()=>finalDone(s,yes),4500)}
-function finalDone(s,yes){if(sess!==s)return;const wr=$('#wr');wr.textContent=yes?'КОНЧИТЬ':'ОТКАЗ';wr.style.color=yes?'#3ddc97':'#ff3d6e';Tempo.alert(yes?'fin':'stop');Tempo.vib(yes?[60,40,60,40,200]:[300]);
+function finalDone(s,yes){if(sess!==s)return;const wr=$('#wr');wr.textContent=yes?'КОНЧИТЬ':'ОТКАЗ';wr.style.color=yes?'#3ddc97':'#ff3d6e';Tempo.alert(yes?'fin':'deny');
  if(yes){const l=say('finYes');speak(l);return setTimeout(()=>{if(sess!==s)return;$('#wov').hidden=true;s.wheel=false;s.lt=performance.now();startClimax(s);cmd(l,'Тапни большую зелёную кнопку, когда кончишь',true,'fin')},1500)}
- const line=say('finNo');s.finLine=line;
+ const line=eventLine(curPk(),'afterRefusal',()=>say('finNo'));s.finLine=line;
  setTimeout(()=>{if(sess!==s)return;const ov=$('#wov');ov.innerHTML=`<div class="wtitle" style="color:var(--acc)">Отказ</div><p class="persona" style="font-size:20px;text-align:center;max-width:380px;margin:0">«${esc(line)}»</p><small class="hint">${esc(nameOf(curPk()))} · шанс был ${s.chance}%</small>${D.tok>=3&&!s.respun&&s.chance>0?`<button class="btn ghost big" id="rsp" style="max-width:360px">Перекрутить за 3 жетона (у тебя ${D.tok})</button>`:''}<button class="btn pri big" id="toR" style="max-width:360px">К итогам</button>`;speak(line);
   $('#toR').onclick=()=>{s.wheel=false;endSession('denied')};const r=$('#rsp');if(r)r.onclick=()=>{D.tok-=3;s.respun=1;s.finLine=null;save();showWheel()}},1300)}
 function hotGen(k){const M=k?PBY.get(k):null,pool=k?((M||{imgs:[]}).imgs||[]):visPool().flatMap(p=>p.imgs||[]);const imgs=pool.filter(okImg),hv=M?vidShare(M):0,vids=hv?M.items.filter(okVid):[];if(!imgs.length&&!vids.length)return null;if(!imgs.length)return()=>wItem(vids);
@@ -1500,7 +1503,7 @@ function endSession(res){const s=sess;if(!s)return;sess=null;clearInterval(s.tim
  const d=today();if(D.st.lastDay!==d){D.st.streak=D.st.lastDay===dayKey(Date.now()-864e5)?D.st.streak+1:1;D.st.lastDay=d}
  if(s.caught){D.st.losses+=0;lg(pk,'c',s.caught)}ach('first');if(s.edges>=5)ach('edge5');if(min>=60)ach('mara');if(D.st.streak>=3)ach('str3');if(D.st.streak>=7)ach('str7');if(D.abs.on&&absDay()>=7)ach('abs7');
  const r={res,min,edges:s.edges,holdMax:s.holdMax,xp:0,tok:0,debtPaid:s.debtPaid+debtOff,frames:s.frames,opt:s.opt,pk,absBroke,tease,betRes,battle,motd:s.motd,offer:tease&&D.abs.on&&Math.random()<.3*([.6,1,1.4][D.set.cun]??1)};
- r.xp=D.st.xp-x0;r.tok=D.tok-t0;r.chance=s.chance;r.verdict=res==='relief'?sayFor(pk,'care'):s.finLine&&res==='denied'?s.finLine:res==='finished'&&s.climax?sayFor(pk,'finDone'):verdict(r);
+ r.xp=D.st.xp-x0;r.tok=D.tok-t0;r.chance=s.chance;r.verdict=res==='relief'?sayFor(pk,'care'):s.finLine&&res==='denied'?s.finLine:res==='finished'&&s.climax?eventLine(pk,'afterFinish',()=>sayFor(pk,'finDone')):verdict(r);
  if(pk){const lt=pick(LET[res]||LET.denied).replace('{m}',Math.round(min)).replace('{e}',s.edges);addLetter(pk,lt);if(AI.on())aiLetter(pk,r).then(t=>{if(t){const L=D.inbox.find(x=>x.k===pk&&!x.read);if(L){L.txt=t;save()}}}).catch(e=>console.warn(e))}
  save();LAST=r;go('result',null,'replace')}
 {const L={SH:{dhClear:['Долг закрыт. Я довольна.','Ты мне больше ничего не должен. Пока.'],dhLetter:['Ты должен мне {n}. Я жду. И думаю, как ты будешь отрабатывать.','{n} — столько ты мне должен. Приходи, я сделаю отработку приятной.'],dhJeal:['Отрабатывал у другой? Мой долг никуда не делся. +1.'],care:['Береги себя. Можно, без штрафа.','Игра на паузе. Тебе можно, без штрафа.']},
