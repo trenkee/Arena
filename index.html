@@ -240,7 +240,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='6.4',VERD='6 декабря';
+const LS='arena.v1';const VER='6.5',VERD='6 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -866,7 +866,7 @@ function lightbox(list,i,onCh){const el=document.createElement('div');el.classNa
  LB={close(){dwell();save();el.querySelectorAll('video').forEach(v=>v.pause());el.remove();LB=null}};render()}
 
 /* ================= сессия ================= */
-const TUNE=[['bpmLo','Темп: минимум',30,200,5,' уд/мин'],['bpmHi','Темп: максимум',60,260,5,' уд/мин'],['stopLen','Длина стопа',5,90,1,' с'],['stopEvery','Стоп примерно раз в',20,300,5,' с'],['edgeTime','Время, чтобы дойти до края',20,180,5,' с'],['edges','Приказов «к краю» за 10 минут',0,8,.5,''],['slide','Смена фото',3,60,1,' с'],['events','Ловушки и задания примерно раз в',30,400,10,' с'],['finWin','Окно финиша',5,120,5,' с'],['paintRate','Скорость краски',.3,6,.1,' %/с'],['paintStart','Краска на старте',0,100,5,' %'],['brush','Размер штриха',4,25,1,''],['blur','Размытие закрытого',0,30,1,' px']];
+const TUNE=[['bpmLo','Темп: минимум',30,200,5,' уд/мин'],['bpmHi','Темп: максимум',60,260,5,' уд/мин'],['stopLen','Длина стопа',5,90,1,' с'],['stopEvery','Стоп примерно раз в',20,300,5,' с'],['edgeTime','Время, чтобы дойти до края',20,180,5,' с'],['edges','Приказов «к краю» за 10 минут',0,8,.5,''],['slide','Смена фото',3,60,1,' с'],['events','Ловушки и задания примерно раз в',30,400,10,' с'],['finWin','Окно финиша',5,120,5,' с'],['blur','Стартовое размытие фото',0,30,1,' px']];
 const PRESETS={fast:{t:'Быстро',bpmLo:90,bpmHi:210,stopLen:12,stopEvery:60,edgeTime:60,edges:3,slide:6,events:90,finWin:30,paintRate:3,paintStart:60,brush:18,blur:8},
  classic:{t:'Классика',bpmLo:70,bpmHi:170,stopLen:20,stopEvery:100,edgeTime:90,edges:2,slide:10,events:150,finWin:60,paintRate:2,paintStart:45,brush:16,blur:9},
  marathon:{t:'Марафон',bpmLo:55,bpmHi:140,stopLen:25,stopEvery:140,edgeTime:120,edges:1.5,slide:14,events:200,finWin:60,paintRate:1.6,paintStart:40,brush:16,blur:10},
@@ -1096,9 +1096,9 @@ S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
  hb.addEventListener('pointerdown',e=>{e.preventDefault();try{hb.setPointerCapture(e.pointerId)}catch(er){}if(sess&&sess.finUI){clearTimeout(hb._ft);hb._ft=setTimeout(()=>{hb._ft=null;holdStart()},600);return}holdStart()});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>hb.addEventListener(ev,()=>{if(hb._ft){clearTimeout(hb._ft);hb._ft=null;if(ev==='pointerup')finishPress();return}holdEnd()}));
  const cv=$('#cv');let down=null;cv.oncontextmenu=e=>e.preventDefault();
- cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};try{cv.setPointerCapture(e.pointerId)}catch(er){}if(s.mode==='game')scratch(e);if(s.mode==='almost')s.touch=true;const LP=s.mode==='game'?750:600,pl=$('#play'),pr=pl.getBoundingClientRect(),rg=document.createElement('div');rg.className='bring';rg.style.left=(e.clientX-pr.left)+'px';rg.style.top=(e.clientY-pr.top)+'px';rg.style.setProperty('--d',(LP-150)+'ms');down.rg=rg;down.rt=setTimeout(()=>{if(down&&!down.moved&&s.mode!=='almost')pl.append(rg)},150);
+ cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now(),moved:false};try{cv.setPointerCapture(e.pointerId)}catch(er){}if(s.mode==='almost')s.touch=true;const LP=s.mode==='game'?750:600,pl=$('#play'),pr=pl.getBoundingClientRect(),rg=document.createElement('div');rg.className='bring';rg.style.left=(e.clientX-pr.left)+'px';rg.style.top=(e.clientY-pr.top)+'px';rg.style.setProperty('--d',(LP-150)+'ms');down.rg=rg;down.rt=setTimeout(()=>{if(down&&!down.moved&&s.mode!=='almost')pl.append(rg)},150);
  down.lp=setTimeout(()=>{if(down&&!down.moved&&s.mode!=='almost'){down.begged=true;rg.classList.add('go');const tx=document.createElement('div');tx.className='btxt';tx.textContent='молю…';tx.style.left=rg.style.left;tx.style.top=rg.style.top;pl.append(tx);setTimeout(()=>{rg.remove();tx.remove()},1100);Tempo.vib([20,60,20]);if(sess&&!pxBeg(sess,false))begPress()}},LP)});
- cv.addEventListener('pointermove',e=>{if(!down)return;if(s.P==='apai')s.wiped=Math.min(.9,(s.wiped||0)+.012);if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>12){down.moved=true;clearTimeout(down.lp);clearTimeout(down.rt);if(!down.begged)down.rg&&down.rg.remove()}if(s.mode==='game')scratch(e)});
+ cv.addEventListener('pointermove',e=>{if(!down)return;if(s.P==='apai')s.wiped=Math.min(.9,(s.wiped||0)+.012);if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>12){down.moved=true;clearTimeout(down.lp);clearTimeout(down.rt);if(!down.begged)down.rg&&down.rg.remove()}});
  let lastTap=null;const dtap=e=>{const n=performance.now();if(lastTap&&n-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<45){lastTap=null;if(!s.frame||s.wheel)return;const pl=$('#play'),r=pl.getBoundingClientRect(),hd=document.createElement('div');hd.className='dheart';hd.textContent='♥';hd.style.left=(e.clientX-r.left)+'px';hd.style.top=(e.clientY-r.top)+'px';pl.append(hd);setTimeout(()=>hd.remove(),850);Tempo.vib(15);if(!D.likes[s.frame.it.id])$('#lk').onclick()}else lastTap={t:n,x:e.clientX,y:e.clientY}};
  const up=e=>{if(sess)sess.touch=false;if(!down)return;clearTimeout(down.lp);clearTimeout(down.rt);if(!down.begged&&down.rg)down.rg.remove();if(!down.moved&&!down.begged&&performance.now()-down.t<260)dtap(e);if(!down.begged&&s.mode!=='game'){const dx=e.clientX-down.x;if(Math.abs(dx)>60&&performance.now()-down.t<600)nav(dx<0?1:-1)}down=null;if(sess)sess.lastScratch=performance.now()};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -1106,7 +1106,7 @@ S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
 function setPause(p){if(!sess)return;sess.paused=p;$('#pp')&&($('#pp').textContent=p?'▶':'⏸');const v=$('#stage video');if(v){p?v.pause():v.play().catch(()=>{})}if(p){Tempo.vib(0);try{speechSynthesis.cancel()}catch(e){}}}
 function cmd(t,sub,flash,kind){const c=$('#cmd');if(!c)return;clearTimeout(c._typeTimer);const id=c._typeId=(c._typeId||0)+1;c.className='cmd'+(kind?' k-'+kind:'');if(flash&&t&&!['stop','edge','fin'].includes(kind)&&String(t).length>8){$('#ct').textContent='Печатает…';$('#cs').textContent='';c.classList.add('typing');c._typeTimer=setTimeout(()=>{if(c._typeId!==id)return;$('#ct').textContent=t;$('#cs').textContent=sub||'';c.classList.remove('typing');void c.offsetWidth;c.classList.add('flash');speak(t)},380+rnd(0,350));return}$('#ct').textContent=t;$('#cs').textContent=sub||'';if(flash){void c.offsetWidth;c.classList.add('flash');if(t)speak(t)}}
 const revOf=f=>!f||f.vid||!f.cover?1:f.rv!==undefined?(f.full?1:f.rv):f.cl/(f.mc*f.mr);
-function updPaint(pop){const o=$('#ops'),s=sess;if(!o||!s)return;o.textContent=s.mode==='almost'?`Почти · открыто ${Math.round(revOf(s.frame)*100)}%${s.frame&&s.frame.tries?' · попытка '+(s.frame.tries+1):''}`:s.mode==='game'?`Краска ${Math.floor(s.paint)}% · открыто ${Math.round(revOf(s.frame)*100)}%`:`Свободно · ${s.edges} ${plural(s.edges,'край','края','краёв')}`;if(pop){o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop')}}
+function updPaint(pop){const o=$('#ops'),s=sess;if(!o||!s)return;o.textContent=s.mode==='almost'?`Почти · открыто ${Math.round(revOf(s.frame)*100)}%${s.frame&&s.frame.tries?' · попытка '+(s.frame.tries+1):''}`:s.mode==='game'?`Резкость ${Math.round(revOf(s.frame)*4)}/4`:`Свободно · ${s.edges} ${plural(s.edges,'край','края','краёв')}`;if(pop){o.classList.remove('pop');void o.offsetWidth;o.classList.add('pop')}}
 const MOODW=[[20,'в ярости','#ff3d6e'],[40,'недовольна','#ff8a3d'],[60,'спокойна','#a998b0'],[80,'довольна','#3ddc97'],[101,'в восторге','#ffc04d']];
 function updMood(){const o=$('#mood'),s=sess;if(!o||!s)return;const v=clamp(s.mood+s.lie,0,100),w=MOODW.find(x=>v<x[0]);o.textContent=(s.opt.src==='mix'?'Она':nameOf(curPk()))+': '+w[1];o.style.borderColor=w[2];o.style.color=w[2]}
 function addPaint(n){if(sess.mode!=='game')return;sess.paint=clamp(sess.paint+n,0,100);updPaint(true)}
@@ -1139,7 +1139,7 @@ function phaseTimeout(){const s=sess,p=phase();
  if(s.P&&pxTimeout(s,p))return;
  if(p.k==='stop'&&s.extendNext){s.extendNext=false;if(s.P==='ring'&&!p.cut)return nextPhase();const a=ri(10,25);p.d=s.P==='ring'?Math.min(6,p.d+a):p.d+a;cmd(say('extend',{s:a}),'',true,'stop');Tempo.alert('stop');return}
  if(p.k==='edge'){const st=curCh()==='strict'&&!p.debt;if(st)D.debt++;if(!p.debt&&CH[curCh()].close>.25&&s.frame&&recover(s.frame,1))cmd(say('missed'),'Часть кадра снова закрыта'+(st?' · +1 в долг':''),true);else if(st)cmd(say('missed'),'+1 в долг',true);moodAdd(-4);return nextPhase()}
- if(p.k==='trap'){s.paint=0;moodAdd(-8);const hard=s.t.stopLen>=30;if(hard)D.debt++;nextPhase();cmd(say('trapFail'),s.mode==='game'?'Краска сгорела'+(hard?' · +1 в долг':''):(hard?'+1 в долг':''),true,'stop');updPaint();return}
+ if(p.k==='trap'){if(s.mode==='game'&&s.frame?.cover){s.frame.rv=0;s.frame.full=0;drawFrame();updPaint(true)}else s.paint=0;moodAdd(-8);const hard=s.t.stopLen>=30;if(hard)D.debt++;nextPhase();cmd(say('trapFail'),s.mode==='game'?'Фото снова размыто'+(hard?' · +1 в долг':''):(hard?'+1 в долг':''),true,'stop');updPaint();return}
  if(p.k==='focus'){s.focus=null;addPaint(10);moodAdd(3);drawFrame();return nextPhase()}
  if(p.k==='fin')return endSession(p.fake?'denied':'held');
  if(p.k==='climax'){setPause(true);ask('Время вышло. Ты кончил?','Да','Нет, сдержался').then(y=>{if(sess)endSession(y?(sess.relief?'relief':'finished'):'held')});return}
@@ -1171,7 +1171,7 @@ function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=p
  else if(s.tricks.length&&s.el>=s.tricks[0].at&&phase().k==='go'){runTrick(s.tricks.shift());return}
  else if(s.events.length&&s.el>=s.events[0].at&&phase().k==='go'){const e=s.events.shift();insertNext([e.k==='trap'?{k:'trap',d:ri(20,35)}:e.k==='focus'?{k:'focus',d:30}:{k:'card',d:25,txt:pick(D.cards)}]);return nextPhase()}
  s.phT+=dt;const p=phase();if(p.k==='climax'&&D.set.vibe&&s.phT>=(s.vibeNext||0)){Tempo.vib(45);s.vibeNext=s.phT+Math.max(350,1300-s.phT/55)}
- if(s.mode==='almost')almTick(s,p,dt);  if(s.mode==='game'&&!['stop','deny','chap','fin'].includes(p.k)){const m=s.t.paintRate*CH[curCh()].rate*(.6+s.mood/100)*(s.motd?1.3:1)*(1-s.dp);s.paint=Math.min(100,s.paint+m*dt/1000);if((s.pt=(s.pt||0)+dt)>1000){s.pt=0;updPaint()}}
+ if(s.mode==='almost')almTick(s,p,dt);
  if(p.k==='fin'&&p.fake&&s.phT>=p.reveal*1000){$('#fin').classList.remove('go');insertNext([{k:'stop',d:ri(15,25),cut:1},s.respins<3?{k:'wheel'}:{k:'deny',d:7}]);nextPhase();cmd(say('test'),'Стоп.',true,'stop');return}
  if(p.k==='go'&&s.restT&&!s.predDone){const k=curPk(),pp=D.tmP[k],avg=pp&&pp.n>=3?pp.s/pp.n:D.tm.n>=3?D.tm.s/D.tm.n:0,since=n-s.restT;
   if(avg&&since>avg*.72){s.predDone=true;const r=Math.random();if(r<.4){cmd(say('predict',{s:Math.max(5,Math.round((avg-since)/1000))}),'',true,'edge');return}if(r<.75){insertNext([{k:'stop',d:Math.max(6,Math.round(s.t.stopLen*rnd(.5,1))),pre:1}]);nextPhase();cmd(say('preStop'),'',true,'stop');return}}}
@@ -1357,7 +1357,7 @@ function nav(d){const s=sess;if(!s)return false;if(d<0){if(s.hp>0){s.hp--;showFr
  s.q=s.q.filter(e=>!e.err);const i=s.q.findIndex(e=>e.url);if(i<0){fillQ();return false}showNew(s.q.splice(i,1)[0]);return true}
 function showNew(e,open){const s=sess;let f;
  if(e.it.kind==='vid')f={it:e.it,vid:true,url:e.url,shownAt:performance.now()};
- else{f={it:e.it,img:e.img,shownAt:performance.now(),full:0,done:false,edgeAsked:false};if((s.mode==='game'||s.mode==='almost')&&!open){Object.assign(f,makeCover(e.img));if(s.mode==='almost')almInit(s,f);else if(s.nextHalf){s.nextHalf=false;let g=0;while(f.cl/(f.mc*f.mr)<.5&&g++<200)eraseAt(f,rnd(.05,.95),rnd(.05,.95),.1)}}}
+ else{f={it:e.it,img:e.img,shownAt:performance.now(),full:0,done:false,edgeAsked:false};if((s.mode==='game'||s.mode==='almost')&&!open){Object.assign(f,makeCover(e.img));if(s.mode==='almost'){almInit(s,f);if(s.nextHalf){s.nextHalf=false;let g=0;while(f.cl/(f.mc*f.mr)<.5&&g++<200)eraseAt(f,rnd(.05,.95),rnd(.05,.95),.1)}}else if(s.nextHalf){s.nextHalf=false;f.rv=.5}else f.rv=0}}
  s.hist.push(f);if(s.hist.length>30)s.hist.shift();s.hp=s.hist.length-1;showFrame(f);const pline=eventLine(e.it.m,'onPhoto');if(pline)cmd(pline,'',true);
  s.persons.add(e.it.m);s.lastPk=e.it.m;if(!s.opt.pk&&dayKey(D.seen[e.it.m]||0)!==today())markSeen(e.it.m);fillQ()}
 function showFrame(f){const s=sess,st=$('#stage'),cv=$('#cv');if(!st)return;s.waitT=0;$('#ld').classList.remove('on');st.querySelector('video')?.remove();s.focus=null;f.viewAt=performance.now();s.frame=f;
@@ -1379,7 +1379,7 @@ function holdStart(){const s=sess;if(!s||s.wheel||s.trick?.k==='fakeEnd'||s.hold
  const n=performance.now();s.hold={t0:n,p:p.k};const f=s.frame;s.hold.f=f;s.hold.fdt=f?n-(f.viewAt||f.shownAt):0;s.hold.prev=s.hp>0?s.hist[s.hp-1]:null;s.hold.rdt=n-(s.restT||n);s.hold.pk=curPk();
  s.lastAct=n;Tempo.set(0);$('#hb').classList.add('on');cmd(eventLine(curPk(),'onEdge',()=>say('hold')),'Держи, пока ты на краю',true,'edge');Tempo.vib([40,30,40])}
 function holdEnd(){const s=sess;if(!s||!s.hold)return;const dur=(performance.now()-s.hold.t0)/1000,H=s.hold;s.hold=null;
- if(dur>=.7&&!s.climax){const f=H.f;if(f){const w=s.weakIds&&s.weakIds.has(f.it.id)?.5:1;if(H.fdt<2500&&H.prev){recEdge(H.prev.it,H.fdt+((H.prev.viewAt&&f.viewAt)?f.viewAt-H.prev.viewAt:5000),w);recEdge(f.it,H.fdt,w*.4)}else recEdge(f.it,H.fdt,w)}
+ if(dur>=.7&&!s.climax){const f=H.f;if(s.mode==='game'&&f&&f.cover&&!f.full){f.rv=Math.min(1,(f.rv||0)+.25);if(f.rv>=1){f.full=performance.now();s.frames++;D.st.frames++;xp(10);if(D.st.frames>=25)ach('frames');cmd(say('revealed'),'Кадр полностью прояснился',true)}drawFrame();updPaint(true)}if(f){const w=s.weakIds&&s.weakIds.has(f.it.id)?.5:1;if(H.fdt<2500&&H.prev){recEdge(H.prev.it,H.fdt+((H.prev.viewAt&&f.viewAt)?f.viewAt-H.prev.viewAt:5000),w);recEdge(f.it,H.fdt,w*.4)}else recEdge(f.it,H.fdt,w)}
   const dt=H.rdt;if(dt>3000&&dt<900000){D.tm.n++;D.tm.s+=dt;const k=H.pk;if(k){const x=D.tmP[k]||(D.tmP[k]={n:0,s:0});x.n++;x.s+=dt}}}$('#hb').classList.remove('on');
  if(dur<.7){cmd('Зажми и держи, пока ты на краю','Короткое нажатие не считается',true);const p=phase();Tempo.set(['stop','deny','chap'].includes(p.k)?0:(p.bpm||0));return}
  edgeDone(dur)}
