@@ -341,6 +341,26 @@ body.rh .thumb{left:auto;right:12px}
 .btns .sos2{background:rgba(60,10,16,.75)!important;border:1px solid rgba(255,90,110,.45)!important;font-size:13px;font-weight:800;color:#ffb3bd}
 .btns .fin,.btns .sos2{margin-top:10px}
 .play.side .btns .fin,.play.side .btns .sos2{margin-top:14px}
+
+/* ---- 7.5 · библиотека ---- */
+.lib input[type=search]{width:100%;min-height:50px;margin:12px 0 8px}
+.lib .chips{margin:0 -16px;padding:0 16px 8px}
+.lrow{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 6px}
+.lmini{flex:none;width:96px;text-align:left}
+.lmini i{display:block;width:96px;height:120px;border-radius:14px;background:var(--card2) center/cover;border:1px solid var(--glb)}
+.lmini span{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.lcard{position:relative;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--glb)}
+.lcv{display:block;width:100%;text-align:left;position:relative}
+.lcv i{display:block;aspect-ratio:3/4;background:var(--card2) center/cover}
+.lcv b{position:absolute;left:10px;right:54px;bottom:26px;font-family:var(--hd);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px #000,0 0 2px #000}
+.lcv small{position:absolute;left:10px;right:54px;bottom:8px;font-size:12px;color:#ddd;text-shadow:0 1px 4px #000}
+.lcv::after{content:'';position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.85));pointer-events:none}
+.lcv b,.lcv small{z-index:1}
+.lst{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);font-size:22px;color:#fff;z-index:2}
+.lst.on{color:var(--gold)}
+.lpl{position:absolute;right:6px;bottom:6px;width:48px;height:48px;border-radius:50%;background:linear-gradient(180deg,#f0344c,#b5162d);font-size:18px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.ldw #ldo{margin-top:20px}
 </style>
 </head>
 <body>
@@ -349,7 +369,7 @@ body.rh .thumb{left:auto;right:12px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='7.4',VERD='18 декабря';
+const LS='arena.v1';const VER='7.5',VERD='18 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -375,7 +395,7 @@ const DEF={v:2,link:'',elo:{},games:{},likes:{},seen:{},bans:{},ach:{},chars:{},
  st:{xp:0,sessions:0,wins:0,denied:0,losses:0,minutes:0,streak:0,lastDay:'',duels:0,spins:0,edges:0,frames:0},
  set:{vibe:false,sound:false,visual:true,vsound:false,inten:'mid',dur:45,src:'mix',mode:'game',preset:'fast',hand:'left',layout:'side',lift:170,uiA:.5,fc:'mid',voice:false,cun:1,cacheMB:1024,maxVidMB:250,notif:false}};
 const fresh=()=>JSON.parse(JSON.stringify(DEF));
-function hydrate(o){o=o||{};const d=Object.assign(fresh(),o);for(const k of['st','set','abs','wk','gem','motd','tm','ap','star','rebel'])d[k]=Object.assign(fresh()[k],o[k]||{});d.wk.it=d.wk.it||{};d.wk.m=d.wk.m||{};d.abs.hist=d.abs.hist||[];delete d.zalog;d.cal=Object.assign({cs:0,x:[],own:0,undo:1},d.cal||{});d.cal.x=d.cal.x||[];d.dz=Object.assign({ch:[],open:0,ban:0,need:2},d.dz||{});d.vault=Object.assign({it:{},keys:0},d.vault||{});d.vib=Object.assign({min:0,fb:0,ok:{},chk:0},d.vib||{});return d}
+function hydrate(o){o=o||{};const d=Object.assign(fresh(),o);for(const k of['st','set','abs','wk','gem','motd','tm','ap','star','rebel'])d[k]=Object.assign(fresh()[k],o[k]||{});d.wk.it=d.wk.it||{};d.wk.m=d.wk.m||{};d.abs.hist=d.abs.hist||[];delete d.zalog;d.cal=Object.assign({cs:0,x:[],own:0,undo:1},d.cal||{});d.cal.x=d.cal.x||[];d.dz=Object.assign({ch:[],open:0,ban:0,need:2},d.dz||{});d.vault=Object.assign({it:{},keys:0},d.vault||{});d.vib=Object.assign({min:0,fb:0,ok:{},chk:0},d.vib||{});d.favM=d.favM||{};return d}
 let D=null;try{D=JSON.parse(localStorage.getItem(LS))}catch(e){}
 D=hydrate(D);if(!D.set.m51){if(D.set.lift===110)D.set.lift=170;D.set.m51=1}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}};
@@ -459,7 +479,11 @@ async function loadLib(){let folders=[];
   const loose=[];
   for(const c of top){if(c.directory){const items=[];walk(c,c.name,items);folders.push({name:c.name,items})}else{const k=kindOf(c.name||'');if(k)loose.push(mk(c,'Без папки',k))}}
   if(loose.length)folders.push({name:'Без папки',items:loose})}
- FOLDERS=folders.filter(f=>f.items.length);if(!FOLDERS.length)throw new Error('В папке не нашлось фото или видео.');rebuild()}
+ FOLDERS=folders.filter(f=>f.items.length);if(!FOLDERS.length)throw new Error('В папке не нашлось фото или видео.');OFFLINE=0;rebuild();
+ if(D.link!=='demo')Cache.raw('meta:lib',{link:D.link,t:Date.now(),f:FOLDERS.map(f=>({name:f.name,items:f.items.map(i=>[i.id,i.name,i.sub,i.kind,i.size])}))})}
+let OFFLINE=0;
+async function offLib(){const L=await Cache.rawGet('meta:lib');if(!L||L.link!==D.link)return 0;const fs=L.f.map(f=>({name:f.name,items:f.items.filter(a=>Cache.has('t:'+a[0])||Cache.has('p:'+a[0])||Cache.has('f:'+a[0])).map(a=>({id:a[0],name:a[1],sub:a[2],kind:a[3],size:a[4],node:null}))})).filter(f=>f.items.length);return fs.length?{fs,t:L.t,n:fs.reduce((s,f)=>s+f.items.length,0)}:0}
+async function startOffline(){const o=await offLib();if(!o)return toast('В кэше ничего нет: без сети открыть нечего');FOLDERS=o.fs;OFFLINE=1;rebuild();applyPersonal();go('home',null,'replace');toast('Без сети: доступно '+o.n+' сохранённых файлов')}
 const Cache={db:null,meta:{},
  async init(){try{this.meta=JSON.parse(localStorage.getItem('arena.cache')||'{}')}catch(e){this.meta={}}
   try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open('arena',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){this.db=null}},
@@ -467,6 +491,7 @@ const Cache={db:null,meta:{},
  get(k){if(!this.db||!this.meta[k])return Promise.resolve(null);return new Promise(res=>{try{const r=this.st('readonly').get(k);r.onsuccess=()=>{const b=r.result||null;if(b){this.meta[k].t=Date.now();this.sm()}else delete this.meta[k];res(b)};r.onerror=()=>res(null)}catch(e){res(null)}})},
  put(k,b){if(!this.db||!b)return;const cap=D.set.cacheMB*1048576;if(b.size>cap/3)return;try{this.st('readwrite').put(b,k);this.meta[k]={s:b.size,t:Date.now()};this.evict();this.sm()}catch(e){}},
  raw(k,v){if(!this.db)return;try{this.st('readwrite').put(v,k)}catch(e){}},
+ rawGet(k){if(!this.db)return Promise.resolve(null);return new Promise(res=>{try{const r=this.st('readonly').get(k);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)}catch(e){res(null)}})},
  evict(){const cap=D.set.cacheMB*1048576;let tot=this.size();if(tot<=cap)return;const ks=Object.keys(this.meta).sort((a,b)=>this.meta[a].t-this.meta[b].t);for(const k of ks){if(tot<=cap*.85)break;tot-=this.meta[k].s;delete this.meta[k];try{this.st('readwrite').delete(k)}catch(e){}}},
  size(){let t=0;for(const k in this.meta)t+=this.meta[k].s;return t},
  has(k){return!!this.meta[k]},
@@ -482,7 +507,9 @@ let quotaHit=0;
 function megaErr(e){const s=String(e&&(e.message||e));if(/quota|EOVERQUOTA|bandwidth|-17|509/i.test(s)){if(Date.now()-quotaHit>60000){quotaHit=Date.now();toast('MEGA: лимит трафика исчерпан. Работает то, что уже в кэше.')}}return e}
 function attr(node,t){return new Promise((res,rej)=>{try{const r=node.downloadAttribute(t,(e,b)=>e?rej(e):res(b));if(r&&r.then)r.then(res,rej)}catch(e){rej(e)}})}
 function rawDl(it,onP){if(it.demo)return demoBlob(it);return new Promise((res,rej)=>{try{const s=it.node.download({},(e,buf)=>e?rej(megaErr(e)):res(new Blob([buf],{type:mime(it.name)})));if(s&&s.on&&onP)s.on('progress',p=>{try{onP(p.bytesLoaded/(p.bytesTotal||it.size||1))}catch(e){}})}catch(e){rej(megaErr(e))}})}
+function offBlob(it,ks){return(async()=>{for(const k of ks){const b=await Cache.get(k+it.id);if(b)return b}return null})()}
 function prevUrl(it,t=0){const k=(t?'p:':'t:')+it.id;const u=TH.get(k);if(u)return Promise.resolve(u);
+ if(!it.node&&!it.demo)return once(k,()=>offBlob(it,t?['p:','t:','f:']:['t:','p:','f:']).then(b=>b?TH.set(k,b):null));
  return once(k,()=>LT(async()=>{let b=await Cache.get(k);if(!b){if(it.demo)b=await demoBlob(it);else{
    try{b=new Blob([await attr(it.node,t)],{type:'image/jpeg'})}catch(e){
     if(t===1){try{b=new Blob([await attr(it.node,0)],{type:'image/jpeg'})}catch(e2){}}
@@ -490,6 +517,7 @@ function prevUrl(it,t=0){const k=(t?'p:':'t:')+it.id;const u=TH.get(k);if(u)retu
     if(!b)return null}}
   Cache.put(k,b)}return TH.set(k,b)}))}
 function fullUrl(it,onP){const k='f:'+it.id;const u=FU.get(k);if(u)return Promise.resolve(u);
+ if(!it.node&&!it.demo)return once(k,()=>offBlob(it,['f:','p:','t:']).then(b=>{if(!b)throw new Error('Нет в кэше');return FU.set(k,b)}));
  return once(k,()=>LF(async()=>{let b=await Cache.get(k);if(!b){b=await rawDl(it,onP);Cache.put(k,b)}return FU.set(k,b)}))}
 function setPrev(el,it,t=1){if(!it){el.textContent='—';return}el.textContent='';el.style.backgroundImage='';
  prevUrl(it,t).then(u=>{if(u)el.style.backgroundImage=`url("${u}")`;else el.textContent=it.kind==='vid'?'▶':'…'},()=>{el.textContent='…'})}
@@ -787,11 +815,11 @@ function chooseMercyPhoto(k,slot,cb){const list=(PBY.get(k)?.items||[]).filter(i
 function ask(t,yes='Да',no='Отмена',extra=''){return new Promise(r=>{const m=modal(`<p>${esc(t)}</p>${extra}<div class="row"><button class="btn ghost" data-r="0">${esc(no)}</button><button class="btn pri" data-r="1">${esc(yes)}</button></div>`);m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{m.remove();r(b.dataset.r==='1')})})}
 const back=t=>`<header class="top"><button class="ic" data-back aria-label="Назад">←</button><h1 class="tt">${esc(t)}</h1><span class="ic" style="visibility:hidden"></span></header>`;
 function bind(){app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,b.dataset.arg||null));app.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>history.back());app.querySelectorAll('[data-panic]').forEach(b=>b.onclick=panic)}
-function markSeen(k){D.seen[k]=Date.now();if(PERSONS.length&&PERSONS.every(p=>D.seen[p.k]))ach('all')}
+function markSeen(k){D.seen[k]=Date.now();if(PERSONS.length&&!OFFLINE&&PERSONS.every(p=>D.seen[p.k]))ach('all')}
 function toggleLike(it){if(D.likes[it.id])delete D.likes[it.id];else{D.likes[it.id]=1;if(Object.keys(D.likes).length>=50)ach('col50')}save();return!!D.likes[it.id]}
 const likedItems=()=>Object.keys(D.likes).map(id=>BYID.get(id)).filter(Boolean);
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Скопировано');return}catch(e){}const m=modal(`<p>Выдели и скопируй:</p><textarea rows="10" readonly>${esc(t)}</textarea><button class="btn ghost" data-c>Закрыть</button>`);m.querySelector('[data-c]').onclick=()=>m.remove();m.querySelector('textarea').select()}
-const S={};let LB=null;S.lib=a=>S.rank(a);
+const S={};let LB=null;
 function uiRoot(){const r=document.documentElement.style;r.setProperty('--lift',Math.min(D.set.lift||0,220)+'px');document.body.classList.toggle('rh',D.set.hand==='right')}
 function go(name,arg=null,mode='push'){uiRoot();if(mode==='push')history.pushState({name,arg},'');else if(mode==='replace')history.replaceState({name,arg},'');app.innerHTML='';window.scrollTo(0,0);(S[name]||S.home)(arg)}
 addEventListener('popstate',e=>{
@@ -805,7 +833,8 @@ const linkOk=v=>/mega\.(nz|co\.nz)\/(folder\/|#F!)/.test(v)&&v.includes('#');
 S.setup=err=>{app.innerHTML=`<div class="wrap"><h1 class="logo">Арена</h1><p>Подключи папку MEGA, где лежат папки с никами.</p>
 <ol class="how"><li>В MEGA открой меню нужной папки → «Поделиться» → «Получить ссылку».</li><li>Ссылка должна быть целиком, с ключом после <b>#</b>: mega.nz/folder/…#…</li><li>Вставь её сюда. Она хранится только на этом устройстве.</li></ol>
 <input id="lk" inputmode="url" autocomplete="off" placeholder="https://mega.nz/folder/…#…" value="${esc(D.link==='demo'?'':D.link)}">
-<p class="err">${esc(err||'')}</p><button class="btn pri" id="ok">Подключить</button><button class="btn ghost" id="dm">Попробовать демо</button></div>`;
+<p class="err">${esc(err||'')}</p><button class="btn pri" id="ok">${err&&D.link&&D.link!=='demo'?'Попробовать снова':'Подключить'}</button><div id="offb"></div><button class="btn ghost" id="dm">Попробовать демо</button></div>`;
+ if(D.link&&D.link!=='demo')offLib().then(o=>{const el=$('#offb');if(o&&el){el.innerHTML=`<button class="btn ghost" id="offgo">Открыть без сети · ${o.n} сохранённых</button>`;$('#offgo').onclick=startOffline}});
  $('#ok').onclick=()=>{const v=$('#lk').value.trim();if(!linkOk(v))return void($('.err').textContent='Нужна полная ссылка на папку с ключом после #: mega.nz/folder/…#…');D.link=v;save();start()};
  $('#dm').onclick=()=>{D.link='demo';save();start()}};
 S.home=()=>{wkDecay();dhMigrate();dhSync(D.prevSess&&D.prevSess.pk);dhLetters();const l=lvl(),st=D.st,a=D.abs;
@@ -820,7 +849,7 @@ ${isFri()&&apKey()?`<button class="banner" data-go="prep" data-arg="${esc(apKey(
 <div class="grid2"><button class="tile" data-go="dossier"><b>Досье</b><small>Колесо, итоги, слабости</small></button><button class="tile" data-go="abs"><b>Воздержание</b><small>${a.on?'День '+absDay()+' · до '+fmtDay(a.target):'Не активно'}</small></button>
 <button class="tile" data-go="inbox"><b>Письма</b><small>${unread.length?unread.length+' новых':D.inbox.length+' шт.'}</small></button><button class="tile" data-go="tune"><b>Настройка игры</b><small>Пресеты и ползунки</small></button>
 <button class="tile" data-go="roulette"><b>Рулетка</b><small>Выбирает судьба</small></button><button class="tile" data-go="slots"><b>Слоты</b><small>Ставка краями</small></button>
-<button class="tile" data-go="duel"><b>Турнир</b><small>${st.duels} дуэлей</small></button><button class="tile" data-go="rank"><b>Модели</b><small>${PERSONS.length} · рейтинг</small></button>
+<button class="tile" data-go="duel"><b>Турнир</b><small>${st.duels} дуэлей</small></button><button class="tile" data-go="lib"><b>Библиотека</b><small>${PERSONS.length} моделей · поиск</small></button>
 <button class="tile" data-go="favs"><b>Избранное</b><small>${Object.keys(D.likes).length} шт.</small></button><button class="tile" data-go="cards"><b>Сценарии</b><small>${D.cards.length} шт.</small></button></div>
 <div class="stats"><div><b>${st.sessions}</b><small>сессий</small></div><div><b>${st.denied}</b><small>отказов</small></div><div><b>${st.edges}</b><small>краёв</small></div><div><b>${Math.round(st.minutes)}</b><small>минут</small></div></div>
 <h2>Ачивки · ${Object.keys(D.ach).length}/${ACH.length}</h2><div class="ach">${ACH.map(x=>`<div class="a ${D.ach[x[0]]?'on':''}"><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div>
@@ -859,8 +888,10 @@ function grid(el,list){let n=0;const io=new IntersectionObserver(es=>es.forEach(
 S.model=k=>{const m=PBY.get(k);if(!m)return go('home',null,'replace');markSeen(k);save();
  const subs=[...new Set(m.items.map(subOf))];let f=null;
  app.innerHTML=back(m.name)+`<div class="wrap mh">${chip(k)}<span>Рейтинг ${elo(k)}</span><span>${m.items.length} файлов</span>${m.folders.length>1?`<span>${m.folders.length} папки</span>`:''}</div>
-<div class="wrap row" style="margin-bottom:12px"><button class="btn ghost sm" data-go="char" data-arg="${esc(k)}">Персонаж</button><button class="btn ghost sm" id="hd" style="flex:.6">Скрыть</button><button class="btn pri sm" data-go="prep" data-arg="${esc(k)}">Сессия с ней</button></div>
+<div class="wrap row" style="margin-bottom:8px"><button class="btn ghost sm" data-go="char" data-arg="${esc(k)}">Персонаж</button><button class="btn ghost sm" id="hd" style="flex:.6">Скрыть</button><button class="btn ghost sm" id="mst" style="flex:.5" aria-label="В мои">${D.favM[k]?'★':'☆'}</button></div>
+<div class="wrap row" style="margin-bottom:12px"><button class="btn pri sm" id="mqs" style="flex:1">▶ Сразу</button><button class="btn ghost sm" data-go="prep" data-arg="${esc(k)}" style="flex:1">Настроить сессию</button></div>
 ${subs.length>1?`<div class="wrap chips"><button class="chip on" data-s="">Все</button>${subs.map((s,i)=>`<button class="chip" data-s="${i}">${esc(s||'корень')}</button>`).join('')}</div>`:''}<div class="gal" id="gal"></div>`;bind();
+ $('#mst').onclick=()=>{$('#mst').textContent=favStar(k)?'★':'☆'};$('#mqs').onclick=()=>quickModel(k);
  $('#hd').onclick=async()=>{if(await ask(`Скрыть «${m.name}»? Она пропадёт из сессий, рулетки, турнира и досье. Вернуть можно в Настройках → Скрытое.`,'Скрыть')){D.hideP[k]=m.name;save();rebuild();go('home',null,'replace')}};
  const draw=()=>grid($('#gal'),m.items.filter(i=>f===null||subOf(i)===f));
  app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{app.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');f=c.dataset.s===''?null:subs[+c.dataset.s];draw()});draw()};
@@ -1203,6 +1234,33 @@ function qsOpt(){const o=D.lastOpt;if(!o||!QSRC.includes(o.src))return null;if((
 function qsLabel(o){const who=o.pk?nameOf(o.pk):SRC[o.src]||'';return(o.turbo?'Турбо 5 мин':o.dur+' мин')+' · '+who}
 function thumbDock(){const o=qsOpt();return`<div class="thspace"></div><div class="thumb">${o?`<button class="btn pri qs" id="qs"><b>Ещё раз</b><small>${esc(qsLabel(o))}</small></button>`:''}<div class="row"><button class="btn ${o?'ghost':'pri'}" data-go="prep">Сессия</button><button class="btn ghost" data-go="lib">Библиотека</button></div></div>`}
 function thumbBind(){const b=$('#qs');if(b)b.onclick=()=>{const o=qsOpt();if(!o)return go('prep');if(!visPool().length)return toast('Нет моделей с фото');Tempo.init();startSession(o)}}
+const LQ={q:'',f:'all',s:'top'};
+function coverOf(m){const c=D.chars[m.k]||{};const cand=[c.ava,(c.mercy||{}).openId].map(id=>id&&BYID.get(id)).filter(x=>x&&x.kind==='img'&&x.m===m.k&&!vLocked(x.id));if(cand[0])return cand[0];const lk=m.imgs.find(i=>D.likes[i.id]&&!vLocked(i.id));return lk||m.imgs.find(i=>!vLocked(i.id))||null}
+function quickModel(k){if(!visPool().length)return toast('Нет моделей с фото');Tempo.init();startSession({src:'model',pk:k,dur:D.set.dur,mode:D.set.mode||'game',fc:D.set.fc||'mid',bet:false})}
+function favStar(k){D.favM[k]?delete D.favM[k]:D.favM[k]=Date.now();save();return!!D.favM[k]}
+S.lib=()=>{const lk={};for(const id in D.likes){const it=BYID.get(id);if(it)lk[it.m]=(lk[it.m]||0)+1}
+ const rec=PERSONS.filter(p=>D.seen[p.k]).sort((a,b)=>D.seen[b.k]-D.seen[a.k]).slice(0,8),nF=Object.keys(D.favM).filter(k=>PBY.has(k)).length,nL=Object.keys(D.likes).length;
+ const F=[['all','Все '+PERSONS.length],['fav','★ Мои '+nF],['new','Не открытые'],['vid','С видео']];
+ app.innerHTML=back('Библиотека')+`<div class="wrap lib">${OFFLINE?'<div class="desc" style="border-color:var(--gold)">Без сети: видно только сохранённое на телефоне.</div>':''}
+ <input id="lq" type="search" placeholder="Ник или папка" autocomplete="off" value="${esc(LQ.q)}">
+ <div class="chips" id="lf">${F.map(([v,t])=>`<button class="chip ${LQ.f===v?'on':''}" data-f="${v}">${t}</button>`).join('')}</div>
+ <div class="chips" id="ls">${[['top','По рейтингу'],['name','По имени'],['rec','Недавние'],['size','Больше файлов']].map(([v,t])=>`<button class="chip ${LQ.s===v?'on':''}" data-s="${v}">${t}</button>`).join('')}</div>
+ ${rec.length?`<div id="lcont"><h2>Продолжить</h2><div class="lrow">${rec.map(m=>`<button class="lmini" data-go="model" data-arg="${esc(m.k)}" data-c="${esc(m.k)}"><i></i><span>${esc(m.name)}</span></button>`).join('')}</div></div>`:''}
+ <div class="row" style="margin:14px 0 4px">${nL?`<button class="btn ghost sm" data-go="favs" style="flex:1">♥ Фото · ${nL}</button>`:''}${SUGG.length?`<button class="btn ghost sm" data-go="sugg" style="flex:1">Склеить: ${SUGG.length}</button>`:''}<button class="btn ghost sm" data-go="rank" style="flex:1">Рейтинг</button></div>
+ <div class="lgrid" id="lg"></div><div class="thspace" style="height:40px"></div></div>`;bind();
+ const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;io.unobserve(x.target);const m=PBY.get(x.target.dataset.c),it=m&&coverOf(m);if(it)prevUrl(it,0).then(u=>{if(u)x.target.querySelector('i').style.backgroundImage=`url("${u}")`},()=>{})}),{rootMargin:'300px'});
+ app.querySelectorAll('.lmini').forEach(b=>io.observe(b));
+ const draw=()=>{const q=LQ.q.trim().toLowerCase();let l=PERSONS.filter(m=>(!q||m.name.toLowerCase().includes(q)||m.folders.some(f=>f.toLowerCase().includes(q)))&&(LQ.f==='all'||LQ.f==='fav'&&D.favM[m.k]||LQ.f==='new'&&!D.seen[m.k]||LQ.f==='vid'&&m.items.some(i=>i.kind==='vid')));
+  const so={top:(a,b)=>(D.favM[b.k]?1:0)-(D.favM[a.k]?1:0)||elo(b.k)-elo(a.k),name:(a,b)=>a.name.localeCompare(b.name),rec:(a,b)=>(D.seen[b.k]||0)-(D.seen[a.k]||0),size:(a,b)=>b.items.length-a.items.length}[LQ.s];l.sort((a,b)=>so(a,b)||a.name.localeCompare(b.name));
+  const lc=$('#lcont');if(lc)lc.hidden=!!(q||LQ.f!=='all');
+  $('#lg').innerHTML=l.length?l.map(m=>`<div class="lcard" data-c="${esc(m.k)}"><button class="lcv" data-go="model" data-arg="${esc(m.k)}"><i></i><b>${esc(m.name)}</b><small>${m.imgs.length} фото${m.items.length-m.imgs.length?' · '+(m.items.length-m.imgs.length)+' видео':''}${lk[m.k]?' · ♥ '+lk[m.k]:''}</small></button><button class="lst ${D.favM[m.k]?'on':''}" data-k="${esc(m.k)}" aria-label="В мои">${D.favM[m.k]?'★':'☆'}</button><button class="lpl" data-k="${esc(m.k)}" aria-label="Сразу сессия">▶</button></div>`).join(''):`<p class="hint">${q?'Никого с таким ником.':LQ.f==='fav'?'Пока пусто. Отмечай звёздочкой тех, к кому возвращаешься.':LQ.f==='new'?'Все уже открыты.':'Пусто.'}</p>`;
+  bind();app.querySelectorAll('.lcard').forEach(b=>io.observe(b));
+  app.querySelectorAll('.lst').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const on=favStar(b.dataset.k);b.classList.toggle('on',on);b.textContent=on?'★':'☆'});
+  app.querySelectorAll('.lpl').forEach(b=>b.onclick=ev=>{ev.stopPropagation();quickModel(b.dataset.k)})};
+ let qt=0;$('#lq').oninput=e=>{LQ.q=e.target.value;clearTimeout(qt);qt=setTimeout(draw,150)};
+ app.querySelectorAll('#lf .chip').forEach(c=>c.onclick=()=>{LQ.f=c.dataset.f;app.querySelectorAll('#lf .chip').forEach(x=>x.classList.toggle('on',x===c));draw()});
+ app.querySelectorAll('#ls .chip').forEach(c=>c.onclick=()=>{LQ.s=c.dataset.s;app.querySelectorAll('#ls .chip').forEach(x=>x.classList.toggle('on',x===c));draw()});
+ draw()};
 /* ---- Залог 2.0 и сейф Даши (7.1) ---- */
 const DZL={peak:['Вот ты где. Не двигайся.','Ты уже мой. Чувствуешь?','Тихо. Ты на самом краю, я вижу.'],begPh:['Пожалуйста, Даша.','Я больше не могу.','Разреши мне. Прошу.'],begFail:['Не убедил. Ещё один край.','Это всё? Плохо просишь.','Отпустил? Значит, не так уж и хочешь.'],last:['Не смей.','Держи. Я считаю.'],lastFail:['Сорвался. Шанс сгорел.','Я сказала — держать.'],win:['Ладно. Можно. Десять секунд — сейчас.','Заслужил. Давай. Не тяни.'],loss:['Не сегодня.','Мимо, глупыш.','Нет. И мне это нравится.'],near:['Почти. Видел? Совсем чуть-чуть.','Ой. Буквально на волосок.'],bet:['Но ты же не уйдёшь вот так, правда?','Ещё разок? Ты всё равно уже согласен.','Отыграешься? Или сдашься, как обычно?'],take:['Я забрала то, от чего ты ломаешься быстрее всего.','Твои любимые теперь у меня. До утра без финала.'],hint:['Одна есть. Ещё одну — и, может быть, я передумаю.','Неплохо. Ещё одна в течение часа — и посмотрим.'],open:['Две подряд. Ладно. У тебя полчаса — приходи.','Заслужил шанс. Полчаса, потом передумаю.'],timeout:['Не дошёл. Залог сгорел.','Время вышло. Ты так и не дотянул.'],hot:['Твоё горячее у меня. Заслужи.','Нет. Это теперь моё.'],noFin:['Финиш? Только если я разрешу.','Руки. Я ещё не решила.'],vault:['Я взяла то, от чего ты ломаешься быстрее всего. Знаю тебя лучше тебя.','Смотри, сколько у меня твоего.'],peek:['Смотри внимательно. Следующий раз — дороже.','Нравится? Ещё секунда — и всё.'],emg0:['Уверен?','Так быстро сдаёшься?','Держи-держи. Сдавайся.','Я это запомню.'],emgAfter:['Сдался. Неделю я с тобой холодная.']};let DZWANT=0;
 const fmtLeft=ms=>{const h=Math.max(0,Math.ceil(ms/36e5));return h>=24?Math.floor(h/24)+' д '+(h%24)+' ч':h+' ч'};function dzCold(){return(D.dz.cold||0)>Date.now()}
@@ -2205,11 +2263,16 @@ function unpanic(){$('#panic').hidden=true;document.title='Арена'}
 
 /* ---- старт ---- */
 async function start(){if(!D.link){go('setup',null,'replace');return}
- app.innerHTML=`<div class="wrap" style="text-align:center"><div class="spin"></div><p>${D.link==='demo'?'Готовлю демо…':'Читаю папки в MEGA…'}</p></div>`;
- try{await Promise.race([loadLib().then(()=>{applyPersonal();persDaily()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('MEGA не ответила за 40 секунд. Проверь интернет и попробуй снова.')),40000))]);Cache.raw('meta:lastVisit',Date.now());if(D.tokDay!==today()){D.tok++;D.tokDay=today()}if(D.abs.on&&D.abs.kh&&D.abs.letterDay!==today()){D.abs.letterDay=today();addLetter(D.abs.kh,pick(LET.abs).replace('{a}',absDay()))}if(D.motd.day!==today()||!PBY.has(D.motd.k)){const pl=PERSONS.filter(p=>p.imgs.length);D.motd={day:today(),k:pl.length?wpick(pl).k:''}}save();absMissCheck();go('home',null,'replace')}catch(e){console.error(e);go('setup',String(e&&e.message||e),'replace')}}
+ app.innerHTML=`<div class="wrap ldw" style="text-align:center"><div class="spin"></div><p id="lds">${D.link==='demo'?'Готовлю демо…':navigator.onLine===false?'Сети нет. Пробую всё равно…':'Подключаюсь к MEGA…'}</p><small id="ldt" class="hint"></small><div id="ldo"></div></div>`;
+ const t0=Date.now(),ti=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000),el=$('#ldt');if(!el)return clearInterval(ti);el.textContent=s>3?s+' с · большие папки читаются до полуминуты':'';if(s===4&&$('#lds'))$('#lds').textContent='Читаю список папок…'},1000);
+ if(D.link!=='demo')offLib().then(o=>{if(o&&$('#ldo'))$('#ldo').innerHTML=`<button class="btn ghost" id="ldoff">Не ждать: открыть без сети (${o.n})</button>`;const b=$('#ldoff');if(b)b.onclick=()=>{clearInterval(ti);LDCANCEL=1;startOffline()}});
+ LDCANCEL=0;
+ try{await Promise.race([loadLib().then(()=>{applyPersonal();persDaily()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('MEGA не ответила за 40 секунд. Проверь интернет и попробуй снова.')),40000))]);clearInterval(ti);if(LDCANCEL)return;Cache.raw('meta:lastVisit',Date.now());if(D.tokDay!==today()){D.tok++;D.tokDay=today()}if(D.abs.on&&D.abs.kh&&D.abs.letterDay!==today()){D.abs.letterDay=today();addLetter(D.abs.kh,pick(LET.abs).replace('{a}',absDay()))}if(D.motd.day!==today()||!PBY.has(D.motd.k)){const pl=PERSONS.filter(p=>p.imgs.length);D.motd={day:today(),k:pl.length?wpick(pl).k:''}}save();absMissCheck();go('home',null,'replace')}catch(e){clearInterval(ti);if(LDCANCEL)return;console.error(e);go('setup',megaHuman(e),'replace')}}
+let LDCANCEL=0;
+function megaHuman(e){const s=String(e&&(e.message||e));if(navigator.onLine===false)return'Нет интернета. Можно открыть то, что уже сохранено на телефоне.';if(/quota|EOVERQUOTA|bandwidth|-17|509/i.test(s))return'MEGA: лимит трафика на сегодня исчерпан. Подожди или открой сохранённое.';if(/ENOENT|-9|not found|EBLOCKED|-16/i.test(s))return'MEGA не нашла папку: ссылку удалили или закрыли. Проверь ссылку.';if(/key|EKEY|-14|decrypt/i.test(s))return'Ключ в ссылке не подходит. Скопируй ссылку целиком, с частью после #.';if(/40 секунд|timeout|Failed to fetch|NetworkError|network/i.test(s))return'MEGA не отвечает. Проверь интернет и попробуй ещё раз.';return s}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(sess)setPause(true);save()}else{if(sess)lockScreen();Cache.raw('meta:lastVisit',Date.now())}});
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
-window.__arena={relayStart,get PH(){return PH},get SH(){return SH},almHit,almTick,get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine,weakStrike,vidShare,get PBY(){return PBY},makeGen};
+window.__arena={relayStart,Cache,get PH(){return PH},get SH(){return SH},almHit,almTick,get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine,weakStrike,vidShare,get PBY(){return PBY},makeGen};
 Cache.init().then(()=>{history.replaceState({name:'home'},'');start()});
 }
 </script>
