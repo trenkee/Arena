@@ -420,7 +420,7 @@ body.rh .thumb{left:auto;right:12px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='8.2',VERD='18 декабря';
+const LS='arena.v1';const VER='8.2.1',VERD='18 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1814,8 +1814,8 @@ function arOn(s){return D.set.arousal&&s&&!s.P&&!s.cal&&!s.zl&&!s.climax&&!s.fin
 function arEdge(s,dur){if(s.ar==null)return;const exp=calReady()?calExp(calProg(s))*1000:D.tm.n>=3?D.tm.s/D.tm.n:0;let d=12;if(exp&&s.lastRdt>0)d=10+clamp((1-s.lastRdt/exp)*40,-15,30);if(dur>=15)d+=5;s.ar=clamp(s.ar+d,0,100)}
 function arAdapt(s,p){if(!arOn(s)||p.arDone||p.say)return false;p.arDone=1;const a=s.ar,lo=s.t.bpmLo,hi=s.t.bpmHi;
  if(a>=70){p.bpm=Math.max(lo,Math.round((p.bpm||lo)*.75));if(s.el-(s.arStopT??-1e9)>120000&&Math.random()<.35){s.arStopT=s.el;s.plan.splice(s.i,0,{k:'stop',d:ri(8,12),ar:1});enterPhase();cmd(eventLine(curPk(),'arStop',()=>say('arStop')),'',true,'stop');s.ar=clamp(s.ar-10,0,100);return true}
-  if(s.el-(s.arSayT??-1e9)>90000&&Math.random()<.5){s.arSayT=s.el;s.arLine=eventLine(curPk(),'arHi',()=>say('arHi'))}}
- else if(a<=30&&s.el>60000){p.bpm=Math.min(hi,Math.round((p.bpm||lo)*1.15));if(s.el-(s.arSayT??-1e9)>90000&&Math.random()<.5){s.arSayT=s.el;s.arLine=eventLine(curPk(),'arLo',()=>say('arLo'));if(Math.random()<.3&&s.el-(s.lastWeak||-1e9)>90000){s.lastWeak=s.el;weakStrike()}}}
+  if(s.el-(s.arSayT??-1e9)>90000&&Math.random()<.5){s.arSayT=s.el;s.arLine=eventLine(curPk(),'arHi',()=>say('arHi'))}if(Math.random()<.3&&s.el-(s.lastWeak||-1e9)>150000&&weakStrike()){s.lastWeak=s.el;s.arSlide=1;s.t=Object.assign({},s.t,{slide:Math.max(3,Math.round(s.t.slide*.5))});setTimeout(()=>{if(sess===s&&s.arSlide){s.arSlide=0;s.t=Object.assign({},s.t,{slide:s.t.slide*2})}},20000)}}
+ else if(a<=30&&s.el>60000){p.bpm=Math.min(hi,Math.round((p.bpm||lo)*1.15));if(s.el-(s.arSayT??-1e9)>90000&&Math.random()<.5){s.arSayT=s.el;s.arLine=eventLine(curPk(),'arLo',()=>say('arLo'))}}
  return false}
 function chgDays(){return D.lastFin?Math.floor((Date.now()-D.lastFin)/864e5):0}
 function chgLvl(){if(!D.set.charge)return 0;return clamp(Math.round(D.chg.pts+Math.min(4,chgDays())),0,10)}
