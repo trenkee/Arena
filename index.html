@@ -375,7 +375,7 @@ body.rh .thumb{left:auto;right:12px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='7.9',VERD='18 декабря';
+const LS='arena.v1';const VER='7.9.1',VERD='18 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1691,10 +1691,11 @@ function recover(f,n){if(!f||!f.cover||!f.cl||f.full)return false;for(let i=0;i<
 function nav(d){const s=sess;if(!s)return false;if(d<0){if(s.hp>0){s.hp--;showFrame(s.hist[s.hp]);return true}return false}
  if(s.hp<s.hist.length-1){s.hp++;showFrame(s.hist[s.hp]);return true}
  s.q=s.q.filter(e=>!e.err);const i=s.q.findIndex(e=>e.url);if(i<0){fillQ();return false}showNew(s.q.splice(i,1)[0]);return true}
+const HISTMAX=(navigator.deviceMemory||4)<=4?10:20;
 function showNew(e,open){const s=sess;let f;
  if(e.it.kind==='vid')f={it:e.it,vid:true,url:e.url,shownAt:performance.now()};
  else{f={it:e.it,img:e.img,shownAt:performance.now(),full:0,done:false,edgeAsked:false};if((s.mode==='game'||s.mode==='almost')&&!open){Object.assign(f,makeCover(e.img));if(s.mode==='almost'){almInit(s,f);if(s.nextHalf){s.nextHalf=false;let g=0;while(f.cl/(f.mc*f.mr)<.5&&g++<200)eraseAt(f,rnd(.05,.95),rnd(.05,.95),.1)}}else if(s.nextHalf){s.nextHalf=false;f.rv=.5}else f.rv=0}}
- s.hist.push(f);if(s.hist.length>30)s.hist.shift();s.hp=s.hist.length-1;showFrame(f);const pline=eventLine(e.it.m,'onPhoto');if(pline)cmd(pline,'',true);
+ s.hist.push(f);while(s.hist.length>HISTMAX)s.hist.shift();s.hp=s.hist.length-1;showFrame(f);const pline=eventLine(e.it.m,'onPhoto');if(pline)cmd(pline,'',true);
  s.persons.add(e.it.m);s.lastPk=e.it.m;if(!s.opt.pk&&dayKey(D.seen[e.it.m]||0)!==today())markSeen(e.it.m);fillQ()}
 function showFrame(f){const s=sess,st=$('#stage'),cv=$('#cv');if(!st)return;s.waitT=0;$('#ld').classList.remove('on');st.querySelector('video')?.remove();s.focus=null;f.viewAt=performance.now();s.frame=f;
  if(f.vid){cv.style.display='none';const v=document.createElement('video');v.src=f.url;v.autoplay=true;v.playsInline=true;v.muted=!D.set.vsound;v.onerror=()=>nav(1);v.onclick=()=>{D.set.vsound=!D.set.vsound;v.muted=!D.set.vsound;save();toast(D.set.vsound?'Звук включён':'Звук выключен')};st.append(v);cmd('Награда','Смотри. Это за послушание. Тап по видео: звук.',true,'edge')}
