@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <title>Арена</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Jura:wght@500;700&family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#0f0b12;--card:#1b1420;--card2:#241a2b;--line:#33263b;--ink:#f6eff8;--mut:#b9aac2;--acc:#ff3d6e;--acc2:#ff8a3d;--gold:#ffc04d;--ok:#3ddc97;--hd:'Unbounded',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -298,6 +298,49 @@ small{color:var(--mut);font-size:13px}
 #vfb{position:fixed;inset:0;pointer-events:none;z-index:99;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,255,255,.4));opacity:0}@keyframes vfb{from{opacity:1}to{opacity:0}}
 .play.shk .stage{animation:shk .18s linear}@keyframes shk{25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
 .vbt{display:flex;gap:10px;align-items:center}.vbt .btn{margin:0;min-height:44px;width:auto;padding:8px 14px}
+
+/* ---- 7.4 · чёрное стекло + красный ---- */
+:root{--bg:#08080a;--card:#131216;--card2:#1c1a20;--line:#2b2830;--ink:#f4f1f3;--mut:#b8afb7;--acc:#e3263f;--acc2:#ff5b3a;--hd:'Jura','Unbounded',system-ui,sans-serif;--gl:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 45%,rgba(0,0,0,.18));--glb:rgba(255,255,255,.075);--lift:0px}
+html,body{background:var(--bg)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 45% at 0 0,rgba(227,38,63,.17),transparent 70%),radial-gradient(70% 40% at 100% 100%,rgba(130,12,34,.2),transparent 70%)}
+h1,h2,h3{font-weight:700;letter-spacing:.01em}
+h2{font-size:20px}
+.top{background:rgba(10,9,12,.96);border-bottom-color:var(--glb)}
+.card,.tile,.desc,.stats div,.ach .a,.mbox,.seg,.banner{background:var(--gl),var(--card);border:1px solid var(--glb)}
+.banner{border-left:3px solid var(--acc)}
+.tile{min-height:96px;padding:18px 16px}
+.tile b{font-size:18px}
+.hero{background:radial-gradient(120% 140% at 100% 0,rgba(255,91,58,.35),transparent 60%),linear-gradient(135deg,#e3263f,#6d0a1c);box-shadow:0 10px 30px rgba(227,38,63,.28);border:1px solid rgba(255,140,140,.25)}
+.btn{min-height:54px;border-radius:16px}
+.btn.pri{background:linear-gradient(180deg,#f0344c,#b5162d);box-shadow:0 6px 20px rgba(227,38,63,.3);border:1px solid rgba(255,120,130,.3)}
+.btn.ghost{background:var(--gl),var(--card);border:1px solid var(--glb)}
+.btn.sm{min-height:48px;padding:10px 16px}
+.btn.turbo{background:linear-gradient(135deg,#ff5b3a,#e3263f 60%,#9e1030);color:#fff}
+.seg button{min-height:48px}
+.seg button.on{background:linear-gradient(180deg,#f0344c,#b5162d)}
+.chip{min-height:44px;padding:10px 16px;background:var(--gl),var(--card);border-color:var(--glb)}
+.chip.on{background:linear-gradient(180deg,#f0344c,#b5162d);border-color:transparent}
+.rk{min-height:64px}
+.rk .e{color:#ff8d9b}
+.ic{min-width:48px;height:48px}
+.bdg{background:var(--gl),var(--card);border-color:var(--glb)}
+.bdg.r{border-color:var(--acc);color:#ff9aa8}
+.sw.on{background:var(--acc)}
+.logo{background:linear-gradient(135deg,#ff5b3a,#e3263f);-webkit-background-clip:text;background-clip:text}
+.ver{font-family:var(--hd)}
+/* зона большого пальца */
+.thumb{position:fixed;left:12px;bottom:calc(var(--lift) + 12px + env(safe-area-inset-bottom));z-index:8;width:min(64vw,250px);display:grid;gap:8px;padding:8px;border-radius:22px;background:rgba(12,11,14,.94);border:1px solid var(--glb);box-shadow:0 10px 30px #000c}
+body.rh .thumb{left:auto;right:12px}
+.thumb .btn{margin:0;min-height:54px;padding:8px 12px}
+.thumb .qs{min-height:62px;text-align:left;line-height:1.15}
+.thumb .qs b{display:block;font-family:var(--hd);font-size:18px}
+.thumb .qs small{display:block;opacity:.85;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb .row .btn{flex:1;font-size:14px}
+.thspace{height:calc(var(--lift) + 190px)}
+.gostick{position:sticky;bottom:calc(var(--lift) + 12px + env(safe-area-inset-bottom));z-index:4}
+.btns .sos2{background:rgba(60,10,16,.75)!important;border:1px solid rgba(255,90,110,.45)!important;font-size:13px;font-weight:800;color:#ffb3bd}
+.btns .fin,.btns .sos2{margin-top:10px}
+.play.side .btns .fin,.play.side .btns .sos2{margin-top:14px}
 </style>
 </head>
 <body>
@@ -306,7 +349,7 @@ small{color:var(--mut);font-size:13px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='7.3',VERD='18 декабря';
+const LS='arena.v1';const VER='7.4',VERD='18 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -748,8 +791,9 @@ function markSeen(k){D.seen[k]=Date.now();if(PERSONS.length&&PERSONS.every(p=>D.
 function toggleLike(it){if(D.likes[it.id])delete D.likes[it.id];else{D.likes[it.id]=1;if(Object.keys(D.likes).length>=50)ach('col50')}save();return!!D.likes[it.id]}
 const likedItems=()=>Object.keys(D.likes).map(id=>BYID.get(id)).filter(Boolean);
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Скопировано');return}catch(e){}const m=modal(`<p>Выдели и скопируй:</p><textarea rows="10" readonly>${esc(t)}</textarea><button class="btn ghost" data-c>Закрыть</button>`);m.querySelector('[data-c]').onclick=()=>m.remove();m.querySelector('textarea').select()}
-const S={};let LB=null;
-function go(name,arg=null,mode='push'){if(mode==='push')history.pushState({name,arg},'');else if(mode==='replace')history.replaceState({name,arg},'');app.innerHTML='';window.scrollTo(0,0);(S[name]||S.home)(arg)}
+const S={};let LB=null;S.lib=a=>S.rank(a);
+function uiRoot(){const r=document.documentElement.style;r.setProperty('--lift',Math.min(D.set.lift||0,220)+'px');document.body.classList.toggle('rh',D.set.hand==='right')}
+function go(name,arg=null,mode='push'){uiRoot();if(mode==='push')history.pushState({name,arg},'');else if(mode==='replace')history.replaceState({name,arg},'');app.innerHTML='';window.scrollTo(0,0);(S[name]||S.home)(arg)}
 addEventListener('popstate',e=>{
  if(LB){LB.close();return}
  if(!$('#panic').hidden){history.pushState(e.state,'');return}
@@ -780,7 +824,7 @@ ${isFri()&&apKey()?`<button class="banner" data-go="prep" data-arg="${esc(apKey(
 <button class="tile" data-go="favs"><b>Избранное</b><small>${Object.keys(D.likes).length} шт.</small></button><button class="tile" data-go="cards"><b>Сценарии</b><small>${D.cards.length} шт.</small></button></div>
 <div class="stats"><div><b>${st.sessions}</b><small>сессий</small></div><div><b>${st.denied}</b><small>отказов</small></div><div><b>${st.edges}</b><small>краёв</small></div><div><b>${Math.round(st.minutes)}</b><small>минут</small></div></div>
 <h2>Ачивки · ${Object.keys(D.ach).length}/${ACH.length}</h2><div class="ach">${ACH.map(x=>`<div class="a ${D.ach[x[0]]?'on':''}"><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div>
-<button class="btn ghost" data-go="settings" style="margin-top:20px">Настройки</button>${D.link==='demo'?'<p class="hint">Сейчас демо-режим. Подключить MEGA можно в настройках.</p>':''}${!AI.on()?'<p class="hint">Подключи ИИ в настройках, и модели заговорят живыми фразами.</p>':''}<div style="height:20px"></div></main>`;bind();const wb=$('#wish');if(wb)wb.onclick=pxWish;const vb=$('#vdgo');if(vb)vb.onclick=vdStart;const pc=$('#pcgo');if(pc)pc.onclick=pcResume;const rl=$('#rly');if(rl)rl.onclick=relayStart};
+<button class="btn ghost" data-go="settings" style="margin-top:20px">Настройки</button>${D.link==='demo'?'<p class="hint">Сейчас демо-режим. Подключить MEGA можно в настройках.</p>':''}${!AI.on()?'<p class="hint">Подключи ИИ в настройках, и модели заговорят живыми фразами.</p>':''}<div style="height:20px"></div></main>${thumbDock()}`;bind();thumbBind();const wb=$('#wish');if(wb)wb.onclick=pxWish;const vb=$('#vdgo');if(vb)vb.onclick=vdStart;const pc=$('#pcgo');if(pc)pc.onclick=pcResume;const rl=$('#rly');if(rl)rl.onclick=relayStart};
 
 /* ---- турнир (только фото) ---- */
 function pickA(pool){const s=[...pool].sort((a,b)=>(D.games[a.k]||0)-(D.games[b.k]||0));return pick(s.slice(0,Math.max(2,Math.ceil(s.length/4))))}
@@ -961,7 +1005,7 @@ S.prep=arg=>{const isFav=arg==='__favs';const opt={dur:D.set.dur,mode:D.set.mode
 ${D.debt?`<div class="desc" style="border:1px solid var(--acc)"><b>Долг: ${D.debt}.</b> Пока он есть, краски на ${Math.round(Math.min(.5,D.debt*.05)*100)}% меньше, она злее и реже разрешает финиш. В эту сессию вплетено ${Math.min(D.debt,6)} ${plural(Math.min(D.debt,6),'край','края','краёв')} в счёт долга. Ещё гасят долг: удержание края 20+ секунд (−1) и отказ в финале (−2).</div>`:''}
 ${vdNo()?`<div class="desc" style="border:1px solid var(--acc)">Вердикт дня: нет. Финала не будет ни в одной сессии до 9:00.</div>`:''}${D.abs.on?`<div class="desc" style="border:1px solid var(--gold)">Ты на замке. Финиш в этой сессии запрещён, что бы тебе ни обещали.</div>`:''}
 <h2>Фон</h2>${sw('voice','Голос: она говорит вслух')}${sw('visual','Индикатор темпа')}${sw('vibe','Вибрация в такт')}${sw('sound','Щелчки и сигналы')}${sw('vsound','Звук у видео')}
-<button class="btn pri big" id="go" style="margin-top:22px">Начать</button></div>`;bind();
+<button class="btn pri big gostick" id="go" style="margin-top:22px">Начать</button></div>`;bind();
  const srcUpd=()=>{app.querySelectorAll('#src button').forEach(b=>{b.classList.toggle('on',b.dataset.v===opt.src);if(b.dataset.v==='model')b.textContent=opt.pk?nameOf(opt.pk):'Выбрать'});$('#srcd').innerHTML=esc(SRCD[opt.src])+(opt.src==='favs'?` (${likedItems().length} шт.)`:'')+(opt.src==='model'&&opt.pk?' '+chip(opt.pk)+traits(opt.pk):'');$('#pxp').innerHTML=opt.src==='model'?pxPrep(opt)+dhPrep(opt.pk):'';const zm=$('#zmode');if(zm)zm.onclick=()=>{opt.zalog=!opt.zalog;zm.classList.toggle('on',opt.zalog)};const zv=$('#zvault');if(zv)zv.onclick=()=>go('vault');updFc();const sb=$('#sub');if(sb){const u=()=>sb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sub===(opt.sub||'')));sb.querySelectorAll('button').forEach(b=>b.onclick=()=>{opt.sub=b.dataset.sub;u()});u()}};
  app.querySelectorAll('#src button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='model')return pickModel(k=>{opt.pk=k;opt.src='model';opt.sub='';srcUpd()});opt.src=b.dataset.v;opt.sub='';srcUpd()});srcUpd();
  const seg=(id,get,set,f)=>{const el=$('#'+id);const upd=()=>{el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(get())));f&&f()};el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);upd()});upd()};
@@ -1154,6 +1198,11 @@ S.vibe=()=>{const V=D.vib,has=!!navigator.vibrate;
  app.querySelectorAll('.sw[data-ok]').forEach(b=>b.onclick=()=>{const k=b.dataset.ok;V.ok[k]=!V.ok[k];b.classList.toggle('on',!!V.ok[k]);calc()});
  $('#vpat').onclick=()=>{Tempo.init();const was=D.set.vibe;D.set.vibe=true;const seq=[[45,45,45],[240],[180,120,70]];let i=0;const nx=()=>{if(i>=seq.length){D.set.vibe=was;return}Tempo.vib(seq[i++]);setTimeout(nx,1300)};nx()};
  $('#vfbt').onclick=ev=>{V.fb=V.fb?0:1;ev.currentTarget.classList.toggle('on',!!V.fb);save()}};
+const QSRC=['mix','favs','model','story'];
+function qsOpt(){const o=D.lastOpt;if(!o||!QSRC.includes(o.src))return null;if((o.src==='model'||o.src==='story')&&o.pk&&!PBY.has(o.pk))return null;if(o.src==='model'&&!o.pk)return null;if(o.src==='favs'&&!likedItems().some(i=>i.kind==='img'))return null;return{src:o.src,pk:o.src==='story'?null:o.pk||null,dur:o.dur||D.set.dur,mode:o.mode||'game',fc:o.fc||'mid',bet:false,turbo:!!o.turbo}}
+function qsLabel(o){const who=o.pk?nameOf(o.pk):SRC[o.src]||'';return(o.turbo?'Турбо 5 мин':o.dur+' мин')+' · '+who}
+function thumbDock(){const o=qsOpt();return`<div class="thspace"></div><div class="thumb">${o?`<button class="btn pri qs" id="qs"><b>Ещё раз</b><small>${esc(qsLabel(o))}</small></button>`:''}<div class="row"><button class="btn ${o?'ghost':'pri'}" data-go="prep">Сессия</button><button class="btn ghost" data-go="lib">Библиотека</button></div></div>`}
+function thumbBind(){const b=$('#qs');if(b)b.onclick=()=>{const o=qsOpt();if(!o)return go('prep');if(!visPool().length)return toast('Нет моделей с фото');Tempo.init();startSession(o)}}
 /* ---- Залог 2.0 и сейф Даши (7.1) ---- */
 const DZL={peak:['Вот ты где. Не двигайся.','Ты уже мой. Чувствуешь?','Тихо. Ты на самом краю, я вижу.'],begPh:['Пожалуйста, Даша.','Я больше не могу.','Разреши мне. Прошу.'],begFail:['Не убедил. Ещё один край.','Это всё? Плохо просишь.','Отпустил? Значит, не так уж и хочешь.'],last:['Не смей.','Держи. Я считаю.'],lastFail:['Сорвался. Шанс сгорел.','Я сказала — держать.'],win:['Ладно. Можно. Десять секунд — сейчас.','Заслужил. Давай. Не тяни.'],loss:['Не сегодня.','Мимо, глупыш.','Нет. И мне это нравится.'],near:['Почти. Видел? Совсем чуть-чуть.','Ой. Буквально на волосок.'],bet:['Но ты же не уйдёшь вот так, правда?','Ещё разок? Ты всё равно уже согласен.','Отыграешься? Или сдашься, как обычно?'],take:['Я забрала то, от чего ты ломаешься быстрее всего.','Твои любимые теперь у меня. До утра без финала.'],hint:['Одна есть. Ещё одну — и, может быть, я передумаю.','Неплохо. Ещё одна в течение часа — и посмотрим.'],open:['Две подряд. Ладно. У тебя полчаса — приходи.','Заслужил шанс. Полчаса, потом передумаю.'],timeout:['Не дошёл. Залог сгорел.','Время вышло. Ты так и не дотянул.'],hot:['Твоё горячее у меня. Заслужи.','Нет. Это теперь моё.'],noFin:['Финиш? Только если я разрешу.','Руки. Я ещё не решила.'],vault:['Я взяла то, от чего ты ломаешься быстрее всего. Знаю тебя лучше тебя.','Смотри, сколько у меня твоего.'],peek:['Смотри внимательно. Следующий раз — дороже.','Нравится? Ещё секунда — и всё.'],emg0:['Уверен?','Так быстро сдаёшься?','Держи-держи. Сдавайся.','Я это запомню.'],emgAfter:['Сдался. Неделю я с тобой холодная.']};let DZWANT=0;
 const fmtLeft=ms=>{const h=Math.max(0,Math.ceil(ms/36e5));return h>=24?Math.floor(h/24)+' д '+(h%24)+' ч':h+' ч'};function dzCold(){return(D.dz.cold||0)>Date.now()}
@@ -1290,7 +1339,7 @@ function startSession(opt){if(opt.cal){opt.dur=opt.dur||12;opt.mode='free';opt.s
  sess={opt,t,dp,abs:D.abs.on||tease||vdNo(),mode:opt.mode||'game',plan:opt.sub==='night'?buildNight(T,t2):opt.sub==='evening'||opt.sub==='honest'?buildEvening(T,t2):P==='rival'&&!tease?buildBoard():story?buildStory(T,t2):buildPlan(T,t2,debt,tease),P,i:0,phT:0,el:0,edges:0,holds:0,holdMax:0,debtPaid:0,paint:Math.min(100,t.paintStart*c.ps*(1-dp)+(D.bonusPaint||0)),mood:Math.max(5,c.mood-(D.debt||0)*3),lie:0,lieT:60000,paused:false,lt:performance.now(),q:[],frame:null,hist:[],hp:-1,gen:g.img,vgen:g.vid,reward:0,respins:0,trick:null,tricks:[],events:[],extendNext:false,persons:new Set(),waitT:0,lastPk:k0,frames:0,wheel:false,begs:0,begT:-1e9,score:{},tok:0,ai:{},lastScratch:0,motd,focus:null,nextHalf:false,hold:null,restT:0,predDone:false,memSaid:false,ringGoSinceStop:0,ringStopAt:-1e9};
  if(P==='ring')sess.plan=ringPlan(sess.plan);
  if(ct==='domme'&&!tease&&!story)sess.plan.splice(1,0,{k:'edge',d:t.edgeTime,bpm:t.bpmHi,ritual:1});sess.lastAct=performance.now();sess.peekT=rnd(50,100)*1000;sess.flipT=rnd(50,90)*1000;sess.dealT=rnd(150,260)*1000;
- D.bonusPaint=0;plantTricks(sess,T);plantEvents(sess,T);if(P){sess.t=t2;pxInit(sess)}sess.dhK=opt.pk&&D.dh&&D.dh[opt.pk]>0&&opt.src!=='tease'?opt.pk:null;if(sess.dhK&&sess.P==='rival')sess.dhDice=60000;if(opt.relief||opt.resume){sess.relief=opt.relief?1:0;sess.abs=false;sess.tricks=[];sess.events=[];sess.mode='free';sess.climax=1;sess.finalStarted=true;const g=hotGen(opt.pk||null);if(g)sess.gen=()=>g();sess.plan=[{k:'climax',d:300,bpm:Math.round((t.bpmLo+t.bpmHi)/2),I:1}]}if(opt.zalog){sess.zl={m:25,st:'build',L:0,e:0,bets:0};sess.tricks=[];sess.events=[];sess.abs=false;dzFlashLoop(sess)}if(opt.cal){sess.cal=1;sess.abs=false;sess.tricks=[];sess.events=[];sess.dhK=null;sess.mode='free';sess.plan=calPlan(T)}if(opt.vd){sess.tricks=sess.tricks.filter(x=>x.k!=='fakeFin'&&x.k!=='fakeEnd');const hg=hotGen(opt.vd==='pick'?opt.pk:null),og=sess.gen,w=opt.vd==='pick'?.7:.4;if(hg)sess.gen=p=>Math.random()<w?hg():og(p)}if(opt.turbo){sess.tricks=[];sess.events=[];const hg=hotGen(opt.pk||null),og=sess.gen;if(hg)sess.gen=p=>Math.random()<.55?hg():og(p)}if(opt.sub==='night'){sess.mode='free'}if(opt.pk)markSeen(opt.pk);save();
+ D.bonusPaint=0;plantTricks(sess,T);plantEvents(sess,T);if(P){sess.t=t2;pxInit(sess)}sess.dhK=opt.pk&&D.dh&&D.dh[opt.pk]>0&&opt.src!=='tease'?opt.pk:null;if(sess.dhK&&sess.P==='rival')sess.dhDice=60000;if(opt.relief||opt.resume){sess.relief=opt.relief?1:0;sess.abs=false;sess.tricks=[];sess.events=[];sess.mode='free';sess.climax=1;sess.finalStarted=true;const g=hotGen(opt.pk||null);if(g)sess.gen=()=>g();sess.plan=[{k:'climax',d:300,bpm:Math.round((t.bpmLo+t.bpmHi)/2),I:1}]}if(opt.zalog){sess.zl={m:25,st:'build',L:0,e:0,bets:0};sess.tricks=[];sess.events=[];sess.abs=false;dzFlashLoop(sess)}if(opt.cal){sess.cal=1;sess.abs=false;sess.tricks=[];sess.events=[];sess.dhK=null;sess.mode='free';sess.plan=calPlan(T)}if(opt.vd){sess.tricks=sess.tricks.filter(x=>x.k!=='fakeFin'&&x.k!=='fakeEnd');const hg=hotGen(opt.vd==='pick'?opt.pk:null),og=sess.gen,w=opt.vd==='pick'?.7:.4;if(hg)sess.gen=p=>Math.random()<w?hg():og(p)}if(opt.turbo){sess.tricks=[];sess.events=[];const hg=hotGen(opt.pk||null),og=sess.gen;if(hg)sess.gen=p=>Math.random()<.55?hg():og(p)}if(opt.sub==='night'){sess.mode='free'}if(opt.pk)markSeen(opt.pk);if(!opt.cal&&!opt.zalog&&!opt.relief&&!opt.resume&&!opt.vd&&QSRC.includes(opt.src))D.lastOpt={src:opt.src,pk:opt.pk||null,dur:opt.dur,mode:opt.mode,fc:opt.fc,turbo:!!opt.turbo};save();
  if(AI.on()){const ks=opt.pa?[opt.pa,opt.pb]:k0?[k0]:[];const me=sess;ks.forEach(k=>aiSession(k).then(l=>{if(me===sess&&l)sess.ai[k]=l}).catch(e=>console.warn('AI',e)))}
  go('play');if(opt.soft)toast('Тело просило передышки: сессия на четверть короче');if(opt.pk&&vidShare(PBY.get(opt.pk))&&!opt.dhNote)toast('У '+nameOf(opt.pk)+' мало фото: чаще будут видео');if(sess&&sess.dhK)toast('Отработка долга у '+nameOf(sess.dhK)+': края гасят вдвое')}
 S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
@@ -1300,8 +1349,8 @@ S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');
 <div class="quote" id="qt" hidden></div><div class="fake" id="fake" hidden></div><div class="mercyScene" id="mercyScene" hidden><img id="mercyImage" alt=""><div class="mercyWords" id="mercyWords"></div><div class="mercyCount" id="mercyCount"></div></div><div class="wov" id="wov" hidden></div><div class="winb" id="winb" hidden></div><button class="unc" id="unc" hidden>не считать</button>
 <div class="hud t"><button class="ic" id="px" aria-label="Выйти">←</button><div class="tm"><b id="clk">0:00</b><div class="pbar"><i id="pb"></i></div></div><button class="ic" id="sos" aria-label="Дискомфорт" style="font-size:12px;font-weight:800">SOS</button></div>
 <div class="dock"><div class="info"><div class="sbar"><span class="pill" id="mood"></span><span class="pill" id="ops"></span><span class="pill" id="sp" hidden></span></div><div class="cap" id="cap"></div></div>
-<div class="ctl"><button class="holdb" id="hb"><b>КРАЙ</b><small>держи</small></button><div class="btns"><button class="ic" id="hot" aria-label="Показать горячее фото" title="Показать горячее">${vCount()?'🔒':'🔥'}</button><button class="ic" id="pv" aria-label="Назад">‹</button><button class="ic" id="nx" aria-label="Вперёд">›</button><button class="ic" id="lk" aria-label="Лайк">♡</button><button class="ic beg" id="bg">Молю</button><button class="ic fin" id="fin">Финиш</button><button class="ic" id="pp" aria-label="Пауза">⏸</button></div></div></div></div>`;bind();
- $('#px').onclick=()=>history.back();$('#sos').onclick=sosPress;$('#pp').onclick=()=>setPause(!s.paused);
+<div class="ctl"><button class="holdb" id="hb"><b>КРАЙ</b><small>держи</small></button><div class="btns"><button class="ic" id="pv" aria-label="Назад">‹</button><button class="ic" id="nx" aria-label="Вперёд">›</button><button class="ic" id="hot" aria-label="Показать горячее фото" title="Показать горячее">${vCount()?'🔒':'🔥'}</button><button class="ic" id="lk" aria-label="Лайк">♡</button><button class="ic beg" id="bg">Молю</button><button class="ic" id="pp" aria-label="Пауза">⏸</button><button class="ic fin" id="fin">Финиш</button><button class="ic sos2" id="sos2" aria-label="Дискомфорт">SOS</button></div></div></div></div>`;bind();
+ $('#px').onclick=()=>history.back();$('#sos').onclick=sosPress;$('#sos2').onclick=sosPress;$('#pp').onclick=()=>setPause(!s.paused);
  $('#hot').onclick=()=>{if(s.hold||s.wheel||s.trick)return;if(vCount()&&dzKey()){cmd(dzLine('zHot',DZL.hot),'У Даши: '+vCount()+' фото',true,'stop');return} if(weakStrike()){s.lastWeak=s.el;cmd('Нашла твоё горячее фото','Смотри внимательнее',true)}else toast('Пока нет подходящего фото')};
  $('#lk').onclick=()=>{if(!s.frame)return;const on=toggleLike(s.frame.it);$('#lk').textContent=on?'♥':'♡';s.lastAct=performance.now();if(pxLike(s,on)){}else if(on&&curCh()==='flirt'){addPaint(10);moodAdd(5);cmd(say('noticeLike'),'+10% краски: она любит комплименты',true)}else if(on&&Math.random()<.4)cmd(say('noticeLike'),'',true)};
  $('#nx').onclick=()=>{s.lastAct=performance.now();if(s.P&&s.hp===s.hist.length-1&&s.frame)pxSkip(s);if(curCh()==='kind'&&s.hp===s.hist.length-1){moodAdd(-8);cmd(say('jealous'),'Она ревнует',true)}else if(s.mode==='game'&&s.frame&&!s.frame.full&&!s.frame.vid&&s.hp===s.hist.length-1){moodAdd(-2);if(Math.random()<.25)cmd(say('noticeSkip'),'',true)}if(!nav(1))toast('Следующее ещё грузится…')};
