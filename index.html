@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <title>Арена</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jura:wght@500;700&family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#0f0b12;--card:#1b1420;--card2:#241a2b;--line:#33263b;--ink:#f6eff8;--mut:#b9aac2;--acc:#e3263f;--acc2:#ff5b3a;--gold:#ffc04d;--ok:#3ddc97;--hd:'Unbounded',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -299,46 +299,80 @@ small{color:var(--mut);font-size:13px}
 .play.shk .stage{animation:shk .18s linear}@keyframes shk{25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
 .vbt{display:flex;gap:10px;align-items:center}.vbt .btn{margin:0;min-height:44px;width:auto;padding:8px 14px}
 
-/* ---- 7.4 · чёрное стекло + красный ---- */
-:root{--bg:#08080a;--card:#131216;--card2:#1c1a20;--line:#2b2830;--ink:#f4f1f3;--mut:#b8afb7;--acc:#e3263f;--acc2:#ff5b3a;--hd:'Jura','Unbounded',system-ui,sans-serif;--gl:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 45%,rgba(0,0,0,.18));--glb:rgba(255,255,255,.075);--lift:0px}
-html,body{background:var(--bg)}
-body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 45% at 0 0,rgba(227,38,63,.17),transparent 70%),radial-gradient(70% 40% at 100% 100%,rgba(130,12,34,.2),transparent 70%)}
-h1,h2,h3{font-weight:700;letter-spacing:.01em}
-h2{font-size:20px}
-.top{background:rgba(10,9,12,.96);border-bottom-color:var(--glb)}
-.card,.tile,.desc,.stats div,.ach .a,.mbox,.seg,.banner{background:var(--gl),var(--card);border:1px solid var(--glb)}
+/* ---- 7.11 · стиль A «Чёрное стекло» (макет) на всё приложение ---- */
+:root{--bg:#0a0710;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.075);--line:rgba(199,125,255,.16);--ink:#f4ecfa;--mut:#a99bb8;--acc:#9b30ff;--acc2:#c77dff;--hot:#ff2fa0;--gold:#ffc04d;--ok:#3ddc97;--hd:'Unbounded',system-ui,sans-serif;--her:'Cormorant Garamond',Georgia,serif;--glb:rgba(199,125,255,.16);--gsh:inset 0 1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.35);--vpri:linear-gradient(180deg,#a945ff,#7a1fd6);--lift:0px}
+html,body{background:#0a0710;color:var(--ink)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 70% at 50% -10%,#2a1240 0%,#0a0710 55%,#050307 100%)}
+h1,h2,h3{font-family:var(--hd);font-weight:700;letter-spacing:.01em}
+h2{font-size:17px}
+input,select,textarea{background:rgba(255,255,255,.05);border:1px solid var(--glb);color:var(--ink);border-radius:14px}
+.top{background:rgba(12,8,18,.96);border-bottom:1px solid var(--glb)}
+.top .ic,.ic{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px}
+.card,.tile,.desc,.stats div,.ach .a,.seg,.banner,.kv div,.mbox,.rk,.letter{background:rgba(255,255,255,.045);border:1px solid var(--glb);border-radius:20px;box-shadow:var(--gsh)}
+.rk{border-radius:16px;margin-bottom:6px}
+.mbox{background:#140d1d}
 .banner{border-left:3px solid var(--acc)}
 .tile{min-height:96px;padding:18px 16px}
-.tile b{font-size:18px}
-.hero{background:radial-gradient(120% 140% at 100% 0,rgba(255,91,58,.35),transparent 60%),linear-gradient(135deg,#e3263f,#6d0a1c);box-shadow:0 10px 30px rgba(227,38,63,.28);border:1px solid rgba(255,140,140,.25)}
-.btn{min-height:54px;border-radius:16px}
-.btn.pri{background:linear-gradient(180deg,#f0344c,#b5162d);box-shadow:0 6px 20px rgba(227,38,63,.3);border:1px solid rgba(255,120,130,.3)}
-.btn.ghost{background:var(--gl),var(--card);border:1px solid var(--glb)}
+.tile b,.banner b{font-family:var(--hd);font-size:15px}
+.hero{background:radial-gradient(120% 140% at 100% 0,rgba(255,47,160,.35),transparent 60%),var(--vpri);box-shadow:0 10px 30px rgba(155,48,255,.4),inset 0 1px 0 rgba(255,255,255,.25);border:0}
+.btn{min-height:54px;border-radius:18px;font-family:var(--hd);font-weight:700;font-size:14px;letter-spacing:.02em}
+.btn.pri{background:var(--vpri);color:#fff;box-shadow:0 8px 28px rgba(155,48,255,.45),inset 0 1px 0 rgba(255,255,255,.25);border:0}
+.btn.ghost{background:rgba(255,255,255,.05);border:1px solid rgba(199,125,255,.2);color:#d9c6ec}
 .btn.sm{min-height:48px;padding:10px 16px}
-.btn.turbo{background:linear-gradient(135deg,#ff5b3a,#e3263f 60%,#9e1030);color:#fff}
-.seg button{min-height:48px}
-.seg button.on{background:linear-gradient(180deg,#f0344c,#b5162d)}
-.chip{min-height:44px;padding:10px 16px;background:var(--gl),var(--card);border-color:var(--glb)}
-.chip.on{background:linear-gradient(180deg,#f0344c,#b5162d);border-color:transparent}
-.rk{min-height:64px}
-.rk .e{color:#ff8d9b}
-.ic{min-width:48px;height:48px}
-.bdg{background:var(--gl),var(--card);border-color:var(--glb)}
-.bdg.r{border-color:var(--acc);color:#ff9aa8}
-.sw.on{background:var(--acc)}
-.logo{background:linear-gradient(135deg,#ff5b3a,#e3263f);-webkit-background-clip:text;background-clip:text}
-.ver{font-family:var(--hd)}
+.btn.turbo{background:linear-gradient(135deg,#ff2fa0,#9b30ff);color:#fff;border:0;box-shadow:0 8px 28px rgba(255,47,160,.35)}
+.seg{padding:5px}
+.seg button{min-height:48px;border-radius:14px;color:#d9c6ec}
+.seg button.on{background:var(--vpri);color:#fff;box-shadow:0 4px 16px rgba(155,48,255,.45)}
+.chip{min-height:44px;padding:10px 16px;background:rgba(155,48,255,.12);border:1px solid rgba(155,48,255,.3);color:#dcb8ff}
+.chip.on{background:var(--vpri);border-color:transparent;color:#fff}
+.bdg{background:rgba(155,48,255,.14);border:1px solid rgba(155,48,255,.3);color:#dcb8ff}
+.bdg.r{background:rgba(255,47,160,.12);border-color:rgba(255,47,160,.4);color:#ffb3dc}
+.bdg.g{border-color:var(--gold);color:var(--gold);background:rgba(255,192,77,.08)}
+.sw{background:rgba(255,255,255,.1)}
+.sw.on{background:var(--vpri);box-shadow:0 0 12px rgba(155,48,255,.55)}
+.rk .e{color:#c77dff}
+.bar i,.pbar i{background:linear-gradient(90deg,#7a1fd6,#b45cff)}
+.logo{background:linear-gradient(135deg,#ff2fa0,#9b30ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.persona,.her,.dzmsg{font-family:var(--her);font-style:italic;font-weight:600}
+.persona{font-size:1.18em;color:#efe0ff}
+.toast{background:#1a1024;border:1px solid var(--glb);box-shadow:var(--gsh)}
+.ach .a.on{border-color:var(--gold);background:linear-gradient(135deg,rgba(255,192,77,.12),rgba(255,255,255,.04))}
+input[type=range]{accent-color:#9b30ff}
+/* сессия в стиле A */
+.play::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse 75% 60% at 50% 45%,transparent 55%,rgba(5,2,8,.82) 100%)}
+.cmd{text-shadow:0 2px 14px #000,0 0 4px #000}
+.cmd b{font-family:var(--her);font-style:italic;font-weight:600;font-size:clamp(26px,7.4vw,38px);line-height:1.12;color:#f6eaff}
+.cmd.k-card b{font-family:var(--her);font-weight:600;font-size:clamp(22px,6vw,30px);color:#f3e6ff}
+.cmd.k-fin b{color:#9dffd0;font-size:clamp(28px,8vw,42px)}
+.cmd.k-edge b{color:#ffd77a}
+.play.stop .cmd b{color:#ff8fd0}
+.cmd small{font-family:'Manrope',sans-serif;font-style:normal}
+.hud .ic{background:rgba(12,6,18,.55);border:1px solid rgba(199,125,255,.22);border-radius:14px}
+.btns .ic{background:rgba(12,6,18,.6);border:1px solid rgba(199,125,255,.2);border-radius:14px}
+.play.side .btns .ic{background:rgba(12,6,18,.6)}
+.holdb,.play.side .holdb{background:radial-gradient(circle at 35% 30%,rgba(199,125,255,.28),rgba(20,8,30,.75));border:2px solid rgba(199,125,255,.5);box-shadow:0 0 22px rgba(155,48,255,.35)}
+.holdb b{font-family:var(--hd)}
+.holdb.hot,.play.side .holdb.hot{background:var(--vpri);border-color:#c77dff;color:#fff;box-shadow:0 0 30px rgba(155,48,255,.8)}
+.holdb.hot small{color:#f0e0ff}
+.holdb.on,.play.side .holdb.on{background:radial-gradient(circle,#ff2fa0,#8a0f5a);border-color:#ff7fc8;color:#fff;box-shadow:0 0 34px rgba(255,47,160,.75)}
+.pill{background:rgba(12,6,18,.7);border:1px solid rgba(199,125,255,.25)}
+.pulse{border-color:#c77dff}
+.wov{background:rgba(8,4,14,.94)}
+.wodds{font-family:var(--hd)}
+.res-big h1{background:linear-gradient(135deg,#ff2fa0,#c77dff);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+
 /* зона большого пальца */
-.thumb{position:fixed;left:12px;bottom:calc(var(--lift) + 12px + env(safe-area-inset-bottom));z-index:8;width:min(64vw,250px);display:grid;gap:8px;padding:8px;border-radius:22px;background:rgba(12,11,14,.94);border:1px solid var(--glb);box-shadow:0 10px 30px #000c}
+.thumb{position:fixed;left:12px;bottom:calc(var(--lift) + 12px + env(safe-area-inset-bottom));z-index:8;width:min(76vw,290px);display:grid;gap:8px;padding:8px;border-radius:24px;background:#140c1e;border:1px solid rgba(199,125,255,.28);box-shadow:0 12px 34px #000c,0 0 24px rgba(155,48,255,.18),inset 0 1px 0 rgba(255,255,255,.06)}
 body.rh .thumb{left:auto;right:12px}
 .thumb .btn{margin:0;min-height:54px;padding:8px 12px}
 .thumb .qs{min-height:62px;text-align:left;line-height:1.15}
 .thumb .qs b{display:block;font-family:var(--hd);font-size:18px}
 .thumb .qs small{display:block;opacity:.85;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.thumb .row .btn{flex:1;font-size:14px}
+.thumb .row .btn{flex:1;font-size:12.5px;padding:8px 6px;white-space:nowrap}
+.thumb .btn.ghost{background:#1e1429}
 .thspace{height:calc(var(--lift) + 190px)}
 .gostick{position:sticky;bottom:calc(var(--lift) + 12px + env(safe-area-inset-bottom));z-index:4}
-.btns .sos2{background:rgba(60,10,16,.75)!important;border:1px solid rgba(255,90,110,.45)!important;font-size:13px;font-weight:800;color:#ffb3bd}
+.btns .sos2{background:rgba(40,8,30,.75)!important;border:1px solid rgba(255,47,160,.45)!important;font-size:13px;font-weight:800;color:#ffb3dc}
 .btns .fin,.btns .sos2{margin-top:10px}
 .play.side .btns .fin,.play.side .btns .sos2{margin-top:14px}
 
@@ -359,7 +393,7 @@ body.rh .thumb{left:auto;right:12px}
 .lcv b,.lcv small{z-index:1}
 .lst{position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);font-size:22px;color:#fff;z-index:2}
 .lst.on{color:var(--gold)}
-.lpl{position:absolute;right:6px;bottom:6px;width:48px;height:48px;border-radius:50%;background:linear-gradient(180deg,#f0344c,#b5162d);font-size:18px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.lpl{position:absolute;right:6px;bottom:6px;width:48px;height:48px;border-radius:50%;background:linear-gradient(180deg,#a945ff,#7a1fd6);font-size:18px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.6)}
 .ldw #ldo{margin-top:20px}
 
 .tlc svg.tl{display:block;width:100%;height:66px;margin:8px 0 6px;border-radius:8px;background:#0c0b0e}
@@ -377,7 +411,7 @@ body.rh .thumb{left:auto;right:12px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='7.10',VERD='18 декабря';
+const LS='arena.v1';const VER='8.0',VERD='18 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1753,11 +1787,11 @@ function calmSkip(s,p){if(!D.set.calm||p.k!=='go'||p.say||p.task)return false;co
 function reactLine(s){if(!D.set.react||s.zl||s.cal||!(s.lastRdt>0)||s.el-(s.reactT??-1e9)<240000||Math.random()>=.5)return'';const exp=calReady()?calExp(calProg(s))*1000:D.tm.n>=3?D.tm.s/D.tm.n:0;if(!exp)return'';const r=s.lastRdt/exp,k=r<.6?'fastEdge':r>1.6?'slowEdge':'';if(!k)return'';s.reactT=s.el;return eventLine(curPk(),k,()=>say(k))}
 function tlCard(r){const T=Math.max(1,r.el||r.min*6e4),tl=r.tl||[];if(T<60000||tl.length<2)return'';let h='';
  for(let i=0;i<tl.length;i++){const[t,k,b]=tl[i],t2=i+1<tl.length?tl[i+1][0]:T;if(t2<=t||k==='wheel')continue;const x=t/T*1000,w=Math.max(1.5,(t2-t)/T*1000);let y,ht,c;
-  if(k==='stop'||k==='deny'||k==='chap'){ht=6;c='#3a3440'}else if(k==='edge'||k==='trap'){ht=58;c='#ffc04d'}else if(k==='fin'||k==='climax'){ht=58;c='#3ddc97'}else{const q=clamp((b-50)/170,0,1);ht=14+q*40;c=`rgb(${Math.round(110+q*145)},${Math.round(26+q*32)},${Math.round(40+q*42)})`}
+  if(k==='stop'||k==='deny'||k==='chap'){ht=6;c='#3a3440'}else if(k==='edge'||k==='trap'){ht=58;c='#ffc04d'}else if(k==='fin'||k==='climax'){ht=58;c='#ff2fa0'}else{const q=clamp((b-50)/170,0,1);ht=14+q*40;c=`rgb(${Math.round(70+q*95)},${Math.round(30+q*18)},${Math.round(120+q*135)})`}
   y=66-ht;h+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${ht.toFixed(1)}" fill="${c}"/>`}
  for(const[t,d]of r.th||[])h+=`<rect x="${(t/T*1000-6).toFixed(1)}" y="0" width="12" height="${Math.min(66,8+d*1.2).toFixed(1)}" rx="3" fill="#fff" opacity=".85"/>`;
  const st=D.st,n=st.sessions||0;let cmp='';if(n>=4){const am=st.minutes/n,ae=st.edges/n,dm=r.min-am,out=[];if(Math.abs(dm)>=2)out.push(dm>0?`дольше обычного на ${Math.round(dm)} мин`:`короче обычного на ${Math.round(-dm)} мин`);if(Math.abs(r.edges-ae)>=1)out.push(r.edges>ae?`краёв больше среднего (${r.edges} против ${ae.toFixed(1)})`:`краёв меньше среднего (${r.edges} против ${ae.toFixed(1)})`);if(r.holdMax>=10&&r.holdMax>=(st.holdBest||0))out.push('рекорд удержания');cmp=out.length?out.join(' · '):'всё как обычно'}
- return`<div class="card tlc"><small>Как шла сессия</small><svg viewBox="0 0 1000 66" preserveAspectRatio="none" class="tl">${h}</svg><div class="tll"><span><i style="background:#c43650"></i>темп</span><span><i style="background:#3a3440"></i>стоп</span><span><i style="background:#ffc04d"></i>край</span><span><i style="background:#fff"></i>ты держал</span></div>${cmp?`<small>${cmp[0].toUpperCase()+cmp.slice(1)}.</small>`:''}</div>`}
+ return`<div class="card tlc"><small>Как шла сессия</small><svg viewBox="0 0 1000 66" preserveAspectRatio="none" class="tl">${h}</svg><div class="tll"><span><i style="background:#9b30ff"></i>темп</span><span><i style="background:#3a3440"></i>стоп</span><span><i style="background:#ff2fa0"></i>финал</span><span><i style="background:#ffc04d"></i>край</span><span><i style="background:#fff"></i>ты держал</span></div>${cmp?`<small>${cmp[0].toUpperCase()+cmp.slice(1)}.</small>`:''}</div>`}
 function softResume(s){if(!D.set.softBack||sess!==s||s.P||s.wheel||s.hold||s.trick||s.zl||s.cal||s.climax||s.finalStarted)return;if(performance.now()-(s.pauseAt||1e15)<30000)return;const p=phase();if(!['go','edge'].includes(p.k))return;s.plan.splice(s.i,0,{k:'go',d:20,bpm:s.t.bpmLo,I:0,say:'backSoft'});s.phT=0;enterPhase()}
 function recCheck(s,dur){if(!D.set.recs||dur<10||s.cal)return'';const prev=D.st.holdBest||0;if(dur<=prev)return'';D.st.holdBest=Math.round(dur);if(prev<10||s.recSaid)return'';s.recSaid=1;toast('Рекорд удержания: '+Math.round(dur)+' с');return'Новый рекорд удержания: '+Math.round(dur)+' с (было '+prev+')'}
 function resumeTempo(){const s=sess;if(!s)return;const p=phase();Tempo.set(['stop','deny','chap'].includes(p.k)?0:(p.bpm||(p.k==='trap'?s.t.bpmHi:s.t.bpmLo)))}
@@ -1816,16 +1850,16 @@ function showWheel(){const s=sess;s.finalStarted=true;$('#fin').classList.remove
  s.wheel=true;Tempo.set(0);if(s.opt.src==='battle'){const a=s.opt.pa,b=s.opt.pb;s.wheelPk=(s.score[a]||0)>=(s.score[b]||0)?a:b}
  const ch=finChance(s),P=ch.p/100,A=P*Math.PI*2;s.chance=ch.p;const ov=$('#wov');ov.hidden=false;const wl=say('wheel');speak(wl);
  const sg=(a0,a1,col)=>a1-a0>=Math.PI*2-1e-3?`<circle r="104" fill="${col}"/>`:a1-a0<1e-3?'':`<path d="${arc(0,0,0,104,a0,a1)}" fill="${col}" stroke="#0f0b12" stroke-width="2"/>`;
- const lb=(a0,a1,t)=>{if(a1-a0<.45)return'';const m=(a1-a0>=Math.PI*2-1e-3?0:(a0+a1)/2)*180/Math.PI,fl=m>90&&m<270;return`<text transform="rotate(${m}) translate(0,-60)${fl?' rotate(180)':''}" text-anchor="middle" dominant-baseline="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="15" fill="#120a10">${t}</text>`};
- ov.innerHTML=`<div class="wtitle">${s.opt.src==='battle'?esc(nameOf(s.wheelPk))+' ведёт и решает:<br>':''}${esc(wl)}</div><div class="wheel fw"><svg viewBox="-110 -110 220 220" id="wsvg">${sg(0,A,'#3ddc97')}${sg(A,Math.PI*2,'#e3263f')}${lb(0,A,'Кончить')}${lb(A,Math.PI*2,'Отказ')}<circle r="14" fill="#0f0b12" stroke="#fff3" stroke-width="2"/></svg><div class="ptr"></div></div>
-<div class="wodds"><span style="color:#3ddc97">Кончить ${ch.p}%</span> · <span style="color:#e3263f">Отказ ${100-ch.p}%</span></div>
+ const lb=(a0,a1,t)=>{if(a1-a0<.45)return'';const m=(a1-a0>=Math.PI*2-1e-3?0:(a0+a1)/2)*180/Math.PI,fl=m>90&&m<270;return`<text transform="rotate(${m}) translate(0,-60)${fl?' rotate(180)':''}" text-anchor="middle" dominant-baseline="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="15" fill="#fff">${t}</text>`};
+ ov.innerHTML=`<div class="wtitle">${s.opt.src==='battle'?esc(nameOf(s.wheelPk))+' ведёт и решает:<br>':''}${esc(wl)}</div><div class="wheel fw"><svg viewBox="-110 -110 220 220" id="wsvg">${sg(0,A,'#9b30ff')}${sg(A,Math.PI*2,'#2b1f38')}${lb(0,A,'Кончить')}${lb(A,Math.PI*2,'Отказ')}<circle r="14" fill="#0f0b12" stroke="#fff3" stroke-width="2"/></svg><div class="ptr"></div></div>
+<div class="wodds"><span style="color:#d6a6ff">Кончить ${ch.p}%</span> · <span style="color:#a99bb8">Отказ ${100-ch.p}%</span></div>
 <div class="wmods">${ch.force?`<div><span>${esc(ch.force[1])}</span><b>${ch.force[0]}%</b></div>`:ch.M.map(([l,v,b])=>`<div><span>${esc(l)}</span><b class="${b?'':v>0?'up':'dn'}">${b?v+'%':(v>0?'+':'')+v}</b></div>`).join('')}</div>
 <div class="wres" id="wr"></div><button class="btn pri big" id="wsp" style="max-width:360px">Крутить</button>`;
  $('#wsp').onclick=()=>spinFinal(s,P);cmd('','',false)}
 function spinFinal(s,P){$('#wsp').disabled=true;Tempo.init();const yes=Math.random()<P,svg=$('#wsvg'),A=P*360,m1=Math.min(8,A*.2),m2=Math.min(8,(360-A)*.2),a=yes?rnd(m1,A-m1):rnd(A+m2,360-m2);
  const rot=1440+((360-a)%360);requestAnimationFrame(()=>{svg.style.transform=`rotate(${rot}deg)`});
  let tk=0;const ti=setInterval(()=>{Tempo.tone(1200,.02,.08);Tempo.vib(8);if(++tk>22)clearInterval(ti)},150);setTimeout(()=>finalDone(s,yes),4500)}
-function finalDone(s,yes){if(sess!==s)return;const wr=$('#wr');wr.textContent=yes?'КОНЧИТЬ':'ОТКАЗ';wr.style.color=yes?'#3ddc97':'#e3263f';Tempo.alert(yes?'fin':'deny');
+function finalDone(s,yes){if(sess!==s)return;const wr=$('#wr');wr.textContent=yes?'КОНЧИТЬ':'ОТКАЗ';wr.style.color=yes?'#d6a6ff':'#ff8fd0';Tempo.alert(yes?'fin':'deny');
  if(yes){const l=say('finYes');speak(l);return setTimeout(()=>{if(sess!==s)return;$('#wov').hidden=true;s.wheel=false;s.lt=performance.now();startClimax(s);cmd(l,'Тапни большую зелёную кнопку, когда кончишь',true,'fin')},1500)}
  const line=eventLine(curPk(),'afterRefusal',()=>say('finNo'));s.finLine=line;
  setTimeout(()=>{if(sess!==s)return;const ov=$('#wov');ov.innerHTML=`<div class="wtitle" style="color:var(--acc)">Отказ</div><p class="persona" style="font-size:20px;text-align:center;max-width:380px;margin:0">«${esc(line)}»</p><small class="hint">${esc(nameOf(curPk()))} · шанс был ${s.chance}%</small>${D.tok>=3&&!s.respun&&s.chance>0?`<button class="btn ghost big" id="rsp" style="max-width:360px">Перекрутить за 3 жетона (у тебя ${D.tok})</button>`:''}<button class="btn pri big" id="toR" style="max-width:360px">К итогам</button>`;speak(line);
@@ -1929,7 +1963,7 @@ function vdPickChance(){const M=[['База',15,1]];let p=15;const add=(l,v)=>{v
  const rk=persKey('rebel');if(rk&&D.last[rk])add(D.last[rk].res==='denied'||D.last[rk].res==='held'?'Вероника под запретом':'Вероника дуется',D.last[rk].res==='denied'||D.last[rk].res==='held'?5:-3);
  if(persKey('host')&&(D.st.streak||0)>=3)add('Алеся: ты в режиме',5);return{p:clamp(p,5,85),M}}
 function wheelHTML(P,yl,nl,yc,nc){const A=P*Math.PI*2,sg=(a0,a1,col)=>a1-a0>=Math.PI*2-1e-3?`<circle r="104" fill="${col}"/>`:a1-a0<1e-3?'':`<path d="${arc(0,0,0,104,a0,a1)}" fill="${col}" stroke="#0f0b12" stroke-width="2"/>`;
- const lb=(a0,a1,t)=>{if(a1-a0<.45)return'';const m=(a1-a0>=Math.PI*2-1e-3?0:(a0+a1)/2)*180/Math.PI,fl=m>90&&m<270;return`<text transform="rotate(${m}) translate(0,-60)${fl?' rotate(180)':''}" text-anchor="middle" dominant-baseline="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="15" fill="#120a10">${t}</text>`};
+ const lb=(a0,a1,t)=>{if(a1-a0<.45)return'';const m=(a1-a0>=Math.PI*2-1e-3?0:(a0+a1)/2)*180/Math.PI,fl=m>90&&m<270;return`<text transform="rotate(${m}) translate(0,-60)${fl?' rotate(180)':''}" text-anchor="middle" dominant-baseline="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="15" fill="#fff">${t}</text>`};
  return`<div class="wheel fw" style="margin:0 auto"><svg viewBox="-110 -110 220 220" class="fsvg">${sg(0,A,yc)}${sg(A,Math.PI*2,nc)}${lb(0,A,yl)}${lb(A,Math.PI*2,nl)}<circle r="14" fill="#0f0b12" stroke="#fff3" stroke-width="2"/></svg><div class="ptr"></div></div>`}
 function modsHTML(ch){return`<div class="wmods" style="margin:0 auto">${ch.M.map(([l,v,b])=>`<div><span>${esc(l)}</span><b class="${b?'':v>0?'up':'dn'}">${b?v+'%':(v>0?'+':'')+v}</b></div>`).join('')}</div>`}
 function spinSvg(svg,P,yes,cb){const A=P*360,m1=Math.min(8,A*.2),m2=Math.min(8,(360-A)*.2),a=yes?rnd(m1,A-m1):rnd(A+m2,360-m2);requestAnimationFrame(()=>{svg.style.transform=`rotate(${1440+((360-a)%360)}deg)`});
@@ -1951,18 +1985,18 @@ S.fortune=()=>{const v0=vd();if(D.abs.on&&!v0)return go('home',null,'replace');c
  app.innerHTML=back('Колесо фортуны')+`<div class="wrap" style="text-align:center;display:flex;flex-direction:column;gap:14px"><p class="hint" style="margin:0">Вердикт на сегодня. Действует до 9:00 утра, отменить нельзя.</p><div id="fw"></div><div class="wodds" id="fo"></div><div id="fm"></div><div class="wres" id="wr"></div><p class="persona" id="fl" style="margin:0;font-size:18px"></p><button class="btn pri big" id="fs"></button><div id="fx"></div></div>`;bind();
  const fw=$('#fw'),fo=$('#fo'),fm=$('#fm'),wr=$('#wr'),fl=$('#fl'),fs=$('#fs'),fx=$('#fx'),alive=()=>!!$('#fw')&&$('#fw')===fw;
  const res=(t,c)=>{wr.textContent=t;wr.style.color=c};
- const showNo=()=>{if(!fw.innerHTML)fw.innerHTML=wheelHTML(0,'Кончаю','Нет','#3ddc97','#e3263f');res('НЕТ','#e3263f');fl.textContent='«'+(D.vd.line||sayFor(k,'vdNo'))+'»';const h=Math.floor(vdLeft()/36e5),m=Math.floor(vdLeft()%36e5/6e4);fx.innerHTML=`<small class="hint">Новое колесо через ${h} ч ${m} мин, в 9:00.</small>`;fs.disabled=false;fs.textContent='На главную';fs.onclick=()=>go('home',null,'replace')};
+ const showNo=()=>{if(!fw.innerHTML)fw.innerHTML=wheelHTML(0,'Кончаю','Нет','#9b30ff','#2b1f38');res('НЕТ','#ff8fd0');fl.textContent='«'+(D.vd.line||sayFor(k,'vdNo'))+'»';const h=Math.floor(vdLeft()/36e5),m=Math.floor(vdLeft()%36e5/6e4);fx.innerHTML=`<small class="hint">Новое колесо через ${h} ч ${m} мин, в 9:00.</small>`;fs.disabled=false;fs.textContent='На главную';fs.onclick=()=>go('home',null,'replace')};
  const showFinal=()=>{const v=vd(),pk=v.res==='pick';if(!fw.innerHTML)fw.innerHTML=wheelHTML(pk?1:0,'Выбор','Микс','#b58cff','#ffc04d');res(pk?'ТЫ ВЫБИРАЕШЬ':'МИКС',pk?'#b58cff':'#ffc04d');fl.textContent='«'+(v.line||sayFor(k,'finYes'))+'»';
   fx.innerHTML='';fs.disabled=!!v.used;if(v.used){fs.textContent='Вердикт исполнен';return}fs.textContent=pk?'Выбрать её':'Начать микс';fs.onclick=vdStart;
   const b=document.createElement('button');b.className='btn ghost';b.textContent='Позже, до 9:00';b.onclick=()=>go('home',null,'replace');fx.append(b)};
- const W2=()=>{const c2=vdPickChance(),P2=c2.p/100;fw.innerHTML=wheelHTML(P2,'Выбор','Микс','#b58cff','#ffc04d');fo.innerHTML=`<span style="color:#b58cff">Сам выбираешь ${c2.p}%</span> · <span style="color:#ffc04d">Микс ${100-c2.p}%</span>`;fm.innerHTML=modsHTML(c2);res('КОНЧАЕШЬ · теперь: как?','#3ddc97');
+ const W2=()=>{const c2=vdPickChance(),P2=c2.p/100;fw.innerHTML=wheelHTML(P2,'Выбор','Микс','#b58cff','#ffc04d');fo.innerHTML=`<span style="color:#b58cff">Сам выбираешь ${c2.p}%</span> · <span style="color:#ffc04d">Микс ${100-c2.p}%</span>`;fm.innerHTML=modsHTML(c2);res('КОНЧАЕШЬ · теперь: как?','#d6a6ff');
   fs.disabled=false;fs.textContent='Крутить второе колесо';fs.onclick=()=>{fs.disabled=true;Tempo.init();const pk=Math.random()<P2;
    spinSvg(fw.querySelector('.fsvg'),P2,pk,()=>{D.vd.res=pk?'pick':'mix';D.vd.line=sayFor(k,'finYes');save();if(!alive())return;Tempo.vib([60,40,200]);speak(D.vd.line);showFinal()})}};
- const W1=()=>{const c=vdCost(),ch=vdChance(),P=ch.p/100;fw.innerHTML=wheelHTML(P,'Кончаю','Нет','#3ddc97','#e3263f');fo.innerHTML=`<span style="color:#3ddc97">Кончаю ${ch.p}%</span> · <span style="color:#e3263f">Нет ${100-ch.p}%</span>`;fm.innerHTML=modsHTML(ch);
+ const W1=()=>{const c=vdCost(),ch=vdChance(),P=ch.p/100;fw.innerHTML=wheelHTML(P,'Кончаю','Нет','#9b30ff','#2b1f38');fo.innerHTML=`<span style="color:#d6a6ff">Кончаю ${ch.p}%</span> · <span style="color:#a99bb8">Нет ${100-ch.p}%</span>`;fm.innerHTML=modsHTML(ch);
   fs.textContent=c?`Крутить · ${c} жетона (у тебя ${D.tok})`:'Крутить бесплатно';
   fs.onclick=()=>{if(c&&D.tok<c)return toast('Не хватает жетонов. Или заслужи её благосклонность.');D.tok-=c;D.fbonus=0;fs.disabled=true;Tempo.init();const yes=Math.random()<P;
    D.vd={day:vdDay(),res:yes?'yes':'no',line:yes?'':sayFor(k,'vdNo')};if(!yes)obAdd(2);save();
-   spinSvg(fw.querySelector('.fsvg'),P,yes,()=>{if(!alive())return;if(!yes){Tempo.vib([300]);speak(D.vd.line);return showNo()}res('КОНЧАЕШЬ','#3ddc97');Tempo.vib([60,40,200]);setTimeout(()=>{if(alive())W2()},1600)})}};
+   spinSvg(fw.querySelector('.fsvg'),P,yes,()=>{if(!alive())return;if(!yes){Tempo.vib([300]);speak(D.vd.line);return showNo()}res('КОНЧАЕШЬ','#d6a6ff');Tempo.vib([60,40,200]);setTimeout(()=>{if(alive())W2()},1600)})}};
  if(!v0)W1();else if(v0.res==='no')showNo();else if(v0.res==='yes')W2();else showFinal()};
 
 S.result=()=>{const r=LAST;if(!r)return go('home',null,'replace');
