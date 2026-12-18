@@ -369,7 +369,7 @@ body.rh .thumb{left:auto;right:12px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='7.5',VERD='18 декабря';
+const LS='arena.v1';const VER='7.6',VERD='18 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -393,7 +393,7 @@ const wkey=W=>{let t=0;const e=Object.entries(W).filter(x=>x[1]>0);for(const[,w]
 const DEF={v:2,link:'',elo:{},games:{},likes:{},seen:{},bans:{},ach:{},chars:{},alias:{},nomerge:{},wk:{it:{},m:{}},log:{},last:{},debt:0,dh:{},dhT:{},cal:{cs:0,x:[],own:0,undo:1},dz:{ch:[],open:0,ban:0,need:2},vault:{it:{},keys:0},vib:{min:0,fb:0,ok:{},chk:0},bb:[],
  abs:{on:false,start:0,target:'',reason:'',kh:'',lastTease:'',paid:'',ext:0,hist:[]},tok:2,tokDay:'',keys:0,coll:{},cards:[],hideF:{},hideP:{},gem:{prov:'gemini',key:'',model:'',cands:[],okey:'',omodel:'',ocands:[],on:true},tm:{n:0,s:0},tmP:{},inbox:[],tune:{},ap:{rel:0,jeal:0,week:{k:'',ses:0,edges:0,lose:0},cstreak:0,honest:0,wishPending:0,wish:'',truth:0,harsh:0,lockWeek:'',night:0,nightReady:0,erkem:0,edgesTotal:0,lastLose:0,lastSes:0,since:0,decayDay:'',letterDay:'',loyalWeek:''},star:{ref:0,refWeek:'',give:0},rebel:{lastFin:0},prevSess:null,sessHist:[],persSeed:0,motd:{day:'',k:''},bonusPaint:0,
  st:{xp:0,sessions:0,wins:0,denied:0,losses:0,minutes:0,streak:0,lastDay:'',duels:0,spins:0,edges:0,frames:0},
- set:{vibe:false,sound:false,visual:true,vsound:false,inten:'mid',dur:45,src:'mix',mode:'game',preset:'fast',hand:'left',layout:'side',lift:170,uiA:.5,fc:'mid',voice:false,cun:1,cacheMB:1024,maxVidMB:250,notif:false}};
+ set:{vibe:false,sound:false,visual:true,vsound:false,inten:'mid',dur:45,src:'mix',mode:'game',preset:'fast',hand:'left',layout:'side',lift:170,uiA:.5,fc:'mid',voice:false,cun:1,cacheMB:1024,maxVidMB:250,notif:false,glide:true,cdStop:true,recs:true}};
 const fresh=()=>JSON.parse(JSON.stringify(DEF));
 function hydrate(o){o=o||{};const d=Object.assign(fresh(),o);for(const k of['st','set','abs','wk','gem','motd','tm','ap','star','rebel'])d[k]=Object.assign(fresh()[k],o[k]||{});d.wk.it=d.wk.it||{};d.wk.m=d.wk.m||{};d.abs.hist=d.abs.hist||[];delete d.zalog;d.cal=Object.assign({cs:0,x:[],own:0,undo:1},d.cal||{});d.cal.x=d.cal.x||[];d.dz=Object.assign({ch:[],open:0,ban:0,need:2},d.dz||{});d.vault=Object.assign({it:{},keys:0},d.vault||{});d.vib=Object.assign({min:0,fb:0,ok:{},chk:0},d.vib||{});d.favM=d.favM||{};return d}
 let D=null;try{D=JSON.parse(localStorage.getItem(LS))}catch(e){}
@@ -1118,15 +1118,15 @@ function makeGen(opt){const used=new Set();const fr=(src,wt)=>{let it,t=0;do{it=
  const pool=opt.src==='favs'?likedItems():(PBY.get(opt.pk)||{items:[]}).items;const imgs=pool.filter(okImg),vids=pool.filter(okVid),vs=opt.src==='favs'?0:vidShare(PBY.get(opt.pk));
  return{img:p=>{if(vids.length&&(vs&&Math.random()<vs||!imgs.length))return fr(vids,true);return imgs.length?fr(imgs,opt.src==='tease'||p>.5):null},vid:()=>vids.length?pick(vids):null}}
 
-const Tempo={bpm:0,ctx:null,t:null,nx:0,n:0,
+const Tempo={bpm:0,tg:0,ctx:null,t:null,nx:0,n:0,
  init(){try{if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.ctx.resume()}catch(e){}},
  start(){clearInterval(this.t);this.nx=0;this.t=setInterval(()=>this.tick(),20)},
  stop(){clearInterval(this.t);this.t=null;this.bpm=0;this.vib(0)},
- set(b){if(D.cal&&D.cal.own)b=0;if(b===this.bpm)return;this.bpm=b;this.nx=0;const tr=$('#trk');if(tr){tr.classList.toggle('off',!b);if(b)tr.firstChild.style.animationDuration=(60/b).toFixed(3)+'s'}},
+ set(b,hard){if(D.cal&&D.cal.own)b=0;if(D.set.glide&&!hard&&b&&this.bpm&&Math.abs(b-this.bpm)>4){this.tg=b;return}this.tg=0;if(b===this.bpm)return;this.bpm=b;this.nx=0;const tr=$('#trk');if(tr){tr.classList.toggle('off',!b);if(b)tr.firstChild.style.animationDuration=(60/b).toFixed(3)+'s'}},
  tick(){if(!this.bpm||!sess||sess.paused||sess.trick||sess.hold)return;const n=performance.now();if(!this.nx)this.nx=n;if(n>=this.nx){this.beat();this.nx+=60000/this.bpm;if(this.nx<n)this.nx=n+60000/this.bpm}},
  tone(f,dur,vol=.22,at=0){const c=this.ctx;if(!c||!D.set.sound)return;try{const o=c.createOscillator(),g=c.createGain(),t0=c.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+dur+.02)}catch(e){}},
  vib(p,beat){if(p===0){try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}return}if(!D.set.vibe)return;let a=Array.isArray(p)?p.slice():[p];const V=D.vib||{};if(V.min)a=a.map((x,i)=>i%2?Math.max(x,Math.round(V.min*.7)):Math.max(x,V.min));let ok=false;try{ok=!!(navigator.vibrate&&navigator.vibrate(a))}catch(e){}if((!ok||V.fb)&&!beat)vibFb(a)},
- beat(){this.n++;this.tone(this.n%2?1500:1150,.05);this.vib(28,1);
+ beat(){this.n++;if(this.tg){const d=this.tg-this.bpm,st=Math.sign(d)*Math.min(Math.abs(d),Math.max(3,Math.ceil(Math.abs(d)/6)));this.bpm+=st;if(this.bpm===this.tg)this.tg=0;const tr=$('#trk');if(tr&&tr.firstChild)tr.firstChild.style.animationDuration=(60/this.bpm).toFixed(3)+'s'}this.tone(this.n%2?1500:1150,.05);this.vib(28,1);
   if(D.set.visual){const r=$('#pulse');r&&r.animate&&r.animate([{transform:'scale(.6)',opacity:.95},{transform:'scale(1.5)',opacity:0}],{duration:Math.min(520,60000/this.bpm)})}},
  alert(k){const p=sess&&sess.P,patterns={edge:{apai:[120,80,240],ring:[45,45,45],rival:[60,130,60],rebel:[30,35,30]},stop:{apai:[180,130,320],ring:[240],rival:[45,90,45],rebel:[25,35,25]},trap:{apai:[70,45,220],ring:[35,35,130,35,35],rival:[55,110,45,130],rebel:[25,25,90,25]},deny:{apai:[220,160,100],ring:[180,120,70],rival:[200,130,70],rebel:[170,100,55]},fin:{apai:[120,90,220],ring:[60,45,60,45,210],rival:[55,120,55,160,55],rebel:[35,40,35,40,120]}},fallback={edge:[55,55,55],stop:[420],trap:[35,35,150,35,45],deny:[180,120,70],fin:[60,50,60,50,220]};
  if(k==='stop'){this.tone(330,.25,.3);this.tone(220,.35,.3,.28)}else if(k==='fin'){this.tone(660,.15,.28);this.tone(880,.15,.28,.17);this.tone(1100,.3,.28,.34)}else if(k==='edge'){this.tone(740,.2,.25);this.tone(740,.2,.25,.25)}else this.tone(520,.15,.2);
@@ -1480,7 +1480,7 @@ function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=p
  if(!s.hold&&!s.trick&&phase().k==='go'){const ch=curCh(),pp=phase();
   if(ch==='flirt'&&n-Math.max(s.lastAct,s.lastScratch||0)>60000){s.lastAct=n;moodAdd(-6);cmd(say('ignore'),'Она хочет внимания: лайк, край или стирание',true)}
   if(ch==='tease'&&s.mode==='game'&&(s.peekT-=dt)<=0){s.peekT=rnd(60,120)*1000;const f=s.frame;if(f&&f.cover&&!f.full){f.peek=n+1800;drawFrame();setTimeout(drawFrame,1850);cmd(say('peek'),'',true)}}
-  if(ch==='brat'&&(s.flipT-=dt)<=0){s.flipT=rnd(50,90)*1000;if(Math.random()<.5){pp.bpm=ri(s.t.bpmLo,s.t.bpmHi);Tempo.set(pp.bpm);cmd(say('flip'),pp.bpm+' уд/мин',true)}}
+  if(ch==='brat'&&(s.flipT-=dt)<=0){s.flipT=rnd(50,90)*1000;if(Math.random()<.5){pp.bpm=ri(s.t.bpmLo,s.t.bpmHi);Tempo.set(pp.bpm,1);cmd(say('flip'),pp.bpm+' уд/мин',true)}}
   if(ch==='sly'&&s.mode==='game'&&(s.dealT-=dt)<=0){s.dealT=rnd(200,320)*1000;setPause(true);ask('Сделка: +35% краски прямо сейчас. Но +2 края в долг. Согласен?','Беру','Нет').then(y=>{if(!sess)return;if(y){addPaint(35);D.debt+=2;save();cmd('Договорились. Не забудь, ты должен.','+35% краски · +2 в долг',true)}else{cmd('Как хочешь. Предложение не повторится. Наверное.','',true)}setPause(false)});return}}
  if(s.hold){const hs=(n-s.hold.t0)/1000;$('#cs').textContent='На краю: '+hs.toFixed(0)+' с · отпусти, когда отступит';$('#clk').textContent=fmtT(s.el);
   if(hs>8&&!s.hold.l1){s.hold.l1=1;cmd(say('holdLong'),'',true,'edge')}if(s.P==='ring'&&!s.hold.mercyChecked&&hs*1000>=s.hold.mercyAt){s.hold.mercyChecked=true;if(ringMercyTry(s,'hold')){holdEnd();return}}if(hs>30&&!s.hold.l2){s.hold.l2=1;cmd(pick(['Хватит. Отпускай.','Достаточно. Отпусти.']),'',true,'stop')}return}
@@ -1498,6 +1498,7 @@ function tick(){const s=sess;if(!s)return;if(!$('#play')){if(!$('.modal'))s.lt=p
  if(p.k==='go'&&s.restT&&!s.predDone){const k=curPk(),pp=D.tmP[k],avg=pp&&pp.n>=3?pp.s/pp.n:D.tm.n>=3?D.tm.s/D.tm.n:0,since=n-s.restT;
   if(avg&&since>avg*.72){s.predDone=true;const r=Math.random();if(r<.4){cmd(say('predict',{s:Math.max(5,Math.round((avg-since)/1000))}),'',true,'edge');return}if(r<.75){insertNext([{k:'stop',d:Math.max(6,Math.round(s.t.stopLen*rnd(.5,1))),pre:1}]);nextPhase();cmd(say('preStop'),'',true,'stop');return}}}
  if(p.k==='climax'){const b=Math.min(260,Math.round(p.bpm*(1+.2*Math.min(1,s.phT/60000))));if(Math.abs(b-(Tempo.bpm||0))>3)Tempo.set(b);if(s.phT-(s.clT||0)>10000){s.clT=s.phT;cmd(say('climax'),'Тапни большую зелёную кнопку, когда кончишь',true,'fin')}}
+ if(D.set.cdStop&&p.k==='go'&&p.d>=8&&!s.hold&&!s.trick&&!s.climax){const nx=s.plan[s.i+1];if(nx&&nx.k==='stop'&&!nx.pre&&!nx.cut){if(p.cd===undefined)p.cd=Math.random()<.4;if(p.cd){const left=p.d-s.phT/1000,c=Math.ceil(left);if(left<=3&&c>=1&&c!==p.cdN){p.cdN=c;cmd(['','Одна…','Две…','Три…'][c],'потом стоп',true,'stop');Tempo.tone(620+c*140,.09,.25)}}}}
  if(p.d&&s.phT>=p.d*1000)return phaseTimeout();
  const rem=p.d?Math.ceil(p.d-s.phT/1000):0;
  $('#clk').textContent=p.k==='fin'||p.k==='climax'?fmtT(p.d*1000-s.phT):fmtT(s.el);
@@ -1721,7 +1722,8 @@ function edgeDone(dur){const s=sess,p=phase(),f=s.frame;if(p.k==='vise'){s.edges
  if(long&&curCh()==='domme'){addPaint(20);xp(30);sub=(sub?sub+' · ':'')+'Госпожа довольна: двойная награда'}
  if(curCh()==='brat'&&Math.random()<.15){D.tok++;s.tok++;toast(say('gift'))}
  if(p.k==='edge')nextPhase();else resumeTempo();s.restT=performance.now();s.predDone=false;
- const ds=s.dhSub;s.dhSub='';cmd(short?say('holdShort'):say(long?'holdLong':'edgeDone'),[ds,sub||(long?`Держал ${Math.round(dur)} с`:'')].filter(Boolean).join(' · '),true,'edge');save()}
+ const ds=s.dhSub;s.dhSub='';const rc=recCheck(s,dur);if(rc)sub=sub?rc+' · '+sub:rc;cmd(short?say('holdShort'):say(long?'holdLong':'edgeDone'),[ds,sub||(long?`Держал ${Math.round(dur)} с`:'')].filter(Boolean).join(' · '),true,'edge');save()}
+function recCheck(s,dur){if(!D.set.recs||dur<10||s.cal)return'';const prev=D.st.holdBest||0;if(dur<=prev)return'';D.st.holdBest=Math.round(dur);if(prev<10||s.recSaid)return'';s.recSaid=1;toast('Рекорд удержания: '+Math.round(dur)+' с');return'Новый рекорд удержания: '+Math.round(dur)+' с (было '+prev+')'}
 function resumeTempo(){const s=sess;if(!s)return;const p=phase();Tempo.set(['stop','deny','chap'].includes(p.k)?0:(p.bpm||(p.k==='trap'?s.t.bpmHi:s.t.bpmLo)))}
 function begPress(){const s=sess;if(!s||s.wheel||s.trick||s.hold)return;const n=performance.now();if(n-s.begT<45000)return cmd(pick(['Рано. Я сказала: жди.','Опять? Подожди.','Не так часто.']),'',true);s.begT=n;s.begs++;
  const p=clamp(s.mood/100*.7*CH[curCh()].beg/(1+(s.begs-1)*.35)*(curCh()==='domme'?.4:1),.03,.8);if(s.abs)showQuote();
@@ -2212,6 +2214,7 @@ S.settings=()=>{const mb=(Cache.size()/1048576).toFixed(0);const segc=(id,v,arr)
 <div class="seg" id="hand" style="--n:2;margin-top:8px"><button data-v="left" class="${D.set.hand!=='right'?'on':''}">Под левую руку</button><button data-v="right" class="${D.set.hand==='right'?'on':''}">Под правую</button></div>
 <div class="sld"><div class="row" style="justify-content:space-between"><span>Поднять кнопки выше</span><b id="liftv">${D.set.lift||0} px</b></div><input type="range" id="lift" min="0" max="360" step="10" value="${D.set.lift||0}"></div><small>Подними, пока большой палец не будет доставать до «КРАЙ» без перехвата. Долгое нажатие на фото — «Молю», двойной тап — лайк.</small><div class="sld"><div class="row" style="justify-content:space-between"><span>Непрозрачность кнопок</span><b id="uiav">${Math.round((D.set.uiA??.5)*100)}%</b></div><input type="range" id="uia" min="15" max="100" step="5" value="${Math.round((D.set.uiA??.5)*100)}"></div>
 <h2>Вибрация</h2><button class="btn ghost" data-go="vibe">Проверка вибрации${D.vib.min?' · от '+D.vib.min+' мс':''}${D.vib.fb?' · запасной сигнал':''}</button>
+<h2>Ритм</h2>${[['glide','Плавный темп','Между быстрыми и медленными отрезками темп разгоняется и тормозит за несколько ударов, а не прыгает.'],['cdStop','Отсчёт перед стопом','Примерно перед каждым третьим стопом — «Три… две… одна…». Остальные стопы по-прежнему внезапные.'],['recs','Рекорды удержания','Говорит, когда ты продержался на краю дольше, чем когда-либо. Наград за это нет, только похвала.']].map(([k,t,d])=>`<div class="tg"><span>${t}<br><small>${d}</small></span><button class="sw ${D.set[k]?'on':''}" data-rk="${k}" role="switch" aria-label="${t}"></button></div>`).join('')}
 <h2>Калибровка темпа</h2><button class="btn ghost" data-go="cal">${calReady()?'Калибровка готова · открыть':'Пройти калибровку'}</button><small>Приложение запоминает, за сколько ты обычно доходишь до края, и перестаёт верить слишком быстрым нажатиям.</small>
 <h2>ИИ</h2><div class="seg" id="prov" style="--n:2"><button data-v="gemini">Gemini</button><button data-v="or">OpenRouter</button></div><div id="aib"></div><div class="tg"><span>Использовать ИИ</span><button class="sw ${D.gem.on?'on':''}" id="gon" role="switch" aria-label="ИИ"></button></div>
 <h2>Скрытое</h2><div id="hl"></div>
@@ -2240,6 +2243,7 @@ S.settings=()=>{const mb=(Cache.size()/1048576).toFixed(0);const segc=(id,v,arr)
  $('#nt').onclick=async()=>{const on=!D.set.notif;if(on){const ok=await enableNotif();if(!ok)return}D.set.notif=on;save();$('#nt').classList.toggle('on',on)};
  $('#mv').onchange=e=>{D.set.maxVidMB=+e.target.value;save()};$('#cm').onchange=e=>{D.set.cacheMB=+e.target.value;save();Cache.evict()};
  $('#cc').onclick=async()=>{if(await ask('Очистить кэш? Всё придётся качать из MEGA заново.')){Cache.clear();toast('Кэш очищен');go('settings',null,'none')}};
+ app.querySelectorAll('.sw[data-rk]').forEach(b=>b.onclick=()=>{const k=b.dataset.rk;D.set[k]=!D.set[k];b.classList.toggle('on',D.set[k]);save()});
  $('#ex').onclick=()=>copyText(JSON.stringify({...D,link:''}));
  $('#im').onclick=()=>{const m=modal(`<p>Вставь сохранённый текст:</p><textarea rows="8" id="ij"></textarea><div class="row"><button class="btn ghost" data-c>Отмена</button><button class="btn pri" data-y>Импорт</button></div>`);m.querySelector('[data-c]').onclick=()=>m.remove();
   m.querySelector('[data-y]').onclick=()=>{try{const o=JSON.parse(m.querySelector('#ij').value);if(!o||typeof o!=='object'||!o.st)throw 0;const lk=D.link;D=hydrate(o);D.link=lk;save();rebuild();m.remove();toast('Прогресс восстановлен');go('home',null,'replace')}catch(e){toast('Не похоже на экспорт Арены')}}};
@@ -2272,7 +2276,7 @@ let LDCANCEL=0;
 function megaHuman(e){const s=String(e&&(e.message||e));if(navigator.onLine===false)return'Нет интернета. Можно открыть то, что уже сохранено на телефоне.';if(/quota|EOVERQUOTA|bandwidth|-17|509/i.test(s))return'MEGA: лимит трафика на сегодня исчерпан. Подожди или открой сохранённое.';if(/ENOENT|-9|not found|EBLOCKED|-16/i.test(s))return'MEGA не нашла папку: ссылку удалили или закрыли. Проверь ссылку.';if(/key|EKEY|-14|decrypt/i.test(s))return'Ключ в ссылке не подходит. Скопируй ссылку целиком, с частью после #.';if(/40 секунд|timeout|Failed to fetch|NetworkError|network/i.test(s))return'MEGA не отвечает. Проверь интернет и попробуй ещё раз.';return s}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(sess)setPause(true);save()}else{if(sess)lockScreen();Cache.raw('meta:lastVisit',Date.now())}});
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
-window.__arena={relayStart,Cache,get PH(){return PH},get SH(){return SH},almHit,almTick,get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine,weakStrike,vidShare,get PBY(){return PBY},makeGen};
+window.__arena={relayStart,Cache,get LAST(){return LAST},get PH(){return PH},get SH(){return SH},almHit,almTick,get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine,weakStrike,vidShare,get PBY(){return PBY},makeGen};
 Cache.init().then(()=>{history.replaceState({name:'home'},'');start()});
 }
 </script>
