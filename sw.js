@@ -1,5 +1,5 @@
-const C='arena-v8-3';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const C='arena-v9-0';
+const SHELL=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png",...["unbounded","manrope","cormorant"].flatMap(f=>["cyrillic","latin"].map(x=>`./fonts/${f}-${x}.woff2`))];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('arena-v')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 function timeout(ms){return new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))}
