@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* Переключатель версий и страховка запуска. Отдельно от приложения: работает, даже если оно сломалось. */
+(function(){var OLD='8.2.1',rel=/\/releases\//.test(location.pathname);
+ window.arenaOld=function(){try{localStorage.setItem('arena.ver',OLD)}catch(e){}location.replace('releases/v'+OLD+'/')};
+ try{if(/[?&]new=1/.test(location.search)){localStorage.removeItem('arena.ver');history.replaceState(null,'',location.pathname)}
+  else if(!rel&&(/[?&]old=1/.test(location.search)||localStorage.getItem('arena.ver')===OLD))return window.arenaOld()}catch(e){}
+ window.arenaFail=function(why){if(document.getElementById('bootf')||!document.body)return;var b=document.createElement('div');b.id='bootf';
+  b.style.cssText='position:fixed;inset:0;z-index:999;background:#0a0710;color:#f4ecfa;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;font:16px/1.5 system-ui,sans-serif;text-align:center';
+  b.innerHTML='<b style="font-size:22px">Не получилось открыть</b><span style="color:#b9aac2">Прогресс цел. Можно попробовать ещё раз или открыть прежнюю версию: данные у них общие.</span><button id="bf1" style="min-height:56px;border:0;border-radius:18px;background:#8a2be2;color:#fff;font:700 16px system-ui">Попробовать ещё раз</button><button id="bf2" style="min-height:56px;border:1px solid #5b3a77;border-radius:18px;background:#1a1024;color:#e9d6ff;font:700 16px system-ui">Открыть прежнюю версию ('+OLD+')</button><small style="color:#7d6c8c">'+String(why||'').slice(0,160).replace(/[<&]/g,' ')+'</small>';
+  document.body.appendChild(b);document.getElementById('bf1').onclick=function(){location.reload()};document.getElementById('bf2').onclick=window.arenaOld};
+ var err='';addEventListener('error',function(e){if(!window.arenaUp&&e.message){err=e.message;setTimeout(function(){if(!window.arenaUp)window.arenaFail(err)},1500)}});
+ setTimeout(function(){if(!window.arenaUp)window.arenaFail(err||'Приложение не запустилось за 12 секунд')},12000)})();
+</script>
 <meta name="theme-color" content="#0f0b12">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -420,7 +433,7 @@ body.rh .thumb{left:auto;right:12px}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='8.2.1',VERD='18 декабря';
+const LS='arena.v1';const VER='8.3',VERD='20 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -884,7 +897,10 @@ const likedItems=()=>Object.keys(D.likes).map(id=>BYID.get(id)).filter(Boolean);
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Скопировано');return}catch(e){}const m=modal(`<p>Выдели и скопируй:</p><textarea rows="10" readonly>${esc(t)}</textarea><button class="btn ghost" data-c>Закрыть</button>`);m.querySelector('[data-c]').onclick=()=>m.remove();m.querySelector('textarea').select()}
 const S={};let LB=null;
 function uiRoot(){const r=document.documentElement.style;r.setProperty('--lift',Math.min(D.set.lift||0,220)+'px');document.body.classList.toggle('rh',D.set.hand==='right')}
-function go(name,arg=null,mode='push'){uiRoot();if(mode==='push')history.pushState({name,arg},'');else if(mode==='replace')history.replaceState({name,arg},'');app.innerHTML='';window.scrollTo(0,0);(S[name]||S.home)(arg)}
+function go(name,arg=null,mode='push'){uiRoot();if(mode==='push')history.pushState({name,arg},'');else if(mode==='replace')history.replaceState({name,arg},'');app.innerHTML='';window.scrollTo(0,0);try{(S[name]||S.home)(arg)}catch(e){console.error(e);scrFail(name,e)}}
+function scrFail(name,e){app.innerHTML=`<div class="wrap" style="padding-top:22vh;text-align:center"><h2 style="margin:0 0 10px">Экран не открылся</h2><p class="hint">Прогресс цел. Вернись на главную или открой прежнюю версию: данные у них общие.</p><button class="btn pri" id="sf1">На главную</button><button class="btn ghost" id="sf2">Прежняя версия (8.2.1)</button><small>${esc(name+': '+(e&&e.message||e)).slice(0,160)}</small></div>`;$('#sf1').onclick=()=>name==='home'?location.reload():go('home',null,'replace');$('#sf2').onclick=()=>window.arenaOld&&arenaOld()}
+/* снимок прогресса перед первым запуском новой версии: лежит в IndexedDB, не мешает основному сохранению */
+function snapOnce(){try{if(D.set.snap90)return;const raw=localStorage.getItem(LS);if(!raw)return;Cache.raw('bak:8.2.1',{t:Date.now(),d:raw});D.set.snap90=Date.now();save()}catch(e){console.warn(e)}}
 addEventListener('popstate',e=>{
  if(LB){LB.close();return}
  if(!$('#panic').hidden){history.pushState(e.state,'');return}
@@ -2323,6 +2339,7 @@ S.settings=()=>{const mb=(Cache.size()/1048576).toFixed(0);const segc=(id,v,arr)
 <h2>Видео</h2><div class="tg"><span>Макс. размер видео в сессии</span><select id="mv" style="width:auto">${[[100,'100 МБ'],[250,'250 МБ'],[500,'500 МБ'],[1000,'1 ГБ'],[0,'без лимита']].map(([v,t])=>`<option value="${v}" ${D.set.maxVidMB==v?'selected':''}>${t}</option>`).join('')}</select></div>
 <small>Видео из MEGA сначала скачиваются целиком, поэтому тяжёлые в сессиях пропускаются. В галерее открываются любые.</small>
 <h2>Кэш на телефоне</h2><div class="tg"><span>Занято ${mb} МБ из</span><select id="cm" style="width:auto">${[256,512,1024,2048,4096,8192].map(v=>`<option value="${v}" ${D.set.cacheMB==v?'selected':''}>${v>=1024?v/1024+' ГБ':v+' МБ'}</option>`).join('')}</select></div><small>Кэш экономит трафик MEGA.</small><button class="btn ghost" id="cc">Очистить кэш</button>
+<h2>Версия</h2><button class="btn ghost" id="vold">Вернуть прежнюю версию (8.2.1)</button><small>Одно нажатие. Прогресс общий и не теряется; обратно — кнопка «Новая версия →» наверху старой.</small>
 <h2>Прогресс</h2><small>Всё хранится только на этом устройстве. Сделай копию, чтобы не потерять.</small><div class="row"><button class="btn ghost" id="ex">Экспорт</button><button class="btn ghost" id="im">Импорт</button></div>
 <button class="btn ghost red" id="rr">Сбросить рейтинг</button><button class="btn ghost red" id="ra">Сбросить всё</button><div style="height:30px"></div></div>`;bind();
  $('#sl').onclick=()=>{const v=$('#lk').value.trim();if(!linkOk(v))return toast('Нужна полная ссылка на папку с ключом после #');D.link=v;save();start()};
@@ -2348,6 +2365,7 @@ S.settings=()=>{const mb=(Cache.size()/1048576).toFixed(0);const segc=(id,v,arr)
  $('#ex').onclick=()=>copyText(JSON.stringify({...D,link:''}));
  $('#im').onclick=()=>{const m=modal(`<p>Вставь сохранённый текст:</p><textarea rows="8" id="ij"></textarea><div class="row"><button class="btn ghost" data-c>Отмена</button><button class="btn pri" data-y>Импорт</button></div>`);m.querySelector('[data-c]').onclick=()=>m.remove();
   m.querySelector('[data-y]').onclick=()=>{try{const o=JSON.parse(m.querySelector('#ij').value);if(!o||typeof o!=='object'||!o.st)throw 0;const lk=D.link;D=hydrate(o);D.link=lk;save();rebuild();m.remove();toast('Прогресс восстановлен');go('home',null,'replace')}catch(e){toast('Не похоже на экспорт Арены')}}};
+ $('#vold').onclick=()=>arenaOld();
  $('#rr').onclick=async()=>{if(await ask('Сбросить рейтинги и дуэли?','Сбросить')){D.elo={};D.games={};save();toast('Готово')}};
  $('#ra').onclick=async()=>{if(await ask('Сбросить вообще всё: прогресс, статистику, воздержание, ссылку, кэш?','Сбросить всё')){Cache.clear();try{localStorage.removeItem(LS)}catch(e){}location.reload()}}};
 async function enableNotif(){if(!('Notification'in window)||!('serviceWorker'in navigator)){toast('Этот браузер не умеет уведомления');return false}
@@ -2378,7 +2396,7 @@ function megaHuman(e){const s=String(e&&(e.message||e));if(navigator.onLine===fa
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(sess)setPause(true);save()}else{if(sess)lockScreen();Cache.raw('meta:lastVisit',Date.now())}});
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
 window.__arena={relayStart,Cache,get LAST(){return LAST},get PH(){return PH},get SH(){return SH},almHit,almTick,get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine,weakStrike,vidShare,get PBY(){return PBY},makeGen};
-Cache.init().then(()=>{history.replaceState({name:'home'},'');start()});
+Cache.init().then(()=>{window.arenaUp=1;snapOnce();history.replaceState({name:'home'},'');start()}).catch(e=>window.arenaFail&&arenaFail(e&&e.message));
 }
 </script>
 </body>
