@@ -450,7 +450,7 @@ body[data-s=play] .toast{top:calc(72px + var(--st))}
 .cmd{transition:opacity .7s}.cmd.gone{opacity:0!important}.cmd b,.cmd small,.pfoot{opacity:var(--txo,1)}
 .lkd{position:absolute;right:16px;top:calc(var(--st) + 64px);z-index:4;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(10,5,16,.5);border:1px solid rgba(255,95,168,.45);pointer-events:none}.lkd svg{width:18px;height:18px;color:#ff5fa8;fill:#ff5fa8}.tbon .lkd{top:calc(var(--st) + 182px)}
 .stage video{pointer-events:none}
-.eg .holdb,.es .holdb{width:76px;height:76px;border-radius:50%;left:14px;padding:0}.eg .holdb small,.es .holdb small{display:none}.eg .holdb b,.es .holdb b,.eg .holdb.on b,.es .holdb.on b{font-size:12.5px;letter-spacing:.02em;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rh.eg .holdb,.rh.es .holdb{left:auto;right:14px}
+.eg .holdb,.es .holdb{width:76px;height:76px;border-radius:50%;left:14px;padding:0}.eg .holdb small,.es .holdb small{display:none}.eg .holdb b,.es .holdb b,.eg .holdb.on b,.es .holdb.on b{font-size:12.5px;letter-spacing:.02em;max-width:70px;overflow:hidden;white-space:normal;line-height:1.05}.rh.eg .holdb,.rh.es .holdb{left:auto;right:14px}
 /* езда на краю: счёт ударов на маленькой кнопке — крупно, его надо видеть краем глаза */
 .eg.ride .holdb.on b,.es.ride .holdb.on b{font-size:32px;line-height:1;max-width:none;overflow:visible;letter-spacing:0}.eg.ride .holdb.on small,.es.ride .holdb.on small{display:none}.eg .holdb{opacity:calc(var(--ui,.85)*.8)}.eg .cmd,.es .cmd{bottom:calc(var(--hb) + 98px)}
 .play.eg:has(>#hb.on)::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;border:3px solid rgba(255,95,184,.85);box-shadow:inset 0 0 36px rgba(255,47,160,.45)}
@@ -490,7 +490,7 @@ body[data-s=play] .toast{top:calc(72px + var(--st))}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='11.9',VERD='21 декабря';
+const LS='arena.v1';const VER='11.10',VERD='21 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2862,6 +2862,7 @@ let LIBT=Date.now();
 async function libRefresh(f){if(sess||OFFLINE||!D.link||D.link==='demo'||!f&&Date.now()-LIBT<20*6e4||navigator.onLine===false){if(f)toast(!D.link||D.link==='demo'?'В демо нечего проверять':sess?'Сейчас идёт сессия':'Нет интернета');return}LIBT=Date.now();const n0=BYID.size;try{await Promise.race([loadLib(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),40000))]);applyPersonal();const n=BYID.size-n0;if(n>0){toast('В папках новых файлов: '+n);if(!sess&&CUR&&CUR.name==='home')go('home',null,'replace')}else if(f)toast('Новых файлов нет: всё, что лежит в папках, уже здесь')}catch(e){console.warn(e);if(f)toast('MEGA не ответила. Попробуй чуть позже')}}
 /* лог обновлений */
 const NEWS=[
+['11.10','21 декабря',['Маленькая кнопка в банке пишет «НА КРАЮ» целиком, в две строки, а не «НА КР…»']],
 ['11.9','21 декабря',['Езда на краю: счёт ударов на маленькой кнопке теперь крупный — видно краем глаза, сколько до «стоп»']],
 ['11.8','21 декабря',['В день, когда замок закрылся, экран не зовёт на дразнилку: она нужна со следующего дня']],
 ['11.7','21 декабря',['Экран замка зовёт на дразнилку дня, если сегодня её ещё не было: одна кнопка — и ты с ней','В контракте банка — твоя история: сколько замков после банка, сколько выдержал, сколько нарушил']],
