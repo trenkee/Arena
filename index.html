@@ -490,7 +490,7 @@ body[data-s=play] .toast{top:calc(72px + var(--st))}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='11.15',VERD='21 декабря';
+const LS='arena.v1';const VER='11.16',VERD='21 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -630,12 +630,14 @@ function megaErr(e){const s=String(e&&(e.message||e));if(/quota|EOVERQUOTA|bandw
 function attr(node,t){return new Promise((res,rej)=>{try{const r=node.downloadAttribute(t,(e,b)=>e?rej(e):res(b));if(r&&r.then)r.then(res,rej)}catch(e){rej(e)}})}
 function rawDl(it,onP){if(it.demo)return demoBlob(it);return new Promise((res,rej)=>{try{const s=it.node.download({},(e,buf)=>e?rej(megaErr(e)):res(new Blob([buf],{type:mime(it.name)})));if(s&&s.on&&onP)s.on('progress',p=>{try{onP(p.bytesLoaded/(p.bytesTotal||it.size||1))}catch(e){}})}catch(e){rej(megaErr(e))}})}
 function offBlob(it,ks){return(async()=>{for(const k of ks){const b=await Cache.get(k+it.id);if(b)return b}return null})()}
+/* у файла нет готового превью в MEGA (часто у тяжёлых фото): качаем сам файл и уменьшаем, а не тянем крошечную миниатюру */
+async function shrink(b,max){try{const bm=await createImageBitmap(b),r=Math.min(1,max/Math.max(bm.width,bm.height));if(r>=1&&b.size<15e5){bm.close();return b}const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*r));c.height=Math.max(1,Math.round(bm.height*r));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close();return await new Promise(res=>c.toBlob(x=>res(x||b),'image/jpeg',.85))}catch(e){return b}}
 function prevUrl(it,t=0){const k=(t?'p:':'t:')+it.id;const u=TH.get(k);if(u)return Promise.resolve(u);
  if(!it.node&&!it.demo)return once(k,()=>offBlob(it,t?['p:','t:','f:']:['t:','p:','f:']).then(b=>b?TH.set(k,b):null));
  return once(k,()=>LT(async()=>{let b=await Cache.get(k);if(!b){if(it.demo)b=await demoBlob(it);else{
    try{b=new Blob([await attr(it.node,t)],{type:'image/jpeg'})}catch(e){
-    if(t===1){try{b=new Blob([await attr(it.node,0)],{type:'image/jpeg'})}catch(e2){}}
-    if(!b&&it.kind==='img'&&it.size<5e6)b=await rawDl(it);
+    if(it.kind==='img'&&it.size<4e7){try{const raw=await rawDl(it);if(it.size<8e6)Cache.put('f:'+it.id,raw);b=await shrink(raw,t?1280:360)}catch(e3){}}
+    if(!b&&t===1){try{b=new Blob([await attr(it.node,0)],{type:'image/jpeg'})}catch(e2){}}
     if(!b)return null}}
   Cache.put(k,b)}return TH.set(k,b)}))}
 function fullUrl(it,onP){const k='f:'+it.id;const u=FU.get(k);if(u)return Promise.resolve(u);
@@ -1590,7 +1592,7 @@ function sayFor(k,key,vars={}){const c=charOf(k),ch=c.type;const fill=t=>String(
  const pool=PH[ch]?.[key]&&PH[ch][key].length?PH[ch][key]:SH[key]||PH.tease[key]||[key];return fill(np(pool,ch+key))}
 const say=(key,vars)=>sayFor(curPk(),key,vars);
 function eventLine(k,key,fallback){const c=k&&charOf(k),a=c&&c.my&&c.my[key];return a&&a.trim()?sayFor(k,key):typeof fallback==='function'?fallback():fallback}
-const LOWR=new Map();function lowRes(it){if(LOWR.has(it.id))return LOWR.get(it.id);const pr=prevUrl(it,0).then(u=>new Promise(res=>{if(!u)return res('');const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=10;c.height=14;c.getContext('2d').drawImage(im,0,0,10,14);res(c.toDataURL('image/png'))}catch(e){res('')}};im.onerror=()=>res('');im.src=u})).catch(()=>'');LOWR.set(it.id,pr);return pr}
+const LOWR=new Map();function lowRes(it){if(LOWR.has(it.id))return LOWR.get(it.id);const pr=prevUrl(it,0).then(u=>new Promise(res=>{if(!u)return res('');const im=new Image();im.onload=()=>{try{const a=document.createElement('canvas');a.width=12;a.height=17;a.getContext('2d').drawImage(im,0,0,12,17);const c=document.createElement('canvas');c.width=120;c.height=170;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(a,0,0,120,170);res(c.toDataURL('image/jpeg',.8))}catch(e){res('')}};im.onerror=()=>res('');im.src=u})).catch(()=>'');LOWR.set(it.id,pr);return pr}
 let FBT=0;function vibFb(a){const n=performance.now();if(n-FBT<120)return;FBT=n;const tot=a.reduce((s,x,i)=>i%2?s:s+x,0);let f=document.getElementById('vfb');if(!f){f=document.createElement('div');f.id='vfb';document.body.append(f)}f.style.animation='none';void f.offsetWidth;f.style.animation=`vfb ${Math.min(600,Math.max(140,tot))}ms ease-out`;const pl=document.getElementById('play');if(pl&&tot>=60){pl.classList.remove('shk');void pl.offsetWidth;pl.classList.add('shk')}const c=Tempo.ctx;if(c){try{const o=c.createOscillator(),g=c.createGain(),t0=c.currentTime;o.frequency.value=95;g.gain.setValueAtTime(.35,t0);g.gain.exponentialRampToValueAtTime(.001,t0+Math.min(.5,tot/1000+.06));o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+.6)}catch(e){}}}
 const VTEST=[15,30,50,80,120,200];
 S.vibe=()=>{const V=D.vib,has=!!navigator.vibrate;ambient(null);
@@ -2864,6 +2866,7 @@ let LIBT=Date.now();
 async function libRefresh(f){if(sess||OFFLINE||!D.link||D.link==='demo'||!f&&Date.now()-LIBT<20*6e4||navigator.onLine===false){if(f)toast(!D.link||D.link==='demo'?'В демо нечего проверять':sess?'Сейчас идёт сессия':'Нет интернета');return}LIBT=Date.now();const n0=BYID.size;try{await Promise.race([loadLib(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),40000))]);applyPersonal();const n=BYID.size-n0;if(n>0){toast('В папках новых файлов: '+n);if(!sess&&CUR&&CUR.name==='home')go('home',null,'replace')}else if(f)toast('Новых файлов нет: всё, что лежит в папках, уже здесь')}catch(e){console.warn(e);if(f)toast('MEGA не ответила. Попробуй чуть позже')}}
 /* лог обновлений */
 const NEWS=[
+['11.16','21 декабря',['Фото без готового превью в MEGA (часто тяжёлые) больше не пустые и не пиксельные — Арена качает файл и сама уменьшает','Закрытые кадры в сейфе — мягкое размытие вместо квадратиков']],
 ['11.15','21 декабря',['Таймер под репликой не гаснет: текст уходит, счёт секунд остаётся до конца (переключатель «Таймер не гаснет»)']],
 ['11.14','21 декабря',['Банк: «Сразу за стол» снова доводит до стола — разогрев шесть минут вместо трёх','Сессия от 6 минут не обрывается «Рано»: если до шестой минуты не хватило секунд, она добавит пару фаз','Турбо — 6 минут; короткие сессии честно пишут «без финала»']],
 ['11.13','21 декабря',['Переключатель «Она может продлить банковый замок»: выключишь — после проигрыша в банке ровно 48 часов, контракт говорит то же']],
