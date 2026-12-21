@@ -488,7 +488,7 @@ body[data-s=play] .toast{top:calc(72px + var(--st))}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='11.7',VERD='21 декабря';
+const LS='arena.v1';const VER='11.8',VERD='21 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2860,6 +2860,7 @@ let LIBT=Date.now();
 async function libRefresh(f){if(sess||OFFLINE||!D.link||D.link==='demo'||!f&&Date.now()-LIBT<20*6e4||navigator.onLine===false){if(f)toast(!D.link||D.link==='demo'?'В демо нечего проверять':sess?'Сейчас идёт сессия':'Нет интернета');return}LIBT=Date.now();const n0=BYID.size;try{await Promise.race([loadLib(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),40000))]);applyPersonal();const n=BYID.size-n0;if(n>0){toast('В папках новых файлов: '+n);if(!sess&&CUR&&CUR.name==='home')go('home',null,'replace')}else if(f)toast('Новых файлов нет: всё, что лежит в папках, уже здесь')}catch(e){console.warn(e);if(f)toast('MEGA не ответила. Попробуй чуть позже')}}
 /* лог обновлений */
 const NEWS=[
+['11.8','21 декабря',['В день, когда замок закрылся, экран не зовёт на дразнилку: она нужна со следующего дня']],
 ['11.7','21 декабря',['Экран замка зовёт на дразнилку дня, если сегодня её ещё не было: одна кнопка — и ты с ней','В контракте банка — твоя история: сколько замков после банка, сколько выдержал, сколько нарушил']],
 ['11.6','21 декабря',['Окна с полем ввода поднимаются над клавиатурой телефона: «Отдать ей» после дразнилки и список в поиске модели больше не прячутся под ней','В контракте банка клавиатура убирается сама, как только набрал «согласен»']],
 ['11.5','21 декабря',['Жесты по фото работают и у самого края, пока новое фото ещё выезжает: край, свайп назад, двойной тап','Подсказки держатся, пока их дочитываешь; длинная больше не сменяется через полторы секунды','В финале любимые кадры идут по очереди: что видел недавно, уступает остальным из топа']],
@@ -2974,7 +2975,7 @@ function absTease(){const a=D.abs,k=a.kh&&PBY.has(a.kh)?a.kh:(a.kh=pickKeyholder
 /* экран замка при входе: её цвет, её слова, сколько осталось, до какого числа и почему */
 let ABS_SEEN=0;
 function absScreen(force){const a=D.abs;if(!a.on||D.set.lockScr===false||sess||!a.kh||$('#lks')||$('.modal'))return;const n=Date.now();if(!force&&n-ABS_SEEN<30*6e4)return;ABS_SEEN=n;
- const k=a.kh,ms=absLeftMs(),done=ms<=0,tz=!done&&!a.needNote&&a.lastTease!==today(),o=document.createElement('div');o.id='lks';o.className='lks';o.style.setProperty('--k',accOf(k));
+ const k=a.kh,ms=absLeftMs(),done=ms<=0,tz=!done&&!a.needNote&&a.lastTease!==today()&&dayKey(a.start)!==today(),o=document.createElement('div');o.id='lks';o.className='lks';o.style.setProperty('--k',accOf(k));
  o.innerHTML=`<div class="lkt"><i data-av="${esc(k)}"></i><b>${esc(nameOf(k))}</b><small>ключ у неё</small></div><p class="her lkq">${esc(done?(a.rel?'Время вышло. Разогрей себя — и я открою.':'Время вышло. Но решаю всё равно я.'):khLine(k,ms))}</p><div class="lkn" id="lkn">${lkClock(ms)}</div><small class="lku">${done?'срок вышел':'до '+fmtAt(absUntil())}</small><div class="lkr"><small>${a.src==='bank'?'проигрыш в банке':'причина'}</small><p>${esc((a.reason||'').slice(0,200))}</p></div>${a.brk?`<small class="lkb">контракт нарушен: ${a.brk} ${plural(a.brk,'раз','раза','раз')}</small>`:''}<div class="sp"></div>${tz?'<button class="btn pri big" id="lkt">Дразнилка дня<small>8–13 минут · сегодня ещё не было</small></button>':''}<button class="btn ${tz?'ghost':'pri big'}" id="lko">${done?(a.rel?'Разогрев':'Узнать её решение'):a.needNote?'Пара слов ей':'Терплю'}</button><button class="lnk" id="lkz">открыть замок</button>`;
  document.body.append(o);avFill(o);Tempo.vib([30,60,30]);const tk=setInterval(()=>{const e=document.getElementById('lkn');if(!e)return clearInterval(tk);e.innerHTML=lkClock(absLeftMs())},1000);
  const x=()=>{clearInterval(tk);o.classList.add('out');setTimeout(()=>o.remove(),450)};o.querySelector('#lko').onclick=()=>{x();if(done)go('abs');else if(a.needNote)absNoteAsk()};o.querySelector('#lkz').onclick=()=>{x();go('abs')};const lt=o.querySelector('#lkt');if(lt)lt.onclick=()=>{x();absTease()}}
