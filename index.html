@@ -512,7 +512,7 @@ body[data-s=play] .toast{top:calc(72px + var(--st))}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='11.21',VERD='21 декабря';
+const LS='arena.v1';const VER='11.22',VERD='21 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -530,7 +530,7 @@ function slPage(n){if(!slOn())return;const d=slDay();d.pages[n]=(d.pages[n]||0)+
 function slApp(){const n=performance.now();if(slVis&&slOn()){const d=slDay();d.app=Math.round((d.app||0)+(n-slVis)/1000);d.last=Date.now()}slVis=document.hidden?0:n;slSave(document.hidden)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&slOn())slDay().opens++;slApp()});addEventListener('pagehide',()=>{slApp();slSave(1)});setInterval(()=>{if(!document.hidden)slApp()},6e4);
 function slSess(s,res,min,pk){if(!slOn()||!s||s.cal)return;try{const o=s.opt||{},p=s.plan&&s.plan[s.i],d=slDay(),n=Date.now(),x={e:n,h:new Date(n).getHours(),min:Math.round(min*10)/10,res,src:o.src||'',pk:pk||'',mode:o.mode||'',dur:o.turbo?'t':o.dur,ed:s.edges||0,rd:s.rides||0,rb:s.rideBr||0,ho:Math.round((s.holds||0)*10)/10,hm:Math.round((s.holdMax||0)*10)/10,pi:s.i,pn:s.plan?s.plan.length:0,pt:p?Math.round((s.phT||0)/1000):null,tk:D.tok,db:D.debt,ch:s.chance??null,fr:s.frames||0,ph:p?p.k:'',el:o.dur?Math.round(s.el/(o.dur*600))/100:null,v:VER};
- ['tb','zl','relief','wk','honest','climax'].forEach(k=>{if(s[k])x[k]=1});['zalog','vd','warm','relay','sub','resume','gift','soft'].forEach(k=>{if(o[k])x[k]=o[k]===true?1:o[k]});if(D.abs.on)x.lock=D.abs.src||'self';
+ ['tb','zl','relief','wk','honest','climax'].forEach(k=>{if(s[k])x[k]=1});['zalog','vd','warm','relay','resume','gift','soft'].forEach(k=>{if(o[k])x[k]=o[k]===true?1:o[k]});if(o.sub)x.sub=1;if(D.abs.on)x.lock=D.abs.src||'self';
  SLOG.s.push(x);setTimeout(()=>slPush(1),1500);d.ses++;d.min=Math.round((d.min+min)*10)/10;if(res==='quit')d.quit++;if(res==='finished'||res==='relief')d.fin++;slSave(1)}catch(e){}}
 /* по каждой модели: рейтинг, бои, лайки, время до края, сколько смотрел */
 function slModels(){const lk={};for(const id in D.likes||{}){const it=BYID.get(id);if(it)lk[it.m]=(lk[it.m]||0)+1}const r=x=>Math.round((x||0)*10)/10;
@@ -564,7 +564,8 @@ const wkey=W=>{let t=0;const e=Object.entries(W).filter(x=>x[1]>0);for(const[,w]
 const DEF={v:2,link:'',elo:{},games:{},likes:{},seen:{},bans:{},ach:{},chars:{},alias:{},nomerge:{},wk:{it:{},m:{}},log:{},last:{},debt:0,dh:{},dhT:{},cal:{cs:0,x:[],own:0,undo:1},dz:{ch:[],open:0,ban:0,need:2},vault:{it:{},keys:0},vib:{min:0,fb:0,ok:{},chk:0},bb:[],
  abs:{on:false,start:0,target:'',reason:'',kh:'',lastTease:'',paid:'',ext:0,hist:[],until:0,src:'',notes:[],tz:0,rides:0,rideBr:0,edges:0,min:0,brk:0,rel:0,warm:null,needNote:null,tkD:0},tok:2,tokDay:'',keys:0,coll:{},cards:[],hideF:{},hideP:{},gem:{prov:'gemini',key:'',model:'',cands:[],okey:'',omodel:'',ocands:[],on:true},tm:{n:0,s:0},tmP:{},inbox:[],tune:{},ap:{rel:0,jeal:0,week:{k:'',ses:0,edges:0,lose:0},cstreak:0,honest:0,wishPending:0,wish:'',truth:0,harsh:0,lockWeek:'',night:0,nightReady:0,erkem:0,edgesTotal:0,lastLose:0,lastSes:0,since:0,decayDay:'',letterDay:'',loyalWeek:''},star:{ref:0,refWeek:'',give:0},rebel:{lastFin:0},prevSess:null,sessHist:[],persSeed:0,motd:{day:'',k:''},bonusPaint:0,
  st:{xp:0,sessions:0,wins:0,denied:0,losses:0,minutes:0,streak:0,lastDay:'',duels:0,spins:0,edges:0,frames:0},
- set:{vibe:true,sound:false,visual:true,vsound:false,inten:'mid',dur:45,src:'mix',mode:'game',preset:'fast',hand:'left',layout:'side',lift:170,uiA:.85,fit:1,hotBtn:false,fc:'mid',voice:false,cun:1,cacheMB:1024,maxVidMB:250,notif:false,glide:true,cdStop:true,recs:true,calm:true,react:true,stopTease:true,graph:true,trickMix:true,softBack:true,charge:true,arousal:true,series:true,beat:true,combo:true,cards:true,daily:true,adv:true,calls:true,tri:true,dare:true,cnt:true,heart:true,tilt:true,mot:true,gift:true,breath:true,dbl:true,bj:true,bank:true,edgeUI:'g',txo:1,fade:true,vidMix:true,ride:true,rideLock:true,finMin:true,bkLock:true,bkSign:true,lockScr:true,absNote:true,warm:true,bkExt:true,tmKeep:true,slog:true,mgMl:true,mgSnd:true,slSync:true}};
+ set:{vibe:true,sound:false,visual:true,vsound:false,inten:'mid',dur:45,src:'mix',mode:'game',preset:'fast',hand:'left',layout:'side',lift:170,uiA:.85,fit:1,hotBtn:false,fc:'mid',voice:false,cun:1,cacheMB:1024,maxVidMB:250,notif:false,glide:true,cdStop:true,recs:true,calm:true,react:true,stopTease:true,graph:true,trickMix:true,softBack:true,charge:true,arousal:true,series:true,beat:true,combo:true,cards:true,daily:true,adv:true,calls:true,tri:true,dare:true,cnt:true,heart:true,tilt:true,mot:true,gift:true,breath:true,dbl:true,bj:true,bank:true,edgeUI:'g',txo:1,fade:true,vidMix:true,ride:true,rideLock:true,finMin:true,bkLock:true,bkSign:true,lockScr:true,absNote:true,warm:true,bkExt:true,tmKeep:true,slog:true,mgMl:true,mgSnd:true,slSync:true},
+ lnk:[],cast:{},fold:{},foldV:0};
 const fresh=()=>JSON.parse(JSON.stringify(DEF));
 function hydrate(o){o=o||{};const d=Object.assign(fresh(),o);for(const k of['st','set','abs','wk','gem','motd','tm','ap','star','rebel'])d[k]=Object.assign(fresh()[k],o[k]||{});d.wk.it=d.wk.it||{};d.wk.m=d.wk.m||{};d.abs.hist=d.abs.hist||[];delete d.zalog;d.cal=Object.assign({cs:0,x:[],own:0,undo:1},d.cal||{});d.cal.x=d.cal.x||[];d.dz=Object.assign({ch:[],open:0,ban:0,need:2},d.dz||{});d.vault=Object.assign({it:{},keys:0},d.vault||{});d.vib=Object.assign({min:0,fb:0,ok:{},chk:0},d.vib||{});d.favM=d.favM||{};d.chg=Object.assign({pts:0,ref:0,den:0},d.chg||{});d.alb=Object.assign({q:[],j:0,n:0,pity:0,s:{},g:{},fs:{}},d.alb||{});d.off=d.off||{};d.gf=Object.assign({t:0,g:{},i:0},d.gf||{});d.gf.g=d.gf.g||{};d.bk=Object.assign({fin:0,ban:0,full:0,day:'',st:'',b:0,L:0,plus:0},d.bk||{});if(!d.bk.fin)d.bk.fin=d.lastFin||Date.now()-864e5;d.vault.by=d.vault.by||{};d.vault.bk=d.vault.bk||{};if(!d.m101){d.m101=1;if((d.bk.ban||0)>Date.now()){for(const id in d.vault.bk){delete d.vault.it[id];delete d.vault.by[id]}d.vault.bk={};Object.assign(d.bk,{ban:0,full:0,st:'',b:0,L:0});d.m101n=1}}if(!d.set.m111){d.set.m111=1;if((d.st.sessions||0)>0||d.tok!==2)d.m111n=1;d.tok=3;d.keys=0;d.debt=0;d.dh={};d.dhT={};d.vault.keys=0;d.chg={pts:0,ref:0,den:0};d.alb={q:[],j:0,n:0,pity:0,s:{},g:{},fs:{}};d.fbonus=0;d.bonusPaint=0;d.tokDay=''}return d}
 let D=null;try{D=JSON.parse(localStorage.getItem(LS))}catch(e){}
@@ -610,24 +611,25 @@ function moveKey(a,b){if(!a||a===b)return false;let ch=false;
  if(D.alb&&D.alb.g[a]){const A=D.alb;if(!A.g[b]){A.g[b]=A.g[a];A.s[b]=A.s[a];if(A.fs[a])A.fs[b]=A.fs[a]}delete A.g[a];delete A.s[a];delete A.fs[a];ch=true}
  return ch}
 let FOLDERS=[],PERSONS=[],SUGG=[];const PBY=new Map(),BYID=new Map();
-const nameOf=k=>{const t=k&&D.chars[k]&&D.chars[k].pers;return t&&PERS[t]?PERS[t].name:PBY.get(k)?.name||k||'—'};
+const NM0={karnaval:'Валя'},castN=k=>(D.cast&&D.cast[k]&&D.cast[k].n)||NM0[k]||'';
+const nameOf=k=>{const t=k&&D.chars[k]&&D.chars[k].pers;return t&&PERS[t]?PERS[t].name:castN(k)?castN(k):PBY.get(k)?.name||k||'—'};
 const nmPair=(a,b)=>D.nomerge[a+'|'+b]||D.nomerge[b+'|'+a];
 function rebuild(){
- const keyOf=f=>D.alias[f.name]||norm(f.name);
+ const keyOf=f=>f.k||D.alias[f.name]||norm(f.name),FX=/^(x:|c_|m_)/;
  const P={};const find=k=>{while(P[k]!==undefined&&P[k]!==k)k=P[k];return k};
  const better=(a,b)=>a.length!==b.length?a.length<b.length:a<b;
  const uni=(a,b)=>{a=find(a);b=find(b);if(a===b)return;if(better(a,b))P[b]=a;else P[a]=b};
  const FV=FOLDERS.filter(f=>!D.hideF[f.name]);const keys=[...new Set(FV.map(keyOf))];
- for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){const a=keys[i],b=keys[j];if(a.startsWith('x:')||b.startsWith('x:')||nmPair(a,b))continue;const[s,l]=a.length<=b.length?[a,b]:[b,a];if(s.length>=6&&(l.startsWith(s)||l.endsWith(s)))uni(a,b)}
+ for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){const a=keys[i],b=keys[j];if(FX.test(a)||FX.test(b)||nmPair(a,b))continue;const[s,l]=a.length<=b.length?[a,b]:[b,a];if(s.length>=6&&(l.startsWith(s)||l.endsWith(s)))uni(a,b)}
  const G=new Map();let moved=false;
  for(const f of FV){const k0=keyOf(f),r=find(k0);let g=G.get(r);if(!g)G.set(r,g={k:r,folders:[],items:[]});g.folders.push(f.name);for(const it of f.items){it.m=r;g.items.push(it)}
-  if(f.name!==r&&moveKey(f.name,r))moved=true;if(k0!==r&&moveKey(k0,r))moved=true}
- PERSONS=[...G.values()].filter(g=>!D.hideP[g.k]);for(const p of PERSONS){p.name=p.folders.slice().sort((a,b)=>a.length-b.length)[0];p.imgs=p.items.filter(i=>i.kind==='img')}
+  if(!f.h&&!f.k){if(f.name!==r&&moveKey(f.name,r))moved=true;if(k0!==r&&moveKey(k0,r))moved=true}}
+ PERSONS=[...G.values()].filter(g=>!D.hideP[g.k]);for(const p of PERSONS){p.name=castN(p.k)||(p.folders.filter(f=>!f.startsWith('L:')).sort((a,b)=>a.length-b.length)[0])||nameOf(p.k)||'Без имени';p.imgs=p.items.filter(i=>i.kind==='img')}
  PERSONS.sort((a,b)=>a.name.localeCompare(b.name));PBY.clear();BYID.clear();for(const p of PERSONS){PBY.set(p.k,p);for(const it of p.items)BYID.set(it.id,it)}
  SUGG=[];const R=PERSONS.map(p=>p.k);
- for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.startsWith('x:')||b.startsWith('x:')||nmPair(a,b))continue;const m=Math.min(a.length,b.length),lim=m>=6?2:m>=4?1:0;if(lim&&Math.abs(a.length-b.length)<=lim&&lev(a,b)<=lim)SUGG.push([a,b])}
+ for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(FX.test(a)||FX.test(b)||nmPair(a,b))continue;const m=Math.min(a.length,b.length),lim=m>=6?2:m>=4?1:0;if(lim&&Math.abs(a.length-b.length)<=lim&&lev(a,b)<=lim)SUGG.push([a,b])}
  if(moved)save()}
-function mergePersons(from,to){const p=PBY.get(from);if(!p||from===to)return;for(const f of p.folders)D.alias[f]=to;delete D.nomerge[from+'|'+to];delete D.nomerge[to+'|'+from];moveKey(from,to);save();rebuild()}
+function mergePersons(from,to){const p=PBY.get(from);if(!p||from===to)return;for(const f of p.folders)if(!f.startsWith('L:'))D.alias[f]=to;for(const l of D.lnk)if(l.k===from){l.k=to;l.ch=''}for(const f of FOLDERS)if(f.k===from)f.k=to;delete D.nomerge[from+'|'+to];delete D.nomerge[to+'|'+from];moveKey(from,to);save();rebuild()}
 function splitFolder(name){D.alias[name]='x:'+name.toLowerCase();save();rebuild()}
 
 /* ================= MEGA, загрузка, кэш ================= */
@@ -640,21 +642,53 @@ function demoBlob(it){return new Promise(r=>{const c=document.createElement('can
  g.font='26px sans-serif';for(let y=0;y<5;y++)for(let x=0;x<4;x++)g.fillText(String.fromCharCode(65+y*4+x),90+x*180,110+y*200);c.toBlob(b=>r(b),'image/jpeg',.82)})}
 let MEGA=null;
 async function megaLib(){if(MEGA)return MEGA;for(const u of['https://cdn.jsdelivr.net/npm/megajs@1/dist/main.browser-es.mjs','https://unpkg.com/megajs@1/dist/main.browser-es.mjs']){try{MEGA=await import(u);return MEGA}catch(e){console.warn(e)}}throw new Error('Не удалось загрузить модуль MEGA. Проверь интернет.')}
-function mk(node,path,k){return{id:(path?path+'/':'')+node.name,name:node.name,sub:path,kind:k,size:node.size||0,node}}
+/* постоянный номер файла или папки в MEGA: не меняется при переименовании. По нему держатся лайки, сейф и кэш */
+const hOf=n=>n.nodeId||(Array.isArray(n.downloadId)?n.downloadId[1]:'')||'';
+const IDS=(()=>{try{return JSON.parse(localStorage.getItem('arena.ids')||'{}')||{}}catch(e){return{}}})(),LNKE={};let LNKN={};
+function mk(node,path,k){const h=hOf(node);return{id:(h&&IDS[h])||(path?path+'/':'')+node.name,h,name:node.name,sub:path,kind:k,size:node.size||0,node}}
 function walk(n,path,out){for(const c of n.children||[]){if(c.directory)walk(c,path+'/'+c.name,out);else{const k=kindOf(c.name||'');if(k)out.push(mk(c,path,k))}}}
-async function loadLib(){let folders=[];
- if(D.link==='demo')folders=demoFolders();
- else{const M=await megaLib();const root=M.File.fromURL(D.link.trim());try{root.api.userAgent=null}catch(e){}await root.loadAttributes();
-  if(!root.directory)throw new Error('Это ссылка на файл, а нужна ссылка на папку (mega.nz/folder/…)');
-  let top=root.children||[];
-  while(top.length===1&&top[0].directory&&(top[0].children||[]).filter(c=>c.directory).length>1)top=top[0].children||[];
-  const loose=[];
-  for(const c of top){if(c.directory){const items=[];walk(c,c.name,items);folders.push({name:c.name,items})}else{const k=kindOf(c.name||'');if(k)loose.push(mk(c,'Без папки',k))}}
-  if(loose.length)folders.push({name:'Без папки',items:loose})}
- FOLDERS=folders.filter(f=>f.items.length);if(!FOLDERS.length)throw new Error('В папке не нашлось фото или видео.');OFFLINE=0;rebuild();
- if(D.link!=='demo')Cache.raw('meta:lib',{link:D.link,t:Date.now(),f:FOLDERS.map(f=>({name:f.name,items:f.items.map(i=>[i.id,i.name,i.sub,i.kind,i.size])}))})}
+/* ссылка: обычная на папку или адрес вложенной папки из браузера (…#ключ/folder/номер) */
+async function openLink(u){const M=await megaLib();u=String(u).trim();const m=u.match(/^(.*#[^/]+)\/folder\/([\w-]+)/),root=M.File.fromURL(m?m[1]:u);try{root.api.userAgent=null}catch(e){}
+ await Promise.race([root.loadAttributes(),new Promise((_,j)=>setTimeout(()=>j(new Error('MEGA не ответила на ссылку')),3e4))]);if(!root.directory)throw new Error('Это ссылка на файл, а нужна ссылка на папку (mega.nz/folder/…)');
+ if(!m)return root;let hit=null;const go=n=>{for(const c of n.children||[]){if(hit)return;if(c.directory){if(hOf(c)===m[2])hit=c;else go(c)}}};go(root);if(!hit)throw new Error('Вложенная папка по этой ссылке не нашлась');return hit}
+/* один раз: папки уже переименовали, а прогресс и лайки лежат под старыми именами — вернуть на место */
+const OLDF={'кольцо':['dohik','doshik'],'бандитка':['karnaval'],'эвелин':['evelyn']};
+function dwalk(o,f){if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'){const w=f(v);if(w!==v)o[k]=w}else dwalk(v,f);if(!Array.isArray(o)){const n=f(k);if(n!==k){if(o[n]===undefined)o[n]=o[k];delete o[k]}}}}
+function rekey(a,b){if(!a||!b||a===b)return;const ca=D.chars[a],cb=D.chars[b];if(ca&&cb){for(const f of['prompt','lines','my','ai','persona'])if(ca[f]&&!cb[f])cb[f]=ca[f];delete D.chars[a]}if(!D.games[a])delete D.elo[a];
+ const ta=D.tmP[a];if(ta){const t=D.tmP[b]||(D.tmP[b]={n:0,s:0});t.n+=ta.n||0;t.s+=ta.s||0;delete D.tmP[a]}if(D.dh[a]){D.dh[b]=(D.dh[b]||0)+D.dh[a];delete D.dh[a]}
+ moveKey(a,b);const f=x=>x===a?b:x;for(const k in D)if(!['link','lnk','fold','alias','hideF','gem'].includes(k)){if(D[k]===a)D[k]=b;else dwalk(D[k],f)}dwalk(SLOG.s,f);slSave(1)}
+function oldBase(name,rels,names,known){const nk=norm(name);const has=k=>known.has(k)||D.last[k]||D.elo[k]!==undefined;
+ const t=(OLDF[nk]||[]).flatMap(k=>[...known.keys()].filter(p=>norm(p)===k).sort((a,b)=>known.get(b).size-known.get(a).size).concat(D.last[k]||D.elo[k]!==undefined?[k]:[])).find(p=>!names.has(p));if(t)return t;
+ if(D.last[nk]||D.games[nk]||D.alias[name])return'';let best='',bn=0;const R=new Set(rels);for(const[p,S]of known){if(names.has(p))continue;let n=0;S.forEach(x=>{if(R.has(x))n++});if(n>=5&&n>=S.size*.5&&n>bn){bn=n;best=p}}return has(norm(best))?best:''}
+function foldFix(list){/* list: [{name,h,node}] верхние папки общей ссылки */
+ const taken=new Set(Object.values(D.fold)),names=new Set(list.map(f=>f.name));
+ if(!D.foldV){try{if(!localStorage.getItem('arena.pre1122'))localStorage.setItem('arena.pre1122',JSON.stringify({...D,link:'',lnk:[]}))}catch(e){}const known=new Map(),add=id=>{const i=String(id).indexOf('/');if(i>0){const p=id.slice(0,i);if(!known.has(p))known.set(p,new Set());known.get(p).add(id.slice(i+1))}};
+  Object.keys(D.likes).forEach(add);Object.keys(D.wk.it).forEach(add);Object.keys(D.vault.it).forEach(add);Object.keys(Cache.meta).forEach(k=>add(k.slice(2)));
+  const mv=[];for(const f of list){const rels=[],go=(n,p)=>{for(const c of n.children||[])c.directory?go(c,p+c.name+'/'):rels.push(p+c.name)};go(f.node,'');const o=oldBase(f.name,rels,names,known);const b=o||f.name;if(f.h)D.fold[f.h]=b;if(o)mv.push([f.name,o])}
+  for(const[a,b]of mv){names.add(b);const ka=norm(a),kb=D.alias[b]||norm(b);rekey(ka,kb);const fx=x=>x.startsWith(a+'/')?b+x.slice(a.length):x;for(const k of['likes','wk','vault','chars','adv','alb','coll','cards','gem_'])if(D[k])dwalk(D[k],fx)}
+  if(list.length){D.foldV=1;save()}}
+ let ch=0;for(const f of list){if(!f.h){f.b=f.name;continue}if(!D.fold[f.h]){let b=f.name,n=2;while(taken.has(b))b=f.name+' '+n++;D.fold[f.h]=b;taken.add(b);if(!D.alias[b])D.alias[b]='m_'+f.h;ch=1}f.b=D.fold[f.h]}if(ch)save()}
+async function loadLib(){
+ if(D.link==='demo'){FOLDERS=demoFolders().filter(f=>f.items.length);OFFLINE=0;rebuild();return}
+ const src=[...D.lnk.map(l=>({l,u:l.u})),...(D.link?[{u:D.link}]:[])],res=[];let q=0;if(!src.length)throw new Error('Нет ни одной ссылки на папку');await megaLib();
+ await Promise.all([0,1,2,3].map(async()=>{while(q<src.length){const x=src[q++];try{x.n=await openLink(x.u);if(x.l)delete LNKE[x.l.id]}catch(e){x.e=e;if(x.l)LNKE[x.l.id]=megaHuman(e)}}}));
+ const ok=src.filter(x=>x.n);if(!ok.length)throw src[src.length-1].e;
+ const folders=[],used=new Set(),ids=new Map(),own=new Set();LNKN={};let idc=0;
+ /* первыми — собственные ссылки: файл принадлежит тому, кому дали папку, из общей он уходит */
+ const root=src.find(x=>!x.l),tops=[],loose=[];
+ if(root&&root.n){let top=root.n.children||[];while(top.length===1&&top[0].directory&&(top[0].children||[]).filter(c=>c.directory).length>1)top=top[0].children||[];
+  for(const c of top)if(c.directory)tops.push({name:c.name,h:hOf(c),node:c});else{const k=kindOf(c.name||'');if(k)loose.push(c)}foldFix(tops);
+  for(const f of tops){const it=[];walk(f.node,f.b,it);f.items=it;for(const x of it)if(x.h&&!IDS[x.h]){IDS[x.h]=x.id;idc=1}}}
+ const put=(f)=>{f.items=f.items.filter(it=>{if(it.h){if(used.has(it.h))return false;used.add(it.h)}if(ids.has(it.id))it.id+='~'+(it.h||ids.size);ids.set(it.id,1);if(it.h&&!IDS[it.h]){IDS[it.h]=it.id;idc=1}return true});if(f.items.length)folders.push(f)};
+ let cached=null;for(const x of src){if(!x.l)continue;const l=x.l,nm='L:'+l.id;if(x.n){const it=[];walk(x.n,nm,it);LNKN[l.id]=it.length;if(it.length)own.add(l.k);put({name:nm,h:hOf(x.n),k:l.k,items:it})}}
+ for(const x of src)if(x.l&&!x.n&&!own.has(x.l.k)&&!tops.some(f=>(D.alias[f.b]||norm(f.b))===x.l.k)){cached=cached||await offLib();const f=cached&&cached.fs.find(f=>f.name==='L:'+x.l.id);if(f)put(f)}
+ for(const f of tops)if(!own.has(D.alias[f.b]||norm(f.b)))put({name:f.b,h:f.h,items:f.items});
+ if(loose.length)put({name:'Без папки',items:loose.map(c=>mk(c,'Без папки',kindOf(c.name)))});
+ if(idc)try{localStorage.setItem('arena.ids',JSON.stringify(IDS))}catch(e){}
+ if(!folders.length)throw new Error('В папке не нашлось фото или видео.');FOLDERS=folders;OFFLINE=0;rebuild();
+ Cache.raw('meta:lib',{link:D.link,t:Date.now(),f:FOLDERS.map(f=>({name:f.name,h:f.h,k:f.k,items:f.items.map(i=>[i.id,i.name,i.sub,i.kind,i.size])}))})}
 let OFFLINE=0;
-async function offLib(){const L=await Cache.rawGet('meta:lib');if(!L||L.link!==D.link)return 0;const fs=L.f.map(f=>({name:f.name,items:f.items.filter(a=>Cache.has('t:'+a[0])||Cache.has('p:'+a[0])||Cache.has('f:'+a[0])).map(a=>({id:a[0],name:a[1],sub:a[2],kind:a[3],size:a[4],node:null}))})).filter(f=>f.items.length);return fs.length?{fs,t:L.t,n:fs.reduce((s,f)=>s+f.items.length,0)}:0}
+async function offLib(){const L=await Cache.rawGet('meta:lib');if(!L||L.link!==D.link)return 0;const fs=L.f.filter(f=>!f.name.startsWith('L:')||D.lnk.some(l=>'L:'+l.id===f.name)).map(f=>({name:f.name,h:f.h,k:f.name.startsWith('L:')?D.lnk.find(l=>'L:'+l.id===f.name).k:f.k,items:f.items.filter(a=>Cache.has('t:'+a[0])||Cache.has('p:'+a[0])||Cache.has('f:'+a[0])).map(a=>({id:a[0],name:a[1],sub:a[2],kind:a[3],size:a[4],node:null}))})).filter(f=>f.items.length);return fs.length?{fs,t:L.t,n:fs.reduce((s,f)=>s+f.items.length,0)}:0}
 async function startOffline(){const o=await offLib();if(!o)return toast('В кэше ничего нет: без сети открыть нечего');FOLDERS=o.fs;OFFLINE=1;rebuild();applyPersonal();homeIn();toast('Без сети: доступно '+o.n+' сохранённых файлов')}
 const Cache={db:null,meta:{},
  async init(){try{this.meta=JSON.parse(localStorage.getItem('arena.cache')||'{}')}catch(e){this.meta={}}
@@ -1136,11 +1170,11 @@ addEventListener('popstate',e=>{
 const linkOk=v=>/mega\.(nz|co\.nz)\/(folder\/|#F!)/.test(v)&&v.includes('#');
 S.setup=err=>{app.innerHTML=`<div class="wrap" style="padding-top:calc(9vh + var(--st))"><h1 class="logo" style="margin-bottom:12px">Арена</h1><p>Подключи папку MEGA, где лежат папки с никами.</p>
 <input id="lk" inputmode="url" autocomplete="off" placeholder="https://mega.nz/folder/…#…" value="${esc(D.link==='demo'?'':D.link)}">
-<p class="err">${esc(err||'')}</p><button class="btn pri" id="ok">${err&&D.link&&D.link!=='demo'?'Попробовать снова':'Подключить'}</button><div id="offb"></div><button class="btn ghost" id="dm">Посмотреть демо</button>
+<p class="err">${esc(err||'')}</p><button class="btn pri" id="ok">${err&&D.link&&D.link!=='demo'?'Попробовать снова':'Подключить'}</button><div id="offb"></div><button class="btn ghost" id="scast">Дать каждой свою папку</button><button class="btn ghost" id="dm">Посмотреть демо</button>
 <details class="grp" style="margin-top:18px"><summary>${ico('link')}<span><b>Где взять ссылку</b></span>${ico('r','c')}</summary><div class="gin"><ol class="how" style="margin-top:10px"><li>В MEGA открой меню нужной папки → «Поделиться» → «Получить ссылку».</li><li>Ссылка нужна целиком, с ключом после <b>#</b>.</li><li>Она хранится только на этом телефоне.</li></ol></div></details></div>`;
  if(D.link&&D.link!=='demo')offLib().then(o=>{const el=$('#offb');if(o&&el){el.innerHTML=`<button class="btn ghost" id="offgo">Открыть без сети · ${o.n} сохранённых</button>`;$('#offgo').onclick=startOffline}});
  $('#ok').onclick=()=>{const v=$('#lk').value.trim();if(!linkOk(v))return void($('.err').textContent='Нужна полная ссылка на папку с ключом после #: mega.nz/folder/…#…');D.link=v;save();start()};
- $('#dm').onclick=()=>{D.link='demo';save();start()}};
+ $('#scast').onclick=()=>go('cast');$('#dm').onclick=()=>{D.link='demo';save();start()}};
 /* кто стоит на главной: личные героини, модель дня, свои, недавние */
 function heroes(){const out=[''],add=k=>{if(k&&PBY.has(k)&&!banned(k)&&PBY.get(k).imgs.length&&!out.includes(k))out.push(k)};
  ['ring','apai','rival','star','rebel','host'].forEach(t=>add(persKey(t)));add(D.motd.k);Object.keys(D.favM).sort((a,b)=>D.favM[b]-D.favM[a]).slice(0,5).forEach(add);
@@ -1371,7 +1405,7 @@ S.model=k=>{const m=PBY.get(k);if(!m)return go('home',null,'replace');markSeen(k
  document.querySelectorAll('.dzth span[data-id]').forEach(sp=>{const it=BYID.get(sp.dataset.id);if(it)lowRes(it).then(u=>{if(u)sp.firstChild.style.backgroundImage=`url("${u}")`}).catch(()=>{})});
  const wb=$('#wish');if(wb)wb.onclick=pxWish;const mgb=$('#mlgb');if(mgb)mgb.onclick=()=>mlGame(k);const dz=$('#dzz');if(dz)dz.onclick=()=>{DZWANT=1;go('prep',k)};
  $('#mst').onclick=e=>{const on=favStar(k),b=e.currentTarget;b.classList.toggle('on',on);b.innerHTML=ico('star',on?'f':'');toast(on?'Теперь она в твоих':'Убрал из своих')};
- $('#mmo').onclick=()=>sheet(nameOf(k),[['moon',ofOn(k)?'Вернуть её сегодня':'Сегодня не она','до 9 утра, без штрафов',()=>ofAsk(k,()=>go('home',null,'replace'))],['edit','Характер и реплики','тип, фразы, фото для сцен, папки',()=>go('char',k)],['book','Продолжить ролку','скопировать промпт и контекст',()=>copyText(roleContext(k))],['x','Скрыть модель','вернуть можно в настройках',async()=>{if(await ask(`Скрыть «${m.name}»? Она пропадёт из сессий, рулетки, турнира и досье. Вернуть можно в настройках.`,'Скрыть')){D.hideP[k]=m.name;save();rebuild();go('home',null,'replace')}}]]);
+ $('#mmo').onclick=()=>sheet(nameOf(k),[['moon',ofOn(k)?'Вернуть её сегодня':'Сегодня не она','до 9 утра, без штрафов',()=>ofAsk(k,()=>go('home',null,'replace'))],['edit','Характер и реплики','тип, фразы, фото для сцен, папки',()=>go('char',k)],['link','Папка MEGA','своя ссылка для неё',()=>castSheet(k)],['book','Продолжить ролку','скопировать промпт и контекст',()=>copyText(roleContext(k))],['x','Скрыть модель','вернуть можно в настройках',async()=>{if(await ask(`Скрыть «${m.name}»? Она пропадёт из сессий, рулетки, турнира и досье. Вернуть можно в настройках.`,'Скрыть')){D.hideP[k]=m.name;save();rebuild();go('home',null,'replace')}}]]);
  const draw=()=>grid($('#gal'),m.items.filter(i=>f===null||subOf(i)===f));
  app.querySelectorAll('.chip[data-s]').forEach(c=>c.onclick=()=>{app.querySelectorAll('.chip[data-s]').forEach(x=>x.classList.remove('on'));c.classList.add('on');f=c.dataset.s===''?null:subs[+c.dataset.s];draw()});draw();
  setDock({id:'mqs',t:'Начать с ней',s:optLabel(),f:()=>quickModel(k),side:{id:'mtn',i:'gear',l:'Настроить сессию',f:()=>go('prep',k)}})};
@@ -1395,7 +1429,7 @@ S.char=k=>{const p=PBY.get(k);if(!p)return go('home',null,'replace');const c=cha
  ${c.pers==='ring'?G('heart','Фальшивая милость','два фото для сцены и Залога',`<small>Без пары фото сцена не запускается и Залог не играется.</small><div class="row" style="margin:12px 0">${[['m2','Кадр 2 · мягкий взгляд','m2s'],['m1','Кадр 1 · обрубок','m1s'],['mav','Аватар','mavs']].map(([i,t,s])=>`<button id="${i}" style="text-align:center"><span class="gt" style="display:grid;place-items:center;color:var(--dim)" id="${i}p">${ico('plus')}</span><small style="display:block;margin-top:5px">${t}</small><small id="${s}" hidden></small></button>`).join('')}</div>`,0,'mercyG'):''}${c.pers==='star'?G('bolt','Пульт','фото для мини-игры: '+(c.mlPh||[]).filter(Boolean).length+' из 3',`<small>Игра идёт на одном фото — каждый раз случайное из этих. Пусто — возьмёт её лайкнутые или самые горячие.</small><div class="row" style="margin:12px 0">${[0,1,2].map(i=>`<button id="ml${i}" style="text-align:center"><span class="gt" style="display:grid;place-items:center;color:var(--dim)" id="ml${i}p">${ico('plus')}</span><small style="display:block;margin-top:5px">Фото ${i+1}</small></button>`).join('')}</div>`,0,'mlG'):''}
  ${G('mail','Её реплики',nMy?'твоих строк: '+nMy:'по одной в строке, можно что угодно',`<small>Заполненная категория звучит чаще стандартных фраз.</small><div id="myl">${MYC.map(([key,l])=>{const v=(c.my&&c.my[key])||(c.pers&&PH[c.pers][key]?PH[c.pers][key].join('\n'):'');return`<details class="myc"><summary>${l}<small>${v?v.split('\n').filter(Boolean).length:''}</small></summary><textarea data-my="${key}" rows="4">${esc(v)}</textarea></details>`}).join('')}<details class="myc"><summary>Общие фразы</summary><textarea id="ln" rows="4" placeholder="Например: Смотри мне в глаза.">${esc(c.lines)}</textarea></details></div>`)}
  ${c.pers==='apai'?G('lock','Запечатанное','строк: '+(c.sealed||'').split('\n').filter(Boolean).length+' · звучит только в «Её ночь»',`<small>Пиши самое откровенное, по одной в строке. Пока не откроешь, текст не виден.</small><details class="myc"><summary>Открыть текст</summary><textarea id="sealed" rows="6">${esc(c.sealed||'')}</textarea></details>`):''}
- ${G('merge','Папки',p.folders.length>1?p.folders.length+' папки в одной модели':esc(p.folders[0]||''),`${p.folders.map((f,i)=>`<div class="tg"><span>${esc(f)}</span><span class="row" style="flex:none;gap:6px">${p.folders.length>1?`<button class="btn ghost sm" data-sp="${i}">Отделить</button>`:''}<button class="btn ghost sm" data-hf="${i}">Скрыть</button></span></div>`).join('')}<div class="row" style="margin-top:12px"><select id="mt"><option value="">Склеить с…</option>${others.map(o=>`<option value="${esc(o.k)}">${esc(o.name)}</option>`).join('')}</select><button class="btn ghost sm" id="mg" style="flex:none;min-height:50px">Склеить</button></div>`)}</div>`;bind();
+ ${G('merge','Папки',p.folders.length>1?p.folders.length+' папки в одной модели':fLab(p.folders[0]||''),`${p.folders.map((f,i)=>`<div class="tg"><span>${fLab(f)}</span><span class="row" style="flex:none;gap:6px">${p.folders.length>1&&!f.startsWith('L:')?`<button class="btn ghost sm" data-sp="${i}">Отделить</button>`:''}<button class="btn ghost sm" data-hf="${i}">Скрыть</button></span></div>`).join('')}<div class="row" style="margin-top:12px"><select id="mt"><option value="">Склеить с…</option>${others.map(o=>`<option value="${esc(o.k)}">${esc(o.name)}</option>`).join('')}</select><button class="btn ghost sm" id="mg" style="flex:none;min-height:50px">Склеить</button></div>`)}</div>`;bind();
  const upd=()=>app.querySelectorAll('#ty button').forEach(b=>b.classList.toggle('on',b.dataset.v===type));upd();
  const store=()=>{if(!app.querySelector('#pr'))return;if(!c.pers)c.type=type;c.prompt=$('#pr').value;c.lines=$('#ln').value;c.my=c.my||{};app.querySelectorAll('[data-my]').forEach(t=>{const v=t.value.trim();if(v)c.my[t.dataset.my]=v;else delete c.my[t.dataset.my]});const se=$('#sealed');if(se)c.sealed=se.value;D.chars[k]=c;save()};
  app.querySelectorAll('#ty button').forEach(b=>b.onclick=()=>{type=b.dataset.v;upd();const c2=CH[type];$('#trt').innerHTML=`<div class="traits"><div><b>+</b> ${c2.pro}</div><div><b>−</b> ${c2.con}</div><div><b>★</b> ${c2.feat}</div></div>`;store()});
@@ -1409,6 +1443,42 @@ S.char=k=>{const p=PBY.get(k);if(!p)return go('home',null,'replace');const c=cha
  app.querySelectorAll('[data-sp]').forEach(b=>b.onclick=async()=>{const f=p.folders[+b.dataset.sp];if(await ask(`Отделить папку «${f}» в отдельную модель?`,'Отделить')){store();splitFolder(f);go('model',PBY.has(k)?k:null,'replace')}});
  app.querySelectorAll('[data-hf]').forEach(b=>b.onclick=async()=>{const f=p.folders[+b.dataset.hf];if(await ask(`Скрыть папку «${f}»? Она пропадёт отовсюду. Вернуть можно в Настройках → Скрытое.`,'Скрыть')){store();D.hideF[f]=1;save();rebuild();go(PBY.has(k)?'model':'home',PBY.has(k)?k:null,'replace')}});
  $('#mg').onclick=async()=>{const t=$('#mt').value;if(!t)return toast('Выбери, с кем склеить');if(await ask(`Склеить «${p.name}» и «${nameOf(t)}» в одну модель?`,'Склеить')){store();mergePersons(k,t);go('model',t,'replace')}}};
+/* ================= персонажи и папки =================
+   Персонаж живёт в приложении. Папка — только источник фото: своя ссылка (или несколько) у персонажа, или ссылка у характера — тогда это отдельная модель с таким характером. */
+const fLab=f=>f.startsWith('L:')?'своя ссылка':'папка из общей ссылки',lnkOf=k=>D.lnk.filter(l=>l.k===k),lnkId=()=>Date.now().toString(36)+ri(10,99);
+function castSum(){const n=D.lnk.length;return n?n+' '+plural(n,'своя папка','свои папки','своих папок')+(D.lnk.some(l=>LNKE[l.id])?' · есть ошибка':''):'дать каждой свою папку MEGA'}
+const heroK=t=>persKey(t)||PERS[t].f[PERS[t].f.length>1?1:0];
+function castList(){const L=Object.keys(PERS).map(heroK),S=new Set(L);PERSONS.slice().sort((a,b)=>nameOf(a.k).localeCompare(nameOf(b.k))).forEach(p=>{if(!S.has(p.k)&&!D.lnk.some(l=>l.k===p.k&&l.ch)){S.add(p.k);L.push(p.k)}});D.lnk.forEach(l=>{if(!l.ch&&!S.has(l.k)){S.add(l.k);L.push(l.k)}});return L}
+const castNm=k=>{const t=Object.keys(PERS).find(t=>heroK(t)===k);return t?PERS[t].name:nameOf(k)};
+function castSt(k){const L=lnkOf(k),p=PBY.get(k),e=L.some(l=>LNKE[l.id]),n=p?p.imgs.length+' фото'+(p.items.length>p.imgs.length?' · '+(p.items.length-p.imgs.length)+' видео':''):'';return(L.length?(L.length>1?L.length+' '+plural(L.length,'своя папка','свои папки','своих папок'):'своя папка'):p?'из общей ссылки':'папки нет')+(n?' · '+n:'')+(e?' · ссылка не открылась':'')}
+/* файлов уже нет в прежнем месте, но та же папка могла прийти копией: узнать фото по имени и размеру */
+function castSame(k,n){const p=PBY.get(k);if(!p)return;const M=new Map(),it=[];p.items.forEach(i=>{const q=i.name+'|'+i.size;M.set(q,M.has(q)?null:i.id)});walk(n,'?',it);it.forEach(i=>{if(i.h&&!IDS[i.h]){const o=M.get(i.name+'|'+i.size);if(o)IDS[i.h]=o}});try{localStorage.setItem('arena.ids',JSON.stringify(IDS))}catch(e){}}
+async function castReload(){LIBT=Date.now();await loadLib();applyPersonal();save()}
+async function addLink(u,o,st){u=String(u||'').trim();if(!linkOk(u))throw new Error('Нужна полная ссылка на папку, с ключом после #');if(sess)throw new Error('Сначала закончи сессию');st('Открываю папку…');
+ const n=await openLink(u),h=hOf(n),dirs=(n.children||[]).filter(c=>c.directory),it=[];walk(n,'?',it);if(!it.length)throw new Error('В этой папке нет фото и видео');
+ if(D.link!=='demo'&&dirs.filter(c=>D.fold[hOf(c)]).length>1)throw new Error('Это общая папка со всеми. Нужна папка одной модели');
+ const ex=D.lnk.find(l=>l.h===h);if(ex){if(o.k&&ex.k===o.k)throw new Error('Эта папка уже здесь');if(!await ask('Эта папка уже у «'+castNm(ex.k)+'». Перенести сюда?','Перенести'))return 0;ex.u=u;if(o.k){ex.k=o.k;ex.ch=''}else{ex.k=ex.ch?ex.k:'c_'+ex.id;ex.ch=o.ch;D.chars[ex.k]=Object.assign({prompt:'',lines:''},D.chars[ex.k]||{},{type:o.ch});D.cast[ex.k]={n:o.n||castN(ex.k)||castAuto(o.ch)}}}
+ else{const f=FOLDERS.find(f=>f.h===h),cur=f&&f.items[0]&&f.items[0].m;if(cur&&cur!==o.k&&!await ask('Сейчас эта папка у «'+castNm(cur)+'» из общей ссылки. Отдать '+(o.k?'«'+castNm(o.k)+'»':'этому характеру')+'?','Отдать'))return 0;
+  const oth=new Set();it.forEach(i=>{const b=BYID.get(i.id);if(b&&b.m!==cur&&D.lnk.some(l=>l.k===b.m))oth.add(b.m)});if(oth.size&&!await ask('Часть этих файлов уже в папке «'+[...oth].map(castNm).join('», «')+'». Они останутся там, сюда попадёт только остальное.','Хорошо'))return 0;
+  const id=lnkId(),k=o.k||'c_'+id;if(o.k)castSame(k,n);if(!o.k){D.chars[k]={type:o.ch,prompt:'',lines:''};D.cast[k]={n:o.n||castAuto(o.ch)}}D.lnk.push({id,u,k,h,ch:o.k?'':o.ch})}
+ if(D.link==='demo')D.link='';save();st('Собираю фото…');await castReload();return it.length}
+function castState(){return{nm:nameOf,err:LNKE,n:LNKN}}
+const castAuto=t=>{let n=1;const S=new Set(Object.values(D.cast).map(c=>c.n));while(S.has(CH[t].t+' '+n))n++;return CH[t].t+' '+n};
+async function dropLink(id){const l=D.lnk.find(x=>x.id===id);if(!l||!await ask('Убрать эту папку? Прогресс и лайки останутся, в MEGA ничего не удалится.','Убрать'))return 0;D.lnk=D.lnk.filter(x=>x!==l);delete LNKE[id];save();if(!D.link&&!D.lnk.length){FOLDERS=[];rebuild();return 1}await castReload();return 1}
+const castForm=(nm)=>`${nm?'<input id="cn" maxlength="24" autocomplete="off" placeholder="Имя (можно не писать)" style="margin-top:10px">':''}<input id="cu" inputmode="url" autocomplete="off" placeholder="mega.nz/folder/…#…" aria-label="Ссылка на папку" style="margin-top:8px"><p class="err" id="ce" style="min-height:18px;margin:6px 2px"></p><button class="btn pri" id="ca">Добавить папку</button>`;
+function castBind(m,o,re){const b=m.querySelector('#ca'),e=m.querySelector('#ce'),st=t=>{e.textContent=t};b.onclick=async()=>{if(b.disabled)return;b.disabled=true;const had=PERSONS.length&&D.link!=='demo';try{const r=await addLink(m.querySelector('#cu').value,o(),st);if(r){m.remove();toast('Готово: файлов '+r);had?re():start()}else st('')}catch(x){st(megaHuman(x))}b.disabled=false};
+ m.querySelectorAll('[data-dl]').forEach(x=>x.onclick=async()=>{x.disabled=true;try{if(await dropLink(x.dataset.dl)){m.remove();toast('Папка убрана');PERSONS.length?re():start()}}catch(q){st(megaHuman(q))}x.disabled=false})}
+const lnkRows=L=>L.map((l,i)=>`<div class="tg"><span>${l.ch?esc(nameOf(l.k)):'Папка '+(i+1)}<br><small>${LNKE[l.id]?'не открылась: '+esc(LNKE[l.id]):(LNKN[l.id]!==undefined?LNKN[l.id]+' '+plural(LNKN[l.id],'файл','файла','файлов'):'подключена')}</small></span><button class="btn ghost sm" data-dl="${l.id}" style="flex:none">Убрать</button></div>`).join('');
+const castRe=()=>{if(CUR&&['cast','lib','model','home'].includes(CUR.name))go(CUR.name==='model'&&!PBY.has(CUR.arg)?'cast':CUR.name,CUR.name==='model'&&!PBY.has(CUR.arg)?null:CUR.arg,'none')};
+function castSheet(k){const L=lnkOf(k),own=!Object.keys(PERS).some(t=>heroK(t)===k);const m=modal(`<h2>${esc(castNm(k))}</h2>${L.length?lnkRows(L):`<p class="hint">${PBY.has(k)?'Сейчас фото берутся из общей ссылки. Своя папка её заменит, прогресс и лайки останутся.':'Папки пока нет. Вставь ссылку, и она появится в библиотеке.'}</p>`}${L.length?'<p class="hint" style="margin-top:8px">Можно добавить ещё, фото сложатся вместе.</p>':''}${castForm()}${own?'<button class="btn ghost" id="crn" style="margin-top:8px">Переименовать</button>':''}`,true);castBind(m,()=>({k}),castRe);
+ const r=m.querySelector('#crn');if(r)r.onclick=()=>{m.remove();const q=modal(`<h2>Как её зовут?</h2><input id="cn" maxlength="24" value="${esc(nameOf(k))}"><button class="btn pri" id="cok" style="margin-top:10px">Сохранить</button>`,true);q.querySelector('#cok').onclick=()=>{const v=q.querySelector('#cn').value.trim();if(!v)return;D.cast[k]=Object.assign(D.cast[k]||{},{n:v});save();rebuild();q.remove();castRe()}};return m}
+function chSheet(t){const L=D.lnk.filter(l=>l.ch===t),m=modal(`<h2>${CH[t].t}</h2><p class="hint">${esc(CH[t].feat)}. Каждая папка здесь — отдельная модель с этим характером, со своим рейтингом и лайками.</p>${lnkRows(L)}${castForm(1)}`,true);castBind(m,()=>({ch:t,n:m.querySelector('#cn').value.trim()}),castRe);return m}
+S.cast=()=>{accent(null);ambient(null);const row=(a,v,b,c,w)=>`<button class="li" ${a}="${esc(v)}">${ico(w)}<span><b>${esc(b)}</b><small>${esc(c)}</small></span></button>`;
+ app.innerHTML=back('Персонажи и папки')+`<div class="wrap"><p class="hint">Имя, характер и прогресс живут в Арене. Папка — только откуда брать фото, её название ни на что не влияет.</p>
+ <h2>Персонажи</h2>${castList().map(k=>row('data-ck',k,castNm(k),castSt(k),lnkOf(k).length?'link':PBY.has(k)?'user':'plus')).join('')}
+ <h2>Характеры</h2><p class="hint">Можно несколько папок: каждая станет отдельной моделью с этим характером.</p>${STD.map(t=>{const L=D.lnk.filter(l=>l.ch===t);return row('data-ct',t,CH[t].t,L.length?L.map(l=>nameOf(l.k)).join(', '):'папок нет',L.length?'link':'plus')}).join('')}
+ <details class="grp" style="margin-top:18px"><summary>${ico('link')}<span><b>Где взять ссылку</b></span>${ico('r','c')}</summary><div class="gin"><ol class="how" style="margin-top:10px"><li>В MEGA у папки: «Поделиться» → «Получить ссылку», целиком, с ключом после <b>#</b>.</li><li>Или открой общую ссылку в браузере, зайди в нужную папку и скопируй адрес.</li><li>Ссылки хранятся только на этом телефоне.</li></ol></div></details></div>`;bind();
+ app.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>castSheet(b.dataset.ck));app.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>chSheet(b.dataset.ct));setDock(null)};
 S.sugg=()=>{app.innerHTML=back('Одна и та же?')+`<div class="wrap" id="sl"></div>`;bind();
  const draw=()=>{const w=$('#sl');if(!w)return;if(!SUGG.length){w.innerHTML=empty('ok','Проверять нечего','Похожих имён больше нет.');return}
   w.innerHTML='<p class="hint" style="margin-top:0">Имена почти совпадают. Если это одна модель, склей: рейтинг и статистика станут общими.</p>'+SUGG.map(([a,b],i)=>`<div class="card"><div class="row">${[a,b].map(x=>`<button data-go="model" data-arg="${esc(x)}" style="text-align:center"><span class="gt" data-av="${esc(x)}" style="display:block;border-radius:16px"></span><b style="display:block;margin-top:7px">${esc(nameOf(x))}</b><small>${esc(PBY.get(x)?.folders.join(', '))}</small></button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn ghost sm" style="margin:0" data-no="${i}">Разные</button><button class="btn pri sm" style="margin:0" data-yes="${i}">Склеить</button></div></div>`).join('');bind();
@@ -1731,10 +1801,10 @@ S.lib=()=>{const lk={};for(const id in D.likes){const it=BYID.get(id);if(it)lk[i
  const nL=likedItems().length,F=[['all','Все'],['fav','Мои'],['new','Новые'],['vid','С видео']],SO=[['top','По рейтингу','trophy'],['rec','Недавние','clock'],['name','По имени','edit'],['size','Больше фото','grid']];if(LQ.tab==='ph'&&!nL)LQ.tab='m';
  app.innerHTML=back('Библиотека',`<button class="ib" id="lsort" aria-label="Порядок">${ico('gear')}</button>`)+`<div class="wrap">${OFFLINE?'<div class="desc g" style="margin:0 0 10px">Без сети: видно только сохранённое на телефоне.</div>':''}
  <div class="seg" id="ltab" style="--n:2"><button data-t="m">Модели · ${PERSONS.length}</button><button data-t="ph">${ico('heart')}Фото · ${nL}</button></div>
- <div id="lmod"><div class="lsr" style="margin-top:10px">${ico('search')}<input id="lq" type="search" placeholder="Ник или папка" autocomplete="off" value="${esc(LQ.q)}"></div>
+ <div id="lmod"><button class="pst" id="lcast" data-go="cast" style="margin-top:10px"><span><b>Персонажи и папки</b><small>${castSum()}</small></span></button><div class="lsr" style="margin-top:10px">${ico('search')}<input id="lq" type="search" placeholder="Имя" autocomplete="off" value="${esc(LQ.q)}"></div>
  <div class="chips" id="lf" style="margin-top:9px">${F.map(([v,t])=>`<button class="chip ${LQ.f===v?'on':''}" data-f="${v}">${t}</button>`).join('')}${SUGG.length?`<button class="chip" data-go="sugg">${ico('merge')}Склеить · ${SUGG.length}</button>`:''}</div><div id="lg"></div></div><div class="gal" id="lph" style="margin-top:12px"></div></div>`;bind();
  const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;io.unobserve(x.target);const it=homePic(x.target.dataset.c);if(it)prevUrl(it,x.target.dataset.b?1:0).then(u=>{if(u){x.target.querySelector('i').style.backgroundImage=`url("${u}")`;x.target.classList.add('in')}},()=>{})}),{rootMargin:'300px'});
- const menu=k=>sheet(nameOf(k),[['play','Начать с ней',optLabel(),()=>quickModel(k)],['star',D.favM[k]?'Убрать из моих':'В мои','',()=>{toast(favStar(k)?'Теперь она в твоих':'Убрал из своих');draw()}],['gear','Настроить сессию','',()=>go('prep',k)],['edit','Характер и реплики','',()=>go('char',k)]]);
+ const menu=k=>sheet(nameOf(k),[['play','Начать с ней',optLabel(),()=>quickModel(k)],['star',D.favM[k]?'Убрать из моих':'В мои','',()=>{toast(favStar(k)?'Теперь она в твоих':'Убрал из своих');draw()}],['gear','Настроить сессию','',()=>go('prep',k)],['edit','Характер и реплики','',()=>go('char',k)],['link','Папка MEGA','',()=>castSheet(k)]]);
  const draw=()=>{const q=LQ.q.trim().toLowerCase();let l=PERSONS.filter(m=>(!q||m.name.toLowerCase().includes(q)||nameOf(m.k).toLowerCase().includes(q)||m.folders.some(f=>f.toLowerCase().includes(q)))&&(LQ.f==='all'||LQ.f==='fav'&&D.favM[m.k]||LQ.f==='new'&&!D.seen[m.k]||LQ.f==='vid'&&m.items.some(i=>i.kind==='vid')));
   const so={top:(a,b)=>elo(b.k)-elo(a.k),name:(a,b)=>a.name.localeCompare(b.name),rec:(a,b)=>(D.seen[b.k]||0)-(D.seen[a.k]||0),size:(a,b)=>b.items.length-a.items.length}[LQ.s];l.sort((a,b)=>so(a,b)||a.name.localeCompare(b.name));const flat=!!q||l.length<6||LQ.s==='name',ds=m=>LQ.s==='top'?'рейтинг '+elo(m.k):LQ.s==='rec'&&D.seen[m.k]?agoT(D.seen[m.k]):m.imgs.length+' фото'+(m.items.length-m.imgs.length?' · '+(m.items.length-m.imgs.length)+' видео':'');
   $('#lg').innerHTML=l.length?`<div class="lg ${flat?'flat':''}">`+l.map((m,i)=>`<button class="lc" data-c="${esc(m.k)}" ${!flat&&i<3?'data-b="1"':''}><i></i>${LQ.s==='top'&&!q&&LQ.f==='all'?`<em class="n" style="font-style:normal">${i+1}</em>`:''}${D.favM[m.k]?`<em class="fv">${ico('star','f')}</em>`:''}<span><b>${esc(nameOf(m.k))}</b><small>${ds(m)}${lk[m.k]&&!flat&&i<3?' · ♥ '+lk[m.k]:''}</small></span></button>`).join('')+'</div>':empty(LQ.f==='fav'?'star':'search',q?'Никого с таким ником':LQ.f==='fav'?'Здесь будут твои':LQ.f==='new'?'Все уже открыты':'Пусто',LQ.f==='fav'?'Подержи палец на карточке и выбери «В мои».':'Попробуй другой фильтр.');
@@ -2622,7 +2692,7 @@ async function aiLetter(k,r){const c=charOf(k),p=PBY.get(k);const R={finished:'�
 /* ================= личные механики ================= */
 const STD=['kind','tease','strict','bitch','cold','domme','brat','sly','flirt'];
 const persOf=k=>{const c=k&&D.chars[k];return c&&c.pers&&CH[c.pers]?c.pers:null};
-function persKey(type){const P=PERS[type];const p=PERSONS.find(p=>p.folders.some(f=>P.f.includes(f.toLowerCase())));return p?p.k:null}
+function persKey(type){const P=PERS[type];const p=PERSONS.find(p=>(D.chars[p.k]||{}).pers===type)||PERSONS.find(p=>P.f.includes(p.k)||p.folders.some(f=>P.f.includes(f.toLowerCase())));return p?p.k:null}
 function applyPersonal(){let ch=false;for(const[type,P]of Object.entries(PERS)){const k=persKey(type);if(!k)continue;const c=charOf(k);if(c.pers!==type){c.pers=type;c.type=type;ch=true}if(!D.persSeed){D.elo[k]=Math.max(elo(k),P.seed);ch=true}}if(!D.persSeed){D.persSeed=1;ch=true}if(ch)save()}
 const weekKey=()=>{const d=new Date(),wd=(d.getDay()+6)%7;return dayKey(d.getTime()-wd*864e5)};
 const isFri=()=>new Date().getDay()===5;
@@ -2974,9 +3044,10 @@ const EGm=()=>(D.set.edgeUI||'g')==='g',EG=s=>EGm()&&s.mode!=='almost';
 const GEST2=[['hand','Держи палец на фото — «КРАЙ»'],['heart','Двойной тап — лайк'],['swipe','Вбок — листать'],['up','Вверх — твоё самое горячее фото'],['tap2','Вниз — «молю»']];
 /* новые файлы в папках: подтягиваем, когда возвращаешься в приложение */
 let LIBT=Date.now();
-async function libRefresh(f){if(sess||OFFLINE||!D.link||D.link==='demo'||!f&&Date.now()-LIBT<20*6e4||navigator.onLine===false){if(f)toast(!D.link||D.link==='demo'?'В демо нечего проверять':sess?'Сейчас идёт сессия':'Нет интернета');return}LIBT=Date.now();const n0=BYID.size;try{await Promise.race([loadLib(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),40000))]);applyPersonal();const n=BYID.size-n0;if(n>0){toast('В папках новых файлов: '+n);if(!sess&&CUR&&CUR.name==='home')go('home',null,'replace')}else if(f)toast('Новых файлов нет: всё, что лежит в папках, уже здесь')}catch(e){console.warn(e);if(f)toast('MEGA не ответила. Попробуй чуть позже')}}
+async function libRefresh(f){if(sess||OFFLINE||!D.link&&!D.lnk.length||D.link==='demo'||!f&&Date.now()-LIBT<20*6e4||navigator.onLine===false){if(f)toast(!D.link&&!D.lnk.length||D.link==='demo'?'В демо нечего проверять':sess?'Сейчас идёт сессия':'Нет интернета');return}LIBT=Date.now();const n0=BYID.size;try{await Promise.race([loadLib(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),40000))]);applyPersonal();const n=BYID.size-n0;if(n>0){toast('В папках новых файлов: '+n);if(!sess&&CUR&&CUR.name==='home')go('home',null,'replace')}else if(f)toast('Новых файлов нет: всё, что лежит в папках, уже здесь')}catch(e){console.warn(e);if(f)toast('MEGA не ответила. Попробуй чуть позже')}}
 /* лог обновлений */
 const NEWS=[
+['11.22','22 декабря',['Персонажи отдельно, папки отдельно: Библиотека → «Персонажи и папки». Каждой можно дать свою ссылку MEGA, и не одну','Папки можно дать и характеру: каждая станет отдельной моделью','Названия папок больше ни на что не влияют, прогресс и лайки после переименования вернулись на место','Карнавал теперь Валя']],
 ['11.21','22 декабря',['Статистика уходит сама: при входе, после сессии и пока Арена открыта, кнопку нажимать не нужно','В неё добавились дневник по дням, рейтинги, лайки и время по каждой модели, место выхода из сессии','Самое долгое удержание за сессию больше не пишется нулём']],
 ['11.20','22 декабря',['Статистика может сама уходить в твой закрытый репозиторий: «Папка MEGA и память» → вставь ключ один раз','Без ключа ничего никуда не отправляется, есть выключатель и «Забыть ключ»']],
 ['11.19','21 декабря',['Милана: мини-игра «Пульт» — пульт от её вибратора у тебя, держи её у края и решай, когда «можно»','Фото для игры выбираешь сам в её карточке (до трёх), пульсирующую точку ставишь один раз']],
@@ -3198,7 +3269,7 @@ ${G('ver','save','Версия и прогресс','Арена '+VER,`<div styl
   const gm=$('#gmod');if(gm)gm.onchange=()=>{if(or)D.gem.omodel=gm.value;else D.gem.model=gm.value;save()}};
  app.querySelectorAll('#prov button').forEach(b=>b.onclick=()=>{D.gem.prov=b.dataset.v;save();aib()});aib();
  $('#gon').onclick=()=>{D.gem.on=!D.gem.on;save();$('#gon').classList.toggle('on',D.gem.on)};
- const hl=()=>{const F=Object.keys(D.hideF),P=Object.entries(D.hideP);$('#hl').innerHTML=(F.length||P.length)?[...P.map(([k,n])=>`<div class="tg"><span>${esc(n)}<br><small>модель</small></span><button class="btn ghost sm" data-up="${esc(k)}">Вернуть</button></div>`),...F.map(f=>`<div class="tg"><span>${esc(f)}<br><small>папка</small></span><button class="btn ghost sm" data-uf="${esc(f)}">Вернуть</button></div>`)].join(''):'<p class="hint">Скрыть модель можно на её странице, в меню «…».</p>';
+ const hl=()=>{const F=Object.keys(D.hideF),P=Object.entries(D.hideP);$('#hl').innerHTML=(F.length||P.length)?[...P.map(([k,n])=>`<div class="tg"><span>${esc(n)}<br><small>модель</small></span><button class="btn ghost sm" data-up="${esc(k)}">Вернуть</button></div>`),...F.map(f=>`<div class="tg"><span>${f.startsWith('L:')?'своя ссылка':esc(f)}<br><small>папка</small></span><button class="btn ghost sm" data-uf="${esc(f)}">Вернуть</button></div>`)].join(''):'<p class="hint">Скрыть модель можно на её странице, в меню «…».</p>';
   app.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{delete D.hideP[b.dataset.up];save();rebuild();hl()});app.querySelectorAll('[data-uf]').forEach(b=>b.onclick=()=>{delete D.hideF[b.dataset.uf];save();rebuild();hl()})};hl();
  $('#nt').onclick=async()=>{const on=!D.set.notif;if(on){const ok=await enableNotif();if(!ok)return}D.set.notif=on;save();$('#nt').classList.toggle('on',on)};
  $('#mv').onchange=e=>{D.set.maxVidMB=+e.target.value;save()};$('#cm').onchange=e=>{D.set.cacheMB=+e.target.value;save();Cache.evict()};$('#dla').onclick=dlaSheet;$('#slx').onclick=slExport;
@@ -3206,8 +3277,8 @@ ${G('ver','save','Версия и прогресс','Арена '+VER,`<div styl
  $('#ghk').onchange=ghGo;$('#ghn').onclick=ghGo;$('#ghf').onclick=()=>{delete GH.tok;delete GH.err;delete GH.last;ghSha=null;ghSave();$('#ghk').value='';$('#ghk').placeholder='ключ GitHub (github_pat_…)';$('#ghs').textContent=ghStat()};
  $('#cc').onclick=async()=>{if(await ask('Очистить сохранённые фото? Их придётся качать из MEGA заново. Прогресс не тронется.')){Cache.clear();toast('Очищено');go('settings',null,'none')}};
  app.querySelectorAll('.sw[data-rk]').forEach(b=>b.onclick=()=>{const k=b.dataset.rk;D.set[k]=!D.set[k];b.classList.toggle('on',!!D.set[k]);save();if(k==='voice'&&D.set.voice)speak('Привет. Я буду говорить с тобой.')});
- $('#ex').onclick=()=>copyText(JSON.stringify({...D,link:''}));
- const restore=(o,q)=>{const lk=D.link,sn=D.set.snap90;D=hydrate(o);D.link=lk;D.set.snap90=sn;save();rebuild();toast(q);go('home',null,'replace')};
+ $('#ex').onclick=()=>copyText(JSON.stringify({...D,link:'',lnk:[]}));
+ const restore=(o,q)=>{const lk=D.link,ln=D.lnk,fo=D.fold,fv=D.foldV,sn=D.set.snap90;D=hydrate(o);D.link=lk;if(!D.lnk.length)D.lnk=ln;if(!D.foldV&&o.lnk){D.fold=fo;D.foldV=fv}D.set.snap90=sn;save();rebuild();toast(q);go('home',null,'replace')};
  $('#im').onclick=()=>{const m=modal(`<h2>Импорт</h2><textarea rows="7" id="ij" placeholder="Вставь сохранённый текст"></textarea><div class="row"><button class="btn ghost" data-c>Отмена</button><button class="btn pri" data-y>Импорт</button></div>`,true);m.querySelector('[data-c]').onclick=()=>m.remove();
   m.querySelector('[data-y]').onclick=()=>{try{const o=JSON.parse(m.querySelector('#ij').value);if(!o||typeof o!=='object'||!o.st)throw 0;m.remove();restore(o,'Прогресс восстановлен')}catch(e){toast('Не похоже на экспорт Арены')}}};
  const sn=$('#snp');if(sn)sn.onclick=async()=>{const x=await Cache.rawGet('bak:8.2.1').catch(()=>null);if(!x||!x.d)return toast('Снимок не найден');if(await ask('Вернуть прогресс на '+new Date(x.t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'? Всё, что было после, пропадёт.','Вернуть','Отмена'))try{restore(JSON.parse(x.d),'Вернул прогресс до обновления')}catch(e){toast('Снимок не читается')}};
@@ -3231,7 +3302,7 @@ function unpanic(){$('#panic').hidden=true;document.title='Арена';if(sess&&
   last=k;if(k==='C'){pbuf='';scr.textContent='0';return}if(k==='±'||k==='%')return;pbuf+=k;scr.textContent=pbuf}})();
 
 /* ---- старт ---- */
-async function start(){if(!D.link){go('setup',null,'replace');return}
+async function start(){if(!D.link&&!D.lnk.length){go('setup',null,'replace');return}
  document.body.dataset.s='load';setDock(null);accent(null);ambient(null);app.innerHTML=`<div class="ldw"><div class="lgo0"></div><div class="logo">Арена</div><p id="lds" style="margin:0">${D.link==='demo'?'Готовлю демо…':navigator.onLine===false?'Сети нет. Пробую всё равно…':'Подключаюсь к MEGA…'}</p><small id="ldt" style="min-height:18px"></small><div id="ldo"></div></div>`;
  const t0=Date.now(),ti=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000),el=$('#ldt');if(!el)return clearInterval(ti);el.textContent=s>3?s+' с · большие папки читаются до полуминуты':'';if(s===4&&$('#lds'))$('#lds').textContent='Читаю список папок…'},1000);
  if(D.link!=='demo')offLib().then(o=>{if(o&&$('#ldo'))$('#ldo').innerHTML=`<button class="btn ghost" id="ldoff">Не ждать: открыть без сети (${o.n})</button>`;const b=$('#ldoff');if(b)b.onclick=()=>{clearInterval(ti);LDCANCEL=1;startOffline()}});
