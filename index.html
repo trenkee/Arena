@@ -505,6 +505,7 @@ body[data-s=play] .toast{top:calc(72px + var(--st))}
 .mgl{display:flex;flex-direction:column;gap:8px}.mgl button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1c;color:inherit}.mgl i{width:52px;height:52px;flex:none;border-radius:15px;background:#221532 center 20%/cover}.mgl span{flex:1;min-width:0}.mgl b{display:block}.mgl small{color:var(--mut)}.mgl em{font-style:normal;font-weight:700;font-size:13px;color:var(--gold)}
 .stbag{position:absolute;left:10px;bottom:calc(var(--dk) + 6px);width:88px;height:94px;opacity:.86;pointer-events:none;overflow:visible}.stbag .ey path,.stbag .ey circle{opacity:0;transition:opacity .15s}.stbag[data-e="0"] .e0,.stbag[data-e="1"] .e1,.stbag[data-e="2"] .e2{opacity:1}.stbag[data-e="2"]{filter:none;animation:mgshk .16s linear 3}.stbag .cl{transform-origin:45px 55px}
 .stcl{position:absolute;right:22px;top:calc(var(--st) + 104px);width:58px;height:68px;transform-origin:50% 0;pointer-events:none;opacity:.92}
+.brs{position:absolute;left:0;top:0;width:60px;height:70px;opacity:0;pointer-events:none;transform-origin:30px 68px}.brg{position:absolute;left:0;top:0;width:120px;height:120px;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--h,#7aa8ff) 55%,transparent),transparent 68%)}
 /*<MGCSS*/
 </style>
 </head>
@@ -517,7 +518,7 @@ body[data-s=play] .toast{top:calc(72px + var(--st))}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='12.0',VERD='21 декабря';
+const LS='arena.v1';const VER='12.1',VERD='21 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1278,6 +1279,97 @@ MGR.stl=(G,dt,el)=>{const st=G.st;if(!st.ready)return;const cs=G.q('.stcl');if(c
   if(!st.bk&&st.c>14&&Math.random()<.035){st.bk=1;st.c-=ri(3,6);st.sq=el+3;G.say(pick(G.g.l.back).replace('{n}',st.c),'','hard')}}
  if(st.nx&&el>st.nx){if(st.wt==='hold'&&st.on){if(Math.random()<.32||!st.stops){st.nx=el+rnd(5,9);st.sq=el+3;G.say(pick(G.g.l.trick),'','hard')}else{st.stops--;st.wt='rel';st.nx=0;st.dl=el+1.35-G.d*.2;st.sq=el+4;G.say(pick(G.g.l.stop),'','hard');G.vib([260]);G.tone(220,.25,.25)}}
   else if(st.wt==='rest'){st.wt='hold';st.on=0;st.nx=el+rnd(5,10);st.dl=el+3;st.sq=el+3;G.say(pick(G.g.l.go),'','hard');G.vib([40,40,40])}}};
+/* ================= Хозяйка: «Тиски» =================
+   Палец на экране и её счёт. После каждого витка — снять и забрать или дать закрутить ещё. Отпустил без разрешения — минус поблажка.
+   Сколько витков впереди и что она придумает дальше, не знает никто. */
+MGS.vs={t:'host',n:'Тиски',s:'ещё виток или хватит?',d:'Держи палец на экране и двигайся в её счёт. Когда спросит: свайп влево — снять и забрать, вправо — ещё виток. Велит отпустить — отпускай сразу.',slots:[['a','Кадр'],['b','Она рядом'],['c','Довольна']],
+ tp:[
+ {id:'dough',n:'Тесто',lo:3,b:[44,70],m:['slow','slow','rise','quiet'],l:{hello:['Сегодня тесто, зай. Его нельзя торопить. Тебя тоже.']}},
+ {id:'oil',n:'Масло',lo:3,b:[70,110],m:['spit','rise','spit','jerk'],l:{hello:['Сегодня жарю. Масло стреляет, так что слушай внимательно.']}},
+ {id:'salt',n:'Без поблажек',lo:1,b:[60,95],m:['rise','jerk','quiet','slow'],x:1,l:{hello:['Одна поблажка, зай. Одна. Не трать на ерунду.']}},
+ {id:'honey',n:'Мёд',lo:3,b:[50,80],m:['slow','rise','taste','slow'],x:1,l:{hello:['Иди сюда. Сегодня я добрая. Не привыкай.'],more:['Ещё ложечку? Ты же любишь.']}},
+ {id:'guest',n:'Гости за стеной',lo:2,b:[60,90],m:['quiet','away','quiet','rise'],l:{hello:['Тише, зай. Там гости. Ты — ни звука.']}},
+ {id:'timer',n:'Таймер врёт',lo:2,b:[62,98],m:['rise','slow','jerk','spit'],long:1,l:{hello:['Ставлю таймер на десять секунд. Ну… примерно.']}},
+ {id:'spoon',n:'Дразнит',lo:2,b:[60,95],m:['trick','rise','trick','slow'],l:{hello:['Слушай внимательно, что готово. Не всегда это ты.']}},
+ {id:'out',n:'То уйдёт, то вернётся',lo:2,b:[58,92],m:['away','rise','away','jerk'],l:{hello:['Мне надо за хлебом… то есть нет. Или да. Стой тут.']}}],
+ l:{hello:['Доброе утро, зай. Руку сюда. Я закрываю.','Завтрак через пять минут. Или через десять. Терпи.','Не дёргайся. Это всего лишь тиски. Мои.'],
+  put:['Палец на экран. Я жду.','Сам положи. Я люблю, когда сам.'],
+  slow:['Медленно. Как я мешаю.','Вот так. Плавно, зай.'],rise:['Понемногу прибавляю. Чувствуешь?','Огонь чуть сильнее.'],jerk:['Быстро… а теперь нет. И снова.','Рывками, зай. Не угадаешь.'],quiet:['Считай сам. Я слушаю.','Тишина. Но темп держи.'],taste:['Проба! Быстрее, пока горячее.'],spit:['Осторожно, стреляет.','Слушай меня, а не себя.'],trick:['Скоро будет готово…'],away:['Я на минутку. Без меня не отпускай.','Телефон звонит. Ты держись.'],
+  off:['Отпусти!','Руку! Масло!','Убрал. Быстро.'],on:['Можно обратно.','Всё, вернул. Поехали.'],fake:['Готово! …Блины, зай. Не ты.','Можно снимать. Сковородку.','Хватит! Это я чайнику.'],
+  peek:['Ну что, держишься?','Вернулась. Умница, не сбежал.'],caught:['А почему рука не на месте?','Я вернулась. А ты — нет.'],
+  loose:['Ослабила. Осталось: {n}.','Ладно, выдохни. Ещё {n}.'],zero:['Поблажек больше нет, зай.'],
+  offer:['Снять? Или ещё виток?','Могу отпустить. А могу закрутить.','Ну что, зай, накрывать — или потерпишь?'],offer2:['Дальше будет хуже. Или лучше. Снять?','Ты уже красный. Ещё?','Последний. Наверное. Ещё?'],
+  more:['Вот это по-нашему. Закручиваю.','Сам попросил.','Ох, зай. Ну держись.'],force:['Я не спрашивала. Ещё виток.','Снять? Нет. Я передумала.'],
+  win:['Снимаю. Хороший, зай. Терпеливый.','Готово. И завтрак, и ты.','Садись за стол. Заслужил сидеть.'],full:['Всё. Дальше крутить некуда. Я таких ещё не видела, зай.','Резьба кончилась. А ты нет.'],soft:['Уже? Я только фартук надела.','Маловато, зай. Но честно.'],lost:['Сорвался с крючка. Завтрак подождёт, и ты тоже.','Нет, зай. Без разрешения не считается.']},
+ good:mgGood(35,['Утром ты держался. Посмотрим вечером, зай.','Я тебе вчерашнее засчитала. В завтрак.','Помнишь тиски? Они помнят тебя.']),
+ bad:(G,res)=>res==='soft'?{fin:2,mood:5,line:'Вчера ты рано попросился. Сегодня не попросишься.'}:pick([{bpm:7,line:'Ты сорвался с тисков, зай. Сегодня я кручу крепче.'},{fin:-5,line:'Завтрак сегодня позже. Ты знаешь почему.'},{debt:1,line:'За тобой посуда после прошлого раза.'}]),
+ run(G){const T=G.T,st=G.st;Object.assign(st,{tn:0,max:ri(5,7)+(T.x?0:1),lo:T.lo+(G.d<-.3?1:0),mode:'put',bt:0,n:0,bpm:60,base:ri(T.b[0],T.b[1]),bag:T.m.slice().sort(()=>Math.random()-.5),cnt:0,hold:0});
+  G.one('hello');G.at(2.6,()=>{if(st.mode==='put'&&!G.finger)G.one('put')});G.on({down(){MGR.vsf(G,1)},up(){MGR.vsf(G,0)},swipe(d){if(st.mode!=='offer')return;G.ask();if(d<0){st.mode='x';return G.end(st.tn>=2?'win':'soft',MGR.vsr(G))}G.one('more');MGR.vst(G)}});
+  G.loop((dt,el)=>{if(st.mode==='put'){if(el>25)G.end('soft',MGR.vsr(G));return}if(st.mode==='offer'){if(el>st.to){G.ask();G.one('force');MGR.vst(G)}return}if(st.mode!=='turn')return;
+   const f=!!G.finger;if(f)st.hold+=dt;
+   if(st.k==='rise')st.bpm=Math.min(165,st.bpm+dt*2.1);if(st.k==='jerk'&&el>(st.jt||0)){st.jt=el+rnd(2,4.5);st.bpm=st.bpm>st.base*1.2?st.base*.75:st.base*1.6}
+   if(el>=st.bt&&f&&st.w!=='off'){st.bt=el+60/clamp(st.bpm,36,170);st.cnt++;const q=st.k==='quiet'&&el>st.s0+3.5||st.k==='away'&&st.gone;if(!q){G.vib(30);G.tone(st.cnt%2?165:135,.08,.28);const p=G.q('#mgph');p.animate&&p.animate([{transform:'scale(1.012)'},{transform:'scale(1)'}],{duration:190})}}
+   if(st.w==='off'){if(!f){st.w='rest';st.wt=el+rnd(1.6,4)}else if(el>st.wt)MGR.vsl(G)}else if(st.w==='rest'){if(f&&el<st.wt){st.w='';MGR.vsl(G)}else if(el>st.wt){G.one('on');st.w='back';st.wt=el+2.2}}else if(st.w==='back'){if(f)st.w='';else if(el>st.wt){st.w='';MGR.vsl(G)}}
+   else if(!f&&!st.gone&&el>st.gr)MGR.vsl(G);
+   if(st.ev&&el>st.ev){st.ev=0;MGR.vse(G)}
+   if(st.gone&&el>st.gone){st.gone=0;G.dim(0);if(G.has('b'))G.photo('b');if(f)G.one('peek');else{G.one('caught','','hard');MGR.vsl(G,1)}}
+   if(el>st.end&&!st.w&&!st.gone){if(st.tn>=st.max){st.mode='x';return G.end('win',Object.assign(MGR.vsr(G),{lv:3,say:pick(G.g.l.full)}))}if(st.tn>2&&Math.random()<.22){G.one('force');return MGR.vst(G)}st.mode='offer';st.to=el+8;G.glow(.2);G.photo('b');G.one(st.tn>2?'offer2':'offer');G.ask('снять','ещё');G.vib([40,60,40])}})}};
+MGR.vsr=G=>{const s=G.st;return{lv:Math.min(3,Math.max(0,s.tn-2)),sub:s.tn?s.tn+' '+plural(s.tn,'виток','витка','витков')+', '+s.cnt+' '+plural(s.cnt,'удар','удара','ударов')+'.':'',log:{tn:s.tn,max:s.max,cnt:s.cnt,lo:s.lo}}};
+/* новый виток */
+MGR.vst=G=>{const s=G.st;s.mode='turn';s.tn++;s.w='';s.gone=0;s.k=s.bag.length?s.bag.pop():pick(['rise','jerk','spit','quiet','taste','away','trick']);if(!s.bag.length&&Math.random()<.5)s.bag=G.T.m.slice().sort(()=>Math.random()-.5);
+ s.base=clamp(s.base*rnd(1,1.12),44,125);s.bpm=s.k==='slow'?s.base*.7:s.k==='taste'?s.base*1.5:s.base;const n=(s.k==='taste'?rnd(8,12):rnd(12,19))*(1+G.d*.15)*(G.T.long?rnd(.9,1.6):1);s.s0=G.el;s.end=G.el+n;s.bt=G.el+.5;s.gr=G.el+(s.tn===1?.8:2.4);s.ev=['spit','trick','away'].includes(s.k)||s.tn>3&&Math.random()<.5?G.el+rnd(3,n*.55):0;
+ G.photo(s.tn%2?'a':'b');G.glow(.18+Math.min(.62,s.tn*.1));if(s.tn===1)G.one(s.k);else G.at(1.7,()=>{if(s.mode==='turn')G.one(s.k)})};
+/* палец лёг или поднялся */
+MGR.vsf=(G,d)=>{const s=G.st;if(s.mode==='put'&&d)MGR.vst(G);else if(s.mode==='turn'&&!d&&!s.w&&!s.gone)s.gr=Math.max(s.gr,G.el+.35)};
+/* поблажка потрачена */
+MGR.vsl=(G,q)=>{const s=G.st;s.lo--;G.vib([90,50,90]);if(s.lo<0){s.mode='x';G.glow(.9,'#ff2f55');return G.at(.7,()=>G.end('lost',Object.assign(MGR.vsr(G),{lv:0})))}s.w='';s.gr=G.el+3.6;if(!q)G.say(s.lo?pick(G.g.l.loose).replace('{n}',s.lo):pick(G.g.l.zero),s.lo?'':'сорвёшься ещё раз — всё')};
+MGR.vse=G=>{const s=G.st,k=['spit','trick','away'].includes(s.k)?s.k:pick(['spit','trick']);
+ if(k==='away'){G.one('away');s.gone=G.el+rnd(4,10);G.dim(.45);s.end=Math.max(s.end,s.gone+3);return}
+ if(k==='trick'){G.one('fake','','hard');G.vib(60);if(Math.random()<.4&&s.end-G.el>5)s.ev=G.el+rnd(3,5);return}
+ G.one('off','','hard');G.vib([260]);G.tone(240,.22,.28);s.w='off';s.wt=G.el+1.3-G.d*.2-Math.min(.35,s.tn*.05);s.end=Math.max(s.end,G.el+6);if(Math.random()<.45)s.ev=G.el+rnd(6,8)};
+/* ================= Бунтарка: «Кисточка» =================
+   Кисточка у него. Где ей невыносимо — спрятано и меняется. Тепло или холодно говорит дрожь телефона, голос может и врать.
+   «Убери!» с многоточием значит обратное. Три фазы: бесится → сопротивляется → сломлена. */
+const BRUSH='<svg class="brs" viewBox="0 0 60 70" aria-hidden="true"><path d="M30 68q-9-10-6-22h12q3 12-6 22z" fill="#f3dfe9"/><path d="M23 38h14v9H23z" fill="#d9a441"/><path d="M26 2h8l3 36H23z" fill="#3a1230" stroke="#ff2fa0" stroke-width="1.2"/></svg>';
+MGS.br={t:'rebel',n:'Кисточка',s:'сломай её гордость',d:'Води пальцем по фото: чем сильнее дрожит телефон, тем ближе место, которое она прячет. Нашёл — не останавливайся. И слушай, когда она говорит всерьёз, а когда только злится.',slots:[['a','Бесится'],['b','Терпит'],['c','Сдалась']],
+ tp:[
+ {id:'tick',n:'Щекотливая',v:[170,1300],r:.18,g:1.25,l:{hello:['Только не щекотно! Я сказала «только не»!']}},
+ {id:'stone',n:'Каменная',v:[30,430],r:.165,g:1.1,l:{hello:['Валяй. Я ничего не чувствую. Вообще.'],slowp:['Куда гонишь? Я даже не заметила.']}},
+ {id:'mute',n:'Молчунья',v:[60,800],r:.16,g:.95,q:1,l:{hello:['…'],win:['…Ладно. Ты выиграл. Никому не говори.']}},
+ {id:'liar',n:'Врёт в глаза',v:[60,800],r:.16,g:1,lie:1,l:{hello:['Спорим, не найдёшь? Я подскажу. Честно. Ага.']}},
+ {id:'drift',n:'Не сидит на месте',v:[60,1000],r:.18,g:1.3,mv:1,l:{hello:['Я не ёрзаю. Это ты криво водишь.']}},
+ {id:'grab',n:'Отбирает',v:[70,850],r:.17,g:1.1,gr:1,l:{hello:['Дай сюда кисточку. Дай. По-хорошему.']}},
+ {id:'hot',n:'Вспыхивает',v:[60,850],r:.15,g:1.7,rg:2.3,l:{hello:['Руки убрал. …Я что, разрешила убрать?!']}},
+ {id:'two',n:'Два секрета',v:[60,850],r:.15,g:1.1,two:1,l:{hello:['Угадал одно место — молодец. А второе?']}}],
+ l:{hello:['Чё это у тебя? Кисточка? Серьёзно?','Ты меня этим собрался ломать? Ну-ну. Бесишь.','Давай. Удиви. Мне уже скучно.'],
+  cold:['Мимо.','Холодно. Как твои шутки.','И это всё?','Там вообще ничего.'],warm:['Эй. Куда полез.','Не туда. То есть… не туда!','Хм.'],hot:['Так, нет. Нет-нет-нет.','Ты… специально…','Перестань, ну!','Бесишь-бесишь-бесишь…'],
+  cold2:['Потерял? Ха.','Вот и держись оттуда подальше.'],hot2:['Я не… улыбаюсь. Это нервное.','Хватит. Ещё. Хватит!','Дыхание у меня нормальное. Нормальное, я сказала.'],cold3:['Куда ушёл…','Вернись. Я этого не говорила.'],hot3:['Ладно… ладно, вот там.','Не останавливайся. Пожалуйста. Забудь, что я это сказала.','Я тебя ненавижу. Не убирай.'],
+  slowp:['Уснул там?','Поживее, художник.'],fastp:['Ты стену красишь, что ли?','Тише. Не дерись с ней.'],
+  mean:['Убери. Сейчас же.','Стоп. Я серьёзно.','Хватит. Дай отдышаться.'],nmean:['Убери… ну убери же…','Не смей… слышишь… не смей…','Хватит… я кому говорю…'],good:['…Послушался. Странно. Бесишь меньше.','Ну. Вот. Спасибо, что ли.'],goodn:['Ты… не послушал. Гад. Продолжай.','Откуда ты знал?!'],bad:['Я же сказала!','Всё, разозлил.'],badn:['И что, правда убрал?! Ну ты даёшь.','Послушный какой. Скукота.'],
+  grab:['Моя! Отдай!','Поймала! Теперь я рисую.'],grabB:['Я тебе руку этой кисточкой раскрашу!'],grabO:['На. Забирай. Скучно одной.'],
+  ph2:['Так. Стой. Это нечестно, я не готовилась.','Ты просто угадал. Случайно.'],ph3:['Хорошо. Хорошо! Не там… вот там. Ой.','Я… не говори никому, понял?'],
+  win:['Всё. Сломал. Доволен? …Не уходи только сразу.','Ладно. Твоя взяла. Кисточку оставь себе. И меня.','Я не сдалась. Я разрешила. Чувствуешь разницу?'],lost:['Всё, время вышло. Ха! Не сломал.','Художник от слова «худо». Бесишь.']},
+ good:mgGood(40,['Кисточку спрятал? И правильно. Я её вчера искала.','Не смотри на меня так, будто знаешь, где. Бесишь.','Сегодня без кисточки. Или… неважно.']),
+ bad:()=>pick([{start:-15,mood:-8,line:'Ха, художник пришёл. Сегодня я железная.'},{bpm:8,line:'Ты в прошлый раз возился полчаса. Сегодня живее.'},{fin:-5,line:'Не смог с кисточкой — не сможешь и так.'}]),
+ run(G){const T=G.T,st=G.st,X=G.q('#mgfx');X.innerHTML='<i class="brg"></i>'+BRUSH;const b=X.querySelector('.brs'),g=X.querySelector('.brg'),W=G.o.clientWidth,H=G.o.clientHeight,new_=o=>{let p,n=0;do p=[rnd(.16,.84),rnd(.2,.74)];while(o&&n++<20&&Math.hypot(p[0]-o[0],(p[1]-o[1])*H/W)<.42);return p};
+  Object.assign(st,{pr:100,ph:1,s:new_(),s2:null,on:0,wk:0,mv:rnd(7,12),ln:3.5,sp:0,ev:rnd(9,14),err:0,lim:145,ok:0,q:0});if(T.two)st.s2=new_(st.s);G.one('hello');
+  const L=k=>G.one(st.ph>1&&G.g.l[k+st.ph]?k+st.ph:k);
+  G.on({down(p){st.on=1;st.lp=p;st.up=0},up(){st.on=0;st.up=G.el;b.style.opacity=g.style.opacity=0},move(p,dx,dy){st.sp+=Math.hypot(dx,dy);st.lp=p}});
+  G.loop((dt,el)=>{const rk=H/W;let near=9;st.v=(st.v||0)+((st.sp/Math.max(dt,.001))-(st.v||0))*Math.min(1,dt*6);st.sp=0;
+   if(T.mv){st.s[0]=clamp(st.s[0]+Math.sin(el*.7+1)*dt*.032,.12,.88);st.s[1]=clamp(st.s[1]+Math.cos(el*.55)*dt*.022,.18,.76)}
+   if(st.on&&st.lp){const p=st.lp;near=Math.hypot(p.x-st.s[0],(p.y-st.s[1])*rk);if(st.s2)near=Math.min(near,Math.hypot(p.x-st.s2[0],(p.y-st.s2[1])*rk));b.style.opacity=.92;b.style.transform=`translate(${p.px-30}px,${p.py-82}px) rotate(${clamp(st.v/60,-12,12)}deg)`;g.style.opacity=1;g.style.transform=`translate(${p.px-60}px,${p.py-60}px) scale(${near<T.r?1.15:near<T.r*2.2?.8:.45})`;g.style.setProperty('--h',near<T.r?'#ff2fa0':near<T.r*2.2?'#ffb347':'#7aa8ff')}
+   const r=T.r*(1.1-G.d*.16),inn=near<r,sp=st.v>=T.v[0]&&st.v<=T.v[1],mv=st.v>25;
+   if(st.gb){if(st.on&&el>st.gb+.7&&!st.gx){st.gx=1;st.pr=Math.min(100,st.pr+14);st.err++;G.one('grabB','','hard');G.vib([60,40,60])}if(el>st.gb+3.6){st.gb=0;st.gx=0;G.one('grabO');st.ln=el+4}}
+   else if(st.q){/* «убери»: всерьёз или нет */const lift=!st.on;if(st.q.m?lift:0){if(st.on===0&&el-st.q.t>.15){st.pr=Math.max(0,st.pr-9);G.one('good');st.q=0;st.rs=el+2;st.ln=el+4}}else if(!st.q.m&&lift&&el-st.q.t>.25){st.pr=Math.min(100,st.pr+10);st.err++;G.one('badn');st.q=0;st.ln=el+4}
+    if(st.q&&el-st.q.t>(st.q.m?1.7:2.4)){if(st.q.m){st.pr=Math.min(100,st.pr+14);st.err++;G.one('bad','','hard')}else{st.pr=Math.max(0,st.pr-9);G.one('goodn')}st.q=0;st.ln=el+4}}
+   if(inn&&mv&&!st.gb){const k=sp?1:.35;st.wk+=dt;st.pr-=T.g*(5.6+st.ph*.5)*k*dt*(1-G.d*.15);if(!sp&&el>(st.hs||0)){st.hs=el+7;st.ln=el+4;G.one(st.v<T.v[0]?'slowp':'fastp')}}else if(el>(st.rs||0))st.pr=Math.min(st.ph===1?100:st.ph===2?68:36,st.pr+(T.rg||1)*(st.on?.5:1.1)*dt);
+   if(st.wk>st.mv){st.wk=0;st.mv=rnd(5,11);if(st.s2&&Math.random()<.5)st.s2=new_(st.s);else st.s=new_(st.s)}
+   const ph=st.pr>66?1:st.pr>33?2:3;if(ph>st.ph){st.ph=ph;st.wk=0;st.s=new_(st.s);if(T.two)st.s2=new_(st.s);G.photo(ph===2?'b':'c');G.one('ph'+ph);G.vib([40,40,90]);st.ln=el+4.5}
+   G.line(100-st.pr);G.glow((100-st.pr)/100*.5);G.shake(inn&&mv&&st.ph>1);
+   if(st.on&&el>(st.vb||0)){const h=clamp(1.25-near/(T.r*2.6),0,1);st.vb=el+.3-h*.2;if(h>.08)G.vib(Math.round(8+h*h*60))}
+   if(el>st.ln&&st.on&&!st.q){st.ln=el+(T.q?rnd(8,13):rnd(3.6,6.5));let k=inn?'hot':near<T.r*2.2?'warm':'cold';if(T.lie&&Math.random()<.6)k=k==='cold'?'hot':'cold';if(!T.q||inn)L(k)}
+   if(el>st.ev&&!st.q&&!st.gb){st.ev=el+rnd(9,17);if(T.gr?Math.random()<.6:Math.random()<.22){st.gb=el;G.one('grab','','hard');G.vib([120])}else if(st.on&&inn){const m=Math.random()<.5;st.q={m,t:el};G.one(m?'mean':'nmean');st.ln=el+5}else st.ev=el+2}
+   if(st.pr<=0)return G.end('win',{lv:(el<55?1:0)+(st.err<1?1:0)+(st.err<3?1:0),log:{err:st.err}});if(el>st.lim)return G.end('lost',{sub:st.ph===3?'Она почти сдалась.':'',log:{err:st.err,pr:Math.round(st.pr)}})})}};
 /*<MG*/
 /* жужжание: пила + квадрат через фильтр, дрожь громкости; растёт с силой пульта и с её шкалой */
 function mlSnd(a,p,h,stop){try{if(stop){if(a){a.g.gain.setTargetAtTime(0,a.c.currentTime,.05);setTimeout(()=>{try{a.c.close()}catch(e){}},300)}return null}
@@ -3233,6 +3325,7 @@ let LIBT=Date.now();
 async function libRefresh(f){if(sess||OFFLINE||!D.link&&!D.lnk.length||D.link==='demo'||!f&&Date.now()-LIBT<20*6e4||navigator.onLine===false){if(f)toast(!D.link&&!D.lnk.length||D.link==='demo'?'В демо нечего проверять':sess?'Сейчас идёт сессия':'Нет интернета');return}LIBT=Date.now();const n0=BYID.size;try{await Promise.race([loadLib(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),40000))]);applyPersonal();const n=BYID.size-n0;if(n>0){toast('В папках новых файлов: '+n);if(!sess&&CUR&&CUR.name==='home')go('home',null,'replace')}else if(f)toast('Новых файлов нет: всё, что лежит в папках, уже здесь')}catch(e){console.warn(e);if(f)toast('MEGA не ответила. Попробуй чуть позже')}}
 /* лог обновлений */
 const NEWS=[
+['12.1','22 декабря',['«Тиски» Хозяйки: снять и забрать — или ещё виток? Сколько их, не знает никто','«Кисточка» Бунтарки: найди, где ей невыносимо, и не верь каждому «убери»','Обе — на её странице и в «Играх»']],
 ['12.0','22 декабря',['Бандитка: личный характер. Всё «случайно», ничего не признаёт, а сама…','Она помнит: что ты отвечал, на чём остановились и что лежит у тебя в кармане','Мини-игра «Кража»: пока она отвернулась. Кадры под неё — в карточке или прямо перед стартом','Что будет, если поймает, узнаешь сам']],
 ['11.26','22 декабря',['«Пульт» Звёздочки сделан заново: вся картинка открыта, сила — пальцем по фото, ответы — свайпом','Каждая партия другая. Ставить на середину и ждать больше не поможет','Кадр для игры выбираешь сам, прямо перед стартом или в её карточке. Пульс ставится касанием и запоминается для каждого фото','Чем кончилось — отзовётся в следующей сессии с ней. Держится только последний исход','Плитка «Мини-игры» в «Играх»']],
 ['11.25','22 декабря',['Характер можно дать готовым персонажам: Библиотека → «Персонажи и папки» → характер → «Выбрать персонажей»']],
