@@ -519,7 +519,7 @@ body[data-s=play] .toast{top:calc(72px + var(--st))}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='12.2',VERD='21 декабря';
+const LS='arena.v1';const VER='12.3',VERD='21 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1153,7 +1153,7 @@ const vCnt=()=>Object.keys(D.vault.it||{}).filter(vLocked).length;
 /* список всех мини-игр */
 function mgSheet(){const L=mgAll().sort((a,b)=>(mgD(a).lt||0)-(mgD(b).lt||0)),m=modal(`<h2>Мини-игры</h2><p class="hint" style="margin-top:0">Одно фото, пара минут. Исход держится до следующей сессии с ней, поэтому последняя партия решает.</p><div class="mgl">${L.map(id=>{const g=MGS[id],k=persKey(g.t),M=mgD(id);return`<button data-mg="${id}"><i data-av="${esc(k)}"></i><span><b>${esc(g.n)}</b><small>${esc(nameOf(k))} · ${esc(g.s)}</small></span>${M.win?`<em>${Object.keys(M.tp).length}/${g.tp.length}</em>`:''}</button>`}).join('')}</div>`,true);avFill(m);m.querySelectorAll('[data-av]').forEach(e=>{const it=homePic(e.dataset.av);if(it)prevUrl(it,0).then(u=>{if(u)e.style.backgroundImage=`url("${u}")`}).catch(()=>{})});m.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{m.remove();mgOpen(b.dataset.mg)})}
 /* что может дать хороший исход: разное, чтобы не заучить */
-const mgGood=(start,lines)=>(G,res,lv)=>{const f=pick([{fin:5+lv*3},{fin:4+lv*2,hot:120},{hot:200,start},{start,mood:15,fin:3+lv*2},vCnt()&&lv>0?{key:1,mood:8}:{fin:4+lv*3},D.debt>0?{debt:-1-lv,mood:8}:{bpm:-8,fin:4+lv*2}]);f.line=pick(lines);if(lv>1&&!f.hot){f.hot=90;f.secret=1}return f};
+const mgGood=(start,lines)=>(G,res,lv)=>{const f=pick([{fin:5+lv*3},{fin:4+lv*2,hot:120},{hot:200,...(start?{start}:{mood:8})},{...(start?{start}:{fin:5}),mood:15,fin:3+lv*2},vCnt()&&lv>0?{key:1,mood:8}:{fin:4+lv*3},D.debt>0?{debt:-1-lv,mood:8}:{bpm:-8,fin:4+lv*2}]);f.line=pick(lines);if(lv>1&&!f.hot){f.hot=90;f.secret=1}return f};
 /* ================= Звёздочка: «Пульт» =================
    Палец вверх-вниз по фото — сила. Нитка сверху: точка — она, светлое окно — где её держать. К ровной силе она привыкает, окно ползёт.
    Просит — ответ свайпом. После «хватит» можно тянуть дальше: больше награда, ближе перелив. */
@@ -1371,6 +1371,93 @@ MGS.br={t:'rebel',n:'Кисточка',s:'сломай её гордость',d:
    if(el>st.ln&&st.on&&!st.q){st.ln=el+(T.q?rnd(8,13):rnd(3.6,6.5));let k=inn?'hot':near<T.r*2.2?'warm':'cold';if(T.lie&&Math.random()<.6)k=k==='cold'?'hot':'cold';if(!T.q||inn)L(k)}
    if(el>st.ev&&!st.q&&!st.gb){st.ev=el+rnd(9,17);if(T.gr?Math.random()<.6:Math.random()<.22){st.gb=el;G.one('grab','','hard');G.vib([120])}else if(st.on&&inn){const m=Math.random()<.5;st.q={m,t:el};G.one(m?'mean':'nmean');st.ln=el+5}else st.ev=el+2}
    if(st.pr<=0)return G.end('win',{lv:(el<55?1:0)+(st.err<1?1:0)+(st.err<3?1:0),log:{err:st.err}});if(el>st.lim)return G.end('lost',{sub:st.ph===3?'Она почти сдалась.':'',log:{err:st.err,pr:Math.round(st.pr)}})})}};
+/* ================= Соперница: «Струна» =================
+   Оба держат. Кто отпустил первым — отдал банк раунда. Но если струна лопнет, платит тот, кто держал. Она блефует, у каждого настроения по-своему. */
+MGS.ss={t:'rival',n:'Струна',s:'кто отпустит первым',d:'Держи палец: банк растёт. Отпустит она — банк твой. Отпустишь ты — её. Лопнет струна — ей вдвойне. Телефон дрожит сильнее, когда струна на пределе.',slots:[['a','Против тебя'],['b','Близко'],['c','Проиграла']],
+ tp:[
+ {id:'cool',n:'Хладнокровная',r:.8,bl:.35,say:.3,l:{hello:['Я могу стоять так весь день. А ты?']}},
+ {id:'bluff',n:'Блефует',r:.62,bl:.85,say:.75,l:{hello:['Скажу сразу: я сегодня долго не продержусь. Честно.']}},
+ {id:'hot',n:'Азартная',r:.8,bl:.4,say:.5,rs:1,l:{hello:['Сегодня я иду до конца. До самого.']}},
+ {id:'mirror',n:'Повторяет за тобой',r:.7,bl:.4,say:.4,mi:1,l:{hello:['Буду делать как ты. Посмотрим, кому хуже.']}},
+ {id:'honest',n:'Подозрительно честная',r:.68,bl:.1,say:.8,l:{hello:['Сегодня без вранья. Не веришь? Зря.']}},
+ {id:'thin',n:'Тонкая струна',r:.7,bl:.45,say:.4,k:.72,l:{hello:['Взяла струну потоньше. Для остроты.']}},
+ {id:'mute',n:'Молчит',r:.72,bl:.5,say:.06,l:{hello:['…']}},
+ {id:'rage',n:'На взводе',r:.6,bl:.5,say:.5,up:.13,l:{hello:['Проиграю раунд — в следующем пеняй на себя.']}}],
+ l:{hello:['Ну что, у кого нервы крепче?','Правила простые: не отпускай. И не жадничай.','Проигравший смотрит, как радуется другая.'],put:['Палец на струну.','Берись.','Ещё раунд.'],
+  weak:['Всё, сейчас отпущу…','Рука дрожит… ещё секунда…','Не могу больше…'],strong:['Я даже не начала.','Скучно. Ты ещё тут?','Могу так до утра.'],tease:['Смотри на меня, а не на струну.','Слышишь, как она поёт?','Жадный, да?'],
+  mine:['Ха. Моё.','Спасибо за банк.','Рано. На самом интересном.'],yours:['Ай! Ладно, твоё.','Чёрт. Отпустила.','Бери. Подавись.'],snap:['Лопнула! Вдвойне мне.','Пожадничал. Обожаю.'],both:['Одновременно?! Банк остаётся.'],
+  win:['Ты… переиграл меня. Это был последний раз.','Хорошо. Сегодня ты сильнее. Сегодня.'],lost:['Счёт в мою пользу. Привыкай.','Нервы, нервы. Приходи тренироваться.']},
+ good:mgGood(0,['Я помню струну. Сегодня возьму своё.','Один раз повезло. Садись, сыграем по-настоящему.','Ты держишь лучше, чем выглядишь.']),
+ bad:()=>pick([{fin:-5,line:'Я веду ещё с прошлого раза. Помнишь струну?'},{bpm:8,line:'Нервы у тебя тонкие. Проверим темпом.'},{mood:-10,line:'Проигравшие начинают молча.'}]),
+ run(G){const T=G.T,st=G.st;Object.assign(st,{me:0,she:0,goal:ri(24,34),rd:0,mode:'put',nx:0,av:0});const nm=nameOf(G.k||persKey('rival'));
+  const score=()=>G.line(clamp(50+(st.me-st.she)/st.goal*50,0,100)),next=(l,s)=>{st.mode='wait';G.photo(st.rd%2?'b':'a');G.one(l,s,'hard');score();G.glow(0);if(st.me>=st.goal||st.she>=st.goal){st.mode='x';G.at(1.5,()=>G.end(st.me>=st.goal?'win':'lost',{lv:st.me>=st.goal?(st.she<st.goal*.4?3:st.she<st.goal*.75?2:1):0,sub:st.me+' : '+st.she,log:{me:st.me,she:st.she,rd:st.rd}}));return}G.at(1.9,()=>{st.mode='put';if(!G.finger)G.one('put',st.me+' : '+st.she);else st.mode='lift'})};
+  const go=()=>{st.mode='run';st.rd++;st.t0=G.el;const m=(Math.random()<.32?rnd(3,6.5):rnd(6.5,18))*(T.k||1)*(1-G.d*.1);st.br=m;const q=T.r+(T.up&&st.last==='me'?T.up:0)+G.d*.07;let h=m*clamp(q+rnd(-.34,.3),.2,1.3);if(T.mi&&st.av)h=st.av*rnd(.8,1.25);if(T.rs&&Math.random()<.22)h=m*2;st.her=Math.max(1.6,h);st.lie=G.el+rnd(1.6,3.2);st.vb=0;st.tr=rnd(.62,.8);G.hush&&G.hush();G.vib(20)};
+  G.one('hello');G.at(2.2,()=>{if(st.mode==='put'&&!G.finger)G.one('put')});score();
+  G.on({down(){if(st.mode==='put')go()},up(){if(st.mode==='lift'){st.mode='put';return}if(st.mode!=='run')return;const t=G.el-st.t0,p=Math.max(1,Math.round(t));st.av=st.av?st.av*.5+t*.5:t;st.last='she';st.she+=p;next('mine','+'+p+' ей')}});
+  G.loop((dt,el)=>{if(st.mode==='put'&&el>90+st.rd*20){st.mode='x';return G.end('lost',{lv:0})}if(st.mode!=='run')return;const t=el-st.t0,f=t/st.br;G.glow(clamp(f,0,1)*.75);G.shake(f>st.tr);
+   if(el>st.vb){st.vb=el+clamp(.62-f*.5,.11,.62);G.vib(Math.round(8+clamp(f,0,1)*34));G.tone(180+f*260,.06,.1+f*.14)}
+   if(el>st.lie){st.lie=el+rnd(2.4,4.6);if(Math.random()<T.say){const near=st.her-t<2.6,tr=Math.random()>T.bl;G.one(Math.random()<.25?'tease':near===tr?'weak':'strong')}}
+   if(t>=st.br){const p=Math.max(2,Math.round(t)*2);st.last='she';st.she+=p;G.vib([260]);return next('snap','+'+p+' ей')}
+   if(t>=st.her){const p=Math.max(1,Math.round(t));st.av=st.av?st.av*.5+t*.6:t*1.1;st.last='me';st.me+=p;G.vib([40,40,40]);if(G.has('c')&&Math.random()<.3)G.photo('c');return next('yours','+'+p+' тебе')}})}};
+/* ================= Апай: «Апай сказала» =================
+   Делай, только если сказала апай. Потом правило меняется — и ещё раз. Какое следующее, видно только из её слов. */
+const SAYC={l:['влево','смахни влево'],r:['вправо','смахни вправо'],u:['вверх','смахни вверх'],d:['вниз','смахни вниз'],t:['тапни','коснись экрана'],h:['держи','прижми палец и держи']};
+const SAYR={apai:{t:'Делай, только когда «апай сказала».',y:c=>pick(['Апай сказала: ','Апай сказала — '])+c,n:c=>pick(['Зайчик, ','Давай, ','Быстро: ','Апай думает: ','Апа сказала: '])+c},
+ zai:{t:'Теперь слушай «зайчик». Остальное — не тебе.',y:c=>'Зайчик, '+c,n:c=>pick(['Апай сказала: ','Котик, ','Милый, ','Зайка, '])+c},
+ please:{t:'Теперь только если я прошу. «Пожалуйста».',y:c=>c[0].toUpperCase()+c.slice(1)+', пожалуйста',n:c=>pick(['Апай сказала: '+c,c[0].toUpperCase()+c.slice(1)+'!','Прошу по-хорошему: '+c])},
+ opp:{t:'Теперь делай наоборот.',op:1,y:c=>pick(['Апай сказала: ','Зайчик, ',''])+c,n:c=>'Замри. Не '+c},
+ no:{t:'Теперь слушайся, когда я НЕ говорю «апай».',y:c=>pick(['Ну-ка, ','Зайчик, ','Быстро: '])+c,n:c=>pick(['Апай сказала: ','Апай просит: '])+c}};
+MGS.sy={t:'apai',n:'Апай сказала',s:'слушай внимательно',d:'Выполняй команду, только если она начинается правильно. Не то слово — не двигайся. Правило будет меняться.',slots:[['a','Командует'],['b','Хитрит'],['c','Довольна']],
+ tp:[
+ {id:'soft',n:'Ласковая',w:2.5,k:.965,ru:['zai','please'],l:{hello:['Сегодня апай добрая. Почти не обманывает.']}},
+ {id:'fast',n:'Торопится',w:1.95,k:.97,ru:['zai','no'],l:{hello:['Быстро-быстро, зайчик. У апай мало времени.']}},
+ {id:'sly',n:'Хитрая',w:2.4,k:.965,ru:['no','opp','zai'],tr:.55,l:{hello:['Апай сегодня хитрая. Проверь каждое слово.']}},
+ {id:'opp',n:'Наоборот',w:2.6,k:.97,ru:['opp','no'],l:{hello:['Сегодня всё будет наоборот. Не сразу.']}},
+ {id:'whis',n:'Шепчет',w:2.5,k:.965,ru:['please','zai'],q:1,l:{hello:['Тише… апай сегодня шёпотом.']}},
+ {id:'boss',n:'Строгая',w:2.2,k:.96,ru:['please','no','opp'],lf:2,l:{hello:['Две ошибки — и апай обидится. Я считаю.']}},
+ {id:'chat',n:'Болтает',w:2.4,k:.965,ru:['zai','opp'],ch:.3,l:{hello:['Апай будет болтать. А ты слушай главное.']}}],
+ l:{hello:['Зайчик, поиграем? Апай говорит — ты делаешь.','Слушай апай ушами, а не глазами.'],chat:['Ой, какой у тебя палец послушный…','Апай купила новое платье. Потом покажу.','А ты красивый, когда стараешься.','Не отвлекайся… хотя отвлекайся.'],ok:['Да.','Умница.','Хорошо.','Так.'],wait:['Не поддался. Молодец.','Хитрый зайчик.'],bad:['А апай этого не говорила!','Ай-ай. Апай сказала другое.'],slow:['Апай сказала! А ты?','Уснул, зайчик?'],
+  win:['Всё сделал, как апай сказала. Иди сюда.','Послушный. Апай таких не отпускает.'],lost:['Не слушаешь апай. Апай обиделась. Немножко.','Невнимательный зайчик. Ещё раз — но потом.']},
+ good:mgGood(25,['Зайчик, который слушает! Апай соскучилась.','Апай сказала: сегодня тебе можно больше.','Апай помнит, какой ты послушный.']),
+ bad:()=>pick([{fin:-5,line:'Вчера апай говорила, а ты не слушал.'},{mood:-8,line:'Апай ещё дуется. Чуть-чуть.'},{bpm:6,line:'Раз не слушаешь — будет быстрее.'}]),
+ run(G){const T=G.T,st=G.st;Object.assign(st,{n:0,ok:0,goal:ri(17,24),life:T.lf||3,rule:'apai',w:T.w*(1-G.d*.13),chg:ri(5,7),bag:T.ru.slice().sort(()=>Math.random()-.5),mode:'x'});
+  const OP={l:'r',r:'l',u:'d',d:'u',t:'h',h:'t'},ask=()=>{if(st.mode==='x2')return;if(st.ok>=st.goal){st.mode='x2';return G.end('win',{lv:st.life>=(T.lf||3)?3:st.life>1?2:1,log:{n:st.n,life:st.life}})}
+   if(T.ch&&Math.random()<T.ch){G.one('chat');st.mode='idle';return G.at(1.7,cue)}cue()},
+  cue=()=>{const last=st.c;let c;do c=pick(Object.keys(SAYC));while(c===last&&Math.random()<.8);const R=SAYR[st.rule];st.c=c;st.y=Math.random()>(T.tr||.38);if(st.nn>1)st.y=true;st.nn=st.y?0:(st.nn||0)+1;st.need=st.y?R.op?OP[c]:c:'';st.n++;G.say((st.y?R.y:R.n)(SAYC[c][0]),'',T.q?'':'hard');G.vib(st.y||Math.random()<.5?16:24);st.mode='go';st.t0=G.el;st.got=0;if(st.n%4===0)G.photo(st.n%8?'b':'a')},
+  res=(good,k)=>{if(st.mode!=='go')return;st.mode='idle';if(good){st.ok++;st.w=Math.max(1.05,st.w*T.k);G.line(st.ok/st.goal*100);G.glow(.1+st.ok/st.goal*.5);if(Math.random()<.22)G.one(k)}else{st.life--;G.vib([90,50,90]);G.one(k,st.life?'осталось ошибок: '+st.life:'','hard');if(!st.life){st.mode='x2';return G.at(1.2,()=>G.end('lost',{lv:0,log:{n:st.n,ok:st.ok}}))}}
+   if(good&&st.ok===st.chg&&st.bag.length){st.rule=st.bag.pop();st.chg+=ri(5,7);G.at(.7,()=>{st.nn=2;G.say(SAYR[st.rule].t,'новое правило','hard');G.vib([30,60,30,60,30])});return G.at(3.5,ask)}G.at(good?.55:1.8,ask)};
+  st.res=res;G.one('hello');G.at(2.6,()=>{G.say(SAYR.apai.t,'','hard');G.at(2.4,ask)});
+  const act=a=>{if(st.mode!=='go')return;if(!st.need)return res(false,'bad');res(a===st.need,a===st.need?'ok':'bad')};st.act=act;
+  G.on({down(p){st.dp=p;st.dt=G.el;st.hd=0},up(p){const s=st.dp;if(!s||st.hd)return;st.dp=null;const dx=p.px-s.px,dy=p.py-s.py,ax=Math.abs(dx),ay=Math.abs(dy);if(st.mode!=='go'||st.dt<st.t0)return;act(ax<26&&ay<26?'t':ax>ay?dx<0?'l':'r':dy<0?'u':'d')}});
+  G.loop((dt,el)=>{if(st.mode!=='go')return;if(G.finger&&st.dp&&!st.hd&&st.dt>=st.t0&&el-st.dt>.55){st.hd=1;return act('h')}if(el-st.t0>st.w+(st.need==='h'?.55:0)&&!(G.finger&&st.dt>=st.t0&&el-st.dt<.6))res(!st.need,st.need?'slow':'wait')})}};
+/* ================= Кольцо: «Код» =================
+   Она выстукивает — ты повторяешь: коротко и долго. Чему верить, руке или глазам, она скажет один раз. Ставка — срок настоящего фото в сейфе. */
+MGS.cd={t:'ring',n:'Код',s:'запомни и повтори',d:'Она выстукивает код: короткий удар — тап, длинный — подержать. Повтори без ошибок. Свет может врать, рука — нет. Или наоборот.',slots:[['a','У замка'],['b','Слушает'],['c','Открыто']],
+ tp:[
+ {id:'clear',n:'Терпеливая',sp:.62,lie:.12,l:{hello:['Сегодня я стучу медленно. Второй раз не повторю.']}},
+ {id:'liar',n:'Свет врёт',sp:.56,lie:.75,l:{hello:['Глазам не верь. Верь руке.']}},
+ {id:'eyes',n:'Рука врёт',sp:.6,lie:.7,eye:1,l:{hello:['Сегодня верь глазам. Телефон я подговорила.']}},
+ {id:'rev',n:'Задом наперёд',sp:.62,lie:.1,rev:1,st:2,l:{hello:['Повторяй с конца. Последний удар — первым.']}},
+ {id:'fast',n:'Торопливая',sp:.45,lie:.12,lf:3,l:{hello:['Быстро. Замок не любит медленных.']}},
+ {id:'grow',n:'Наращивает',sp:.55,lie:.2,add:1,l:{hello:['Буду добавлять по одному. Помни всё.']}},
+ {id:'dark',n:'В темноте',sp:.58,lie:0,dk:1,l:{hello:['Света не будет. Только рука.']}}],
+ l:{hello:['Замок с кодом. Код у меня. Слушай.','Дай руку. Я простучу один раз.'],lis:['Слушай.','Ещё один.','Дальше.'],go:['Повтори.','Теперь ты.','Твоя очередь.'],ok:['Щёлк.','Верно.','Замок поддался.'],bad:['Не то.','Замок закрылся.','Ошибся. Он это запомнил.'],slow:['Забыл?'],
+  win:['Открыл. Я не ожидала. Возьми своё.','Код твой. До следующего раза — я его сменю.'],lost:['Замок остался закрыт. И кое-что внутри — тоже.','Не вспомнил. Кольцо подождёт.']},
+ good:(G,lv)=>MGR.cdv(0)||mgGood(0,['Ты открыл мой замок. Больше так не делай. Делай.','Я сменила код. На всякий случай.'])(G,lv),
+ bad:G=>MGR.cdv(1)||pick([{fin:-5,line:'Замок помнит твою ошибку.'},{mood:-8,line:'Ты забыл мой код. Я — нет.'}]),
+ run(G){const T=G.T,st=G.st;Object.assign(st,{r:0,goal:ri(5,7),life:T.lf||2,len:T.st||3,seq:[],mode:'x',i:0});const F=G.q('#mgfx'),sh=()=>{F.innerHTML='<i class="cdo"></i>';return F.firstChild},o=sh();
+  const flash=l=>{if(T.dk||!o.animate)return;o.animate([{opacity:.95,transform:'scale(1)'},{opacity:.7,transform:`scale(${l?1.5:1.12})`,offset:.6},{opacity:0,transform:'scale(1.6)'}],{duration:l?520:200})},hit=l=>{G.vib(l?340:55);G.tone(l?120:190,l?.34:.08,.32)};
+  const play=()=>{st.mode='lis';if(!T.add||!st.seq.length)st.seq=[];const n=Math.min(9,st.len);while(st.seq.length<n)st.seq.push(Math.random()<.45?1:0);if(!T.add&&st.seq.every(x=>x===st.seq[0]))st.seq[ri(0,n-1)]^=1;
+   const li=T.dk||Math.random()>T.lie?-1:ri(0,n-1);let t=.5;const sp=T.sp*(1-G.d*.12)*Math.max(.72,1-st.r*.035);st.seq.forEach((l,i)=>{const f=i===li?1-l:l;G.at(t,()=>{hit(T.eye?f:l);flash(T.eye?l:f)});t+=sp+(l||f?.36:.06)});
+   G.at(t+.25,()=>{st.ans=T.rev?st.seq.slice().reverse():st.seq;st.i=0;st.mode='rep';st.t=G.el;G.one('go')})};st.play=play;
+  const put=l=>{if(st.mode!=='rep')return;st.t=G.el;if(l!==st.ans[st.i]){st.life--;st.mode='x';G.vib([90,50,90]);G.shake(1);G.at(.4,()=>G.shake(0));G.one('bad',st.life?'ещё одна попытка':'','hard');if(!st.life)return G.at(1.3,()=>G.end('lost',{lv:0,sub:'Открыто: '+st.r+' из '+st.goal,log:{r:st.r}}));if(T.add)st.seq=st.seq.slice(0,-1);return G.at(2,play)}
+   st.i++;if(st.i<st.ans.length)return;st.r++;st.len++;st.mode='x';G.line(st.r/st.goal*100);G.glow(.12+st.r/st.goal*.5);G.photo(st.r%2?'b':'a');G.one('ok');if(st.r>=st.goal)return G.at(1,()=>G.end('win',{lv:st.life>=(T.lf||2)?3:1,log:{r:st.r}}));G.at(1.6,()=>{G.one('lis');play()})};st.put=put;
+  G.one('hello');G.at(3,play);G.on({down(p){if(st.mode!=='rep')return;st.dn=G.el;st.lg=0;o.style.left=p.px-60+'px';o.style.top=p.py-60+'px';o.style.margin=0;G.vib(12)},up(){if(!st.dn||st.lg)return;st.dn=0;put(0)}});
+  G.loop((dt,el)=>{if(st.mode!=='rep')return;if(st.dn&&G.finger&&!st.lg&&el-st.dn>.3){st.lg=1;st.dn=0;G.vib(60);put(1)}else if(el-st.t>12){st.t=el+6;G.one('slow')}else if(el>400)G.end('lost',{lv:0})})}};
+/* код меняет срок настоящего фото в сейфе */
+MGR.cdv=bad=>{vClean();const v=D.vault,n=Date.now(),L=Object.keys(v.it).filter(id=>vHold(id)===dzKey()&&BYID.has(id));if(!L.length||Math.random()<.25)return null;const id=pick(L),t=v.it[id]-n;
+ if(bad){v.it[id]=Math.min(n+7*864e5,v.it[id]+rnd(3,9)*36e5);return{mood:-3,line:'Одно твоё фото задержится у меня подольше. За код.'}}
+ if(t<864e5||Math.random()<.45){delete v.it[id];delete v.by[id];delete v.bk[id];return{mood:6,line:'Ты забрал своё из моего сейфа. Честно, по коду. Я пересчитала дважды.'}}v.it[id]=n+t*.45;return{mood:6,line:'Срок одному фото я сократила больше чем вдвое. Код есть код.'}};
 /*<MG*/
 /* жужжание: пила + квадрат через фильтр, дрожь громкости; растёт с силой пульта и с её шкалой */
 function mlSnd(a,p,h,stop){try{if(stop){if(a){a.g.gain.setTargetAtTime(0,a.c.currentTime,.05);setTimeout(()=>{try{a.c.close()}catch(e){}},300)}return null}
@@ -3328,6 +3415,7 @@ let LIBT=Date.now();
 async function libRefresh(f){if(sess||OFFLINE||!D.link&&!D.lnk.length||D.link==='demo'||!f&&Date.now()-LIBT<20*6e4||navigator.onLine===false){if(f)toast(!D.link&&!D.lnk.length||D.link==='demo'?'В демо нечего проверять':sess?'Сейчас идёт сессия':'Нет интернета');return}LIBT=Date.now();const n0=BYID.size;try{await Promise.race([loadLib(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),40000))]);applyPersonal();const n=BYID.size-n0;if(n>0){toast('В папках новых файлов: '+n);if(!sess&&CUR&&CUR.name==='home')go('home',null,'replace')}else if(f)toast('Новых файлов нет: всё, что лежит в папках, уже здесь')}catch(e){console.warn(e);if(f)toast('MEGA не ответила. Попробуй чуть позже')}}
 /* лог обновлений */
 const NEWS=[
+['12.3','22 декабря',['«Струна» Соперницы: кто отпустит первым','«Апай сказала»: слушай внимательно, правило меняется','«Код» Кольца: чему верить, руке или глазам? На кону срок фото в сейфе']],
 ['12.2','22 декабря',['Ушёл посреди сессии — она ждёт три часа с того же места и того же фото','На ползунке длины появились «???» и «∞»','Она лучше чувствует, насколько ты заведён, и день начинает спокойно','Двойной тап по лайку ещё раз — «это меня добивает»','Остальным не всё равно, у кого твои фото']],
 ['12.1','22 декабря',['«Тиски» Хозяйки: снять и забрать — или ещё виток? Сколько их, не знает никто','«Кисточка» Бунтарки: найди, где ей невыносимо, и не верь каждому «убери»','Обе — на её странице и в «Играх»']],
 ['12.0','22 декабря',['Бандитка: личный характер. Всё «случайно», ничего не признаёт, а сама…','Она помнит: что ты отвечал, на чём остановились и что лежит у тебя в кармане','Мини-игра «Кража»: пока она отвернулась. Кадры под неё — в карточке или прямо перед стартом','Что будет, если поймает, узнаешь сам']],
