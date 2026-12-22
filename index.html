@@ -503,6 +503,8 @@ body[data-s=play] .toast{top:calc(72px + var(--st))}
 .mgpre .btn{margin:0}.mgslots{display:flex;gap:8px;margin:0 0 10px}.mgslots button{flex:1;min-width:0;max-width:92px;text-align:center;color:#cdbbdf;background:none;border:0;padding:0}.mgslots span{display:grid;place-items:center;height:62px;border-radius:14px;background:#ffffff14 center 25%/cover;border:1px solid #ffffff24}.mgslots small{display:block;margin-top:4px;font-size:11px;line-height:1.15}
 .mgres .her{font:italic 600 25px/1.16 var(--her);color:#fff;margin:0 0 8px}.mgres .fx{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.mgres .fx span{padding:6px 11px;border-radius:14px;background:#ffffff17;font-size:13px;font-weight:700}.mgres .fx .g{background:#3ddc9730;color:#a9f5d4}.mgres .fx .b{background:#ff4d6d30;color:#ffc0cb}
 .mgl{display:flex;flex-direction:column;gap:8px}.mgl button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff1c;color:inherit}.mgl i{width:52px;height:52px;flex:none;border-radius:15px;background:#221532 center 20%/cover}.mgl span{flex:1;min-width:0}.mgl b{display:block}.mgl small{color:var(--mut)}.mgl em{font-style:normal;font-weight:700;font-size:13px;color:var(--gold)}
+.stbag{position:absolute;left:10px;bottom:calc(var(--dk) + 6px);width:88px;height:94px;opacity:.86;pointer-events:none;overflow:visible}.stbag .ey path,.stbag .ey circle{opacity:0;transition:opacity .15s}.stbag[data-e="0"] .e0,.stbag[data-e="1"] .e1,.stbag[data-e="2"] .e2{opacity:1}.stbag[data-e="2"]{filter:none;animation:mgshk .16s linear 3}.stbag .cl{transform-origin:45px 55px}
+.stcl{position:absolute;right:22px;top:calc(var(--st) + 104px);width:58px;height:68px;transform-origin:50% 0;pointer-events:none;opacity:.92}
 /*<MGCSS*/
 </style>
 </head>
@@ -515,7 +517,7 @@ body[data-s=play] .toast{top:calc(72px + var(--st))}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='11.26',VERD='21 декабря';
+const LS='arena.v1';const VER='12.0',VERD='21 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -636,7 +638,7 @@ function mergePersons(from,to){const p=PBY.get(from);if(!p||from===to)return;for
 function splitFolder(name){D.alias[name]='x:'+name.toLowerCase();save();rebuild()}
 
 /* ================= MEGA, загрузка, кэш ================= */
-function demoFolders(){const ns=['Апай','Кольцо','Соперница','Звёздочка','Бунтарка','Хозяйка','Mira_Neko','Mira Neko (2)','LunaVerse','LunaVersa','Hikari_cos','Raven.Q','Sakura_Byte','Nyx_Cosplay','Velvet.Fox','Yuki_Moon','Ember.Rin','Opal_Doll'];
+function demoFolders(){const ns=['Апай','Кольцо','Соперница','Звёздочка','Бунтарка','Хозяйка','Mira_Neko','Mira Neko (2)','LunaVerse','LunaVersa','Hikari_cos','Raven.Q','Sakura_Byte','Nyx_Cosplay','Velvet.Fox','Yuki_Moon','Ember.Rin','Opal_Doll','Бандитка'];
  return ns.map((n,i)=>({name:n,items:Array.from({length:12},(_,j)=>{const s='сет '+(j%3+1);return{id:n+'/'+s+'/'+j+'.jpg',name:j+'.jpg',sub:n+'/'+s,kind:'img',size:1,demo:{h:(i*47+j*13)%360,n,j}}})}))}
 function demoBlob(it){return new Promise(r=>{const c=document.createElement('canvas');c.width=720;c.height=1000;const g=c.getContext('2d'),h=it.demo.h,gr=g.createLinearGradient(0,0,720,1000);
  gr.addColorStop(0,`hsl(${h},75%,52%)`);gr.addColorStop(1,`hsl(${(h+70)%360},70%,16%)`);g.fillStyle=gr;g.fillRect(0,0,720,1000);
@@ -1096,7 +1098,7 @@ function mgTemper(id){const g=MGS[id],m=mgD(id),sn=m.seen=m.seen||{},c=g.tp.filt
 /* --- вход --- */
 function mgOpen(id,force){const g=MGS[id],k=persKey(g.t);if(!k||!PBY.has(k))return toast('Сначала прикрепи ей папку: Библиотека → Персонажи и папки');if(sess)return;if(MG)MG.close();
  const auto=mgAuto(k),pic={};for(const[s]of g.slots)pic[s]=mgPic(id,k,s);const main=g.slots[0][0];if(!Object.values(pic).some(Boolean)&&!auto)return toast('У неё нет доступных фото');
- const M=mgD(id),o=document.createElement('div');o.id='mg';o.className='mg';o.style.setProperty('--c',accOf(k));
+ const M=mgD(id),o=document.createElement('div');o.id='mg';o.className='mg';o.style.cssText=accVars(accOf(k));o.style.setProperty('--c',accOf(k));
  o.innerHTML=`<div class="mgph" id="mgph"><img alt=""><img alt=""></div><i class="mgdim" id="mgdim"></i><i class="mgv" id="mgv"></i><div class="mgfx" id="mgfx"></div><div class="mgline" id="mgline" hidden><u><i></i></u><b></b></div><button class="mgib" id="mgx" aria-label="Закрыть">${ico('x')}</button><div class="mgsay" id="mgsay" aria-live="polite"><p></p><small></small></div><div class="mgask" id="mgask"><span></span><span></span></div><div class="mgpre" id="mgpre"></div>`;
  document.body.append(o);const q=s=>o.querySelector(s),im=[...o.querySelectorAll('.mgph img')];
  let raf=0,cur=0,shown='',sayT=0,url={},aud=null,ended=0;
@@ -1211,6 +1213,71 @@ MGR.mlev=(G,e)=>{const s=G.st;if(s.ask)return G.at(6,()=>MGR.mlev(G,e));s.ln=G.e
  if(e==='call'){G.one('call','шесть секунд: слабо, но не ноль');s.cb=0;const n=rnd(.12,.16);G.at(2.2,()=>{let bad=0;for(let i=0;i<12;i++)G.at(i*.5,()=>{if(s.p>.42||s.p<n*.5)bad++});G.at(6.1,()=>bad>2?(G.one('callNo'),s.a=Math.max(0,s.a-25),s.ln=G.el+5):ok('callOk',5))});return}
  if(e==='dare'){G.one('dare');let on=0;for(let i=0;i<20;i++)G.at(1.5+i*.35,()=>{if(s.dr)return;on=s.p>.9?on+1:0;if(on>=8){s.dr=1;ok('dareOk',8)}});G.at(9,()=>{if(!s.dr)G.one('dareNo')});return}
  if(e==='still'){G.one('still');const t0=G.el+1.6;G.at(7.5,()=>{if((s.tch||0)<t0)ok('stillOk',5)})}};
+/* ================= Бандитка: «Кража» =================
+   Палец на экране — рука тянется к сумке, отпустил — замер. Чем дольше тянешь за раз, тем быстрее и громче.
+   Обернулась, а рука движется — поймала: маска падает, дальше её счёт. */
+const BAG=`<svg class="stbag" viewBox="0 0 90 96" aria-hidden="true"><path class="cl" d="M24 40h42l-9 12-8 17q-4 6-8 0l-8-17z" fill="#120a10" stroke="#ffb27a" stroke-width="1.2"/><path d="M12 46h66l6 42q0 6-6 6H12q-6 0-6-6z" fill="#2a1712e6" stroke="#ff8a3d" stroke-width="1.6"/><path d="M28 46q0-26 17-26t17 26" fill="none" stroke="#ff8a3d" stroke-width="2.4"/><g class="ey" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path class="e0" d="M31 72q14 9 28 0"/><path class="e1" d="M31 71h28"/><path class="e2" d="M29 71q16-15 32 0-16 15-32 0z"/><circle class="e2" cx="45" cy="71" r="4.5" fill="#fff"/></g></svg>`;
+const CLOTH='<svg class="stcl" viewBox="0 0 64 74" aria-hidden="true"><path d="M32 0v13" stroke="#ffffff88" stroke-width="1.4"/><path d="M6 14h52l-11 14-10 24q-5 8-10 0L17 28z" fill="#120a10" stroke="#ffb27a" stroke-width="1.5"/></svg>';
+const TROPHY=[['чёрные, те самые','fin'],['с леопардом','hot'],['на завязках','start'],['мокрые после моря','mood'],['с биркой: забыла срезать','slow'],['красные «не для пляжа»','fin'],['кружевные, «случайно взяла»','hot'],['с надписью bandit','key']];
+MGS.st={t:'bandit',n:'Кража',s:'пока она отвернулась',d:'Держи палец на экране: рука тянется к её сумке. Отпустил — замер. Не дай ей обернуться, пока тянешься.',slots:[['away','Отвер\u00adнулась'],['side','Косится'],['look','Смотрит'],['bold','Дерзкая'],['shy','Смеётся']],
+ tp:[
+ {id:'chat',n:'Болтушка',aw:[2.2,4.6],tl:0,fk:0,lk:[1.4,2.6],chat:1,l:{hello:['Ой, бандит, я тебе сейчас такое расскажу! Сиди, слушай.'],win:['…и вот тогда я ей говорю… Бандит? Ты меня вообще слушал?']}},
+ {id:'sly',n:'Себе на уме',aw:[1.6,3.8],tl:.6,fk:.42,lk:[1,2],l:{hello:['Загораю. Совсем не подглядываю. Честно.'],fake:['Показалось…','Чайка, наверное.','Нет, ничего. Загорай.']}},
+ {id:'live',n:'В эфире',aw:[2.6,5],tl:0,fk:0,lk:[1.5,2.8],live:1,l:{hello:['Всем привет с пляжа! А это мой сосед. Сосед, помаши.'],win:['Эфир окончен, котики. Кажется, у меня что-то пропало.']}},
+ {id:'nap',n:'Почти уснула',aw:[3.2,7],tl:.32,fk:.1,lk:[.9,1.6],l:{hello:['Я чуть-чуть подремлю. Разбуди, если что. Или не буди.'],win:['Мм… мне приснилось, что меня обокрали. Смешно, да?']}},
+ {id:'wind',n:'Ветер',aw:[1.8,4],tl:.6,fk:.15,lk:[1.1,2.2],wind:1,l:{hello:['Ну и ветер! Бандит, держи мой халат. А, я же его дома забыла.'],win:['Ветер, говоришь? Очень избирательный ветер.']}},
+ {id:'folk',n:'Людный пляж',aw:[2.2,4.8],tl:.65,fk:.12,lk:[1,2],folk:1,l:{hello:['Столько людей сегодня… Сиди спокойно, ладно?']}},
+ {id:'know',n:'Она всё знает',aw:[2.6,5],tl:.55,fk:.2,lk:[1,1.8],know:1,l:{hello:['Я вот тут полежу. Сумку, если что, не закрывала.'],win:['Думал, я не видела? Я просто ждала, решишься ли ты.']}},
+ {id:'mir',n:'Зеркальце',aw:[1.8,4],tl:.55,fk:.2,lk:[1,2],mir:1,l:{hello:['Я только губы накрашу. В зеркальце, между прочим, всё видно.']}}],
+ l:{hello:['Ой, бандит! А я тут просто загораю. Совсем случайно рядом.','Кукурузу будешь? Нет? Ну смотри, сумку мою покарауль.','Ты чего такой красный? Это солнце, да? Скажи, что солнце.','Я на минуточку отвернусь. Ты же приличный, да?'],
+  away:['Ла-ла-ла…','Какое море сегодня…','О, парус!','Крем бы на спину… потом попрошу.','Интересно, кукуруза ещё горячая?','Надо бы селфи.','Хорошо лежим, да?'],
+  tell:['Хм?..','М?','Что-то шуршит…','Бандит?..'],fake:['Показалось…','Нет, ничего.'],look:['Ты что-то сказал?','Ты чего замер?','Почему у тебя такое честное лицо?','Дышишь странно. Жарко?','Я просто смотрю. А что?'],
+  near:['У тебя уши красные, бандит.','Ты сейчас очень-очень тихий.'],folk:['Замри, люди смотрят!','Тсс, семья с надувным кругом!','Спасатель идёт. Улыбайся.'],folkBad:['Ну вот, на нас смотрят…'],wind:['Ой, ветер!','Ух, понесло!'],
+  livec:['Так, что вы пишете…','Нет, не покажу, что в сумке!','Спрашивают, кто это рядом. Никто!'],hand:['…А рука у тебя где?'],
+  jokeT:['И что у нас тут? (уголок губ дрожит)','Так-так-так… (еле держит лицо)'],truthT:['Я жду. (не моргает)','Не вздумай шутить.'],exOk:['…Ладно. На этот раз поверю.','Ой, всё, не смеши. Загорай.'],exNo:['Нет. Не сработало.','Плохой ответ.'],
+  caught:['Так. Это мои. И ты это прекрасно знаешь.','Руку. Медленно. Вот так.','Ну здравствуй, бандит. Настоящий.'],want:['Хочешь их? Заработай. Считаю я.','Дойдёшь до {n}, отдам. Сбавишь — начнём разговор иначе.','{n}. Вслух не надо. Я сама.'],
+  eyes:['Не на них смотри. На меня.','Глаза выше.','Нравятся? Терпи.'],stop:['Стоп.','Руку убрал.','Замер.'],go:['Дальше.','Продолжай. Я не разрешала отдыхать.','И снова.'],trick:['Сто… нет, продолжай.','Не отпускай. Я просто поправляю волосы.','Остановиться хочешь? А нельзя.'],
+  miss:['Я сказала «стоп».','Не туда. Внимательнее.','Ещё раз так, и они едут домой со мной.'],back:['Я сбилась. Давай с {n}.','Ой, люди прошли. С {n}.'],
+  win:['Бандит… а ты не видел… нет, ничего. Ветер, наверное.','Что это у тебя из кармана торчит? Знакомый цвет…','Странно. Утром их точно было двое. То есть одни. Ой.'],work:['Лови, бандит. Заслужил. …Ой, а что это у тебя?','Держи. До следующего раза. Потом вернёшь, понял?'],lost:['Нет. Сегодня они едут домой со мной. А ты — без них.','Слабовато, бандит. Для настоящего вора.'],tired:['Всё, солнце село. Пойдём, проводишь. Сумку понесёшь ты.']},
+ good(G,res,lv){const m=G.M,i=G.st.tr;m.tr=m.tr||{};m.tr[i]=(m.tr[i]||0)+1;m.poc={i,t:Date.now(),k:1};const e=TROPHY[i][1],b=3+lv*3,f=e==='fin'?{fin:b+4}:e==='hot'?{hot:200,fin:b}:e==='start'?{start:35,fin:b}:e==='mood'?{mood:25,start:15}:e==='slow'?{bpm:-10,fin:b}:vCnt()?{key:1,fin:b}:{fin:b+3};f.line=pick(['Что это у тебя в кармане? Нет-нет, я просто спросила.','Ты сегодня какой-то… довольный. С чего бы?','Мне показалось или ты их с собой носишь?']);return f},
+ bad(G,res){if(res==='work'){const i=G.st.tr;G.M.poc={i,t:Date.now(),k:0};return{start:20,mood:8,line:'Ты их не потерял? Они на время, если что.'}}if(res==='tired')return{mood:5,line:'В прошлый раз ты так и просидел с красными ушами. Мило.'};return pick([{bpm:8,line:'Помнишь, на чём я тебя поймала? Я помню.'},{fin:-5,start:10,line:'Воришка вернулся. Руки держи на виду.'},{debt:1,line:'За тобой должок с пляжа, бандит.'}])},
+ run(G){const T=G.T,st=G.st;G.q('#mgfx').innerHTML=BAG;const bag=G.q('.stbag'),cl=bag.querySelector('.cl');Object.assign(st,{p:0,s:'away',h:0,hold:0,turns:0,near:0,exc:Math.random()<.65?1:0,tr:ri(0,TROPHY.length-1),t0:0});
+  const setS=s=>{st.s=s;st.t0=G.el;bag.dataset.e=s==='away'?0:s==='tell'?1:s==='side'?1:2;G.photo(s==='tell'?'side':s==='side'?'side':s);G.dim(s==='away'?.4:s==='look'?0:.2)};
+  const L=(k,c)=>{const p=T.l&&T.l[k]||G.g.l[k];G.say(np(p,'st'+k+(T.l&&T.l[k]?T.id:'')),'',c)};
+  const away=()=>{setS('away');G.glow(0);let t=rnd(T.aw[0],T.aw[1])*(1-G.d*.18);if(T.know&&st.p>70)t*=.5;if(st.p>55&&!T.know)t*=.85;st.till=G.el+t;st.tk=0;if(T.chat)L('away');else if(T.live)G.say(pick(G.g.l.livec));else if(Math.random()<.45)L('away');
+   if(T.folk&&Math.random()<.45&&t>2.4)st.fk=G.el+rnd(.8,t-1.4);else st.fk=0;if(T.wind&&Math.random()<.5)G.at(rnd(.5,t*.7),()=>{if(st.s!=='away'||st.over||st.mode)return;L('wind');st.p=Math.min(96,st.p+rnd(5,13));G.vib([20,30,20])});wait()};
+  const wait=()=>{st.nx=G.el+Math.max(.2,st.till-G.el)};
+  const turn=()=>{if(st.gsp||st.p>35&&Math.random()<.1+G.d*.05){st.gsp=0;return look()}if(T.mir&&Math.random()<.5){setS('side');G.say(pick(['Мм, помада…','Так, левый глаз…']));st.nx=G.el+rnd(1.6,3);return}const tl=T.tl*(1-G.d*.2);if(T.chat){G.hush();setS('tell');st.nx=G.el+.85;return}
+   if(T.live){setS('tell');const w=['Три…','Два…','Один…'];const cut=Math.random()<.3?1:Math.random()<.3?2:3;w.slice(0,cut).forEach((x,i)=>G.at(i*.5,()=>{if(!st.over)G.say(x)}));st.nx=G.el+cut*.5;return}
+   if(!tl)return look();setS('tell');L('tell');G.vib(12);st.fake=Math.random()<T.fk;st.nx=G.el+tl*rnd(.65,1.25)};
+  const look=()=>{setS('look');st.turns++;st.lk=0;G.vib([25,40,25]);if(st.p>70&&Math.random()<.5)G.say(pick(G.g.l.near));else L('look');st.nx=G.el+rnd(T.lk[0],T.lk[1])*(1+Math.min(.5,st.p/200))};
+  L('hello');setS('look');st.nx=G.el+2.8;st.free=1;
+  G.on({down(){st.h=1;st.hold=0;if(st.mode==='work')MGR.stp(G,1)},up(){st.h=0;if(st.mode==='work')MGR.stp(G,0)},swipe(d){if(st.mode==='exc'){st.mode='';G.ask();const good=(d>0)===!!st.truth;if(good){G.say(pick(G.g.l.exOk));G.photo('shy');G.glow(0);st.p=Math.max(0,st.p-25);st.h=0;setS('look');st.nx=G.el+2.2;st.free=1}else{G.say(pick(G.g.l.exNo),'','hard');G.at(1.6,()=>MGR.stw(G))}}}});
+  const caught=()=>{st.h=0;st.free=0;G.hush();G.vib([90,50,160]);G.glow(.8,'#ff2f55');G.photo('look');bag.dataset.e=2;st.near=Math.round(st.p);
+   if(st.exc){st.exc=0;st.mode='exc';st.truth=Math.random()<.5;G.say(pick(st.truth?G.g.l.truthT:G.g.l.jokeT),'Что скажешь?');G.ask('отшутиться','признаться');st.nx=G.el+6}else MGR.stw(G)};
+  G.loop((dt,el)=>{if(st.mode==='work')return MGR.stl(G,dt,el);if(st.mode==='exc'){if(el>st.nx){st.mode='';G.ask();MGR.stw(G)}return}if(st.over)return;
+   if(st.h){st.hold+=dt;const v=(3+Math.min(11,st.hold*4.2))*(1-G.d*.1);st.p=Math.min(100,st.p+v*dt);if(st.hold>1.3&&st.s==='away'&&!st.free&&Math.random()<dt*(.16+(st.hold-1.3)*.34+G.d*.1)){st.gsp=1;G.vib(14);st.nx=el+rnd(.05,.3)}if(el>(st.vb||0)){st.vb=el+.32-Math.min(.2,st.hold*.05);G.vib(10+Math.round(st.hold*9));G.tone(180+Math.random()*60,.03,.05)}}else st.hold=0;
+   if(st.s==='look'&&!st.h)st.p=Math.max(0,st.p-.8*dt);
+   cl.style.transform=`translateY(${(-st.p*.34).toFixed(1)}px) rotate(${(Math.sin(el*3)*st.p*.05).toFixed(1)}deg)`;
+   if(st.s==='look'){if(st.h){st.lk+=dt;if(st.free){st.lk=0;st.h=0}else if(st.lk>.3-G.d*.06)return caught()}else st.lk=0;G.glow(st.h?.5:0,'#ff2f55')}
+   if(st.s==='side'&&st.hold>.75)return look();
+   if(st.fk&&el>st.fk){st.fk=0;st.fb=el+2.1;L('folk','hard');G.vib([60,40,60])}if(st.fb){if(st.h&&el>st.fb-1.4&&el<st.fb){st.fb=0;G.say(pick(G.g.l.folkBad));return look()}if(el>st.fb)st.fb=0}
+   if(st.p>=100){st.over=1;st.gn++;G.photo('away');const lv=(st.turns<=3?1:0)+(el<32?1:0)+(st.near?0:1);return G.end('win',{lv,sub:'В кармане: '+TROPHY[st.tr][0]+'.',log:{turns:st.turns,near:st.near}})}
+   if(el>150){st.over=1;return G.end('tired',{log:{turns:st.turns}})}
+   if(el>=st.nx){if(st.s==='away')turn();else if(st.s==='tell'){if(st.fake){st.fake=0;L('fake');away()}else look()}else if(st.s==='side'){Math.random()<.4?look():away()}else{st.free=0;away()}}});}};
+/* поймала: маска падает. Палец держишь, пока работаешь; «стоп» — отпустить, «дальше» — снова */
+MGR.stw=G=>{const st=G.st;st.mode='work';st.gn=(st.gn||0)+1;const n=ri(24,38)+Math.round(G.d*6);Object.assign(st,{n,c:0,bpm:ri(74,92),up:rnd(.25,.6),bt:0,ms:0,wt:'hold',dl:0,nx:0,h:0,stops:ri(2,4)});G.photo(G.has('bold')?'bold':'look');G.dim(0);G.glow(.25,'#ff2f55');
+ G.q('#mgfx').innerHTML=CLOTH;G.say(pick(G.g.l.caught),'','hard');G.at(3,()=>{G.say(pick(G.g.l.want).replace('{n}',n),'палец на экран — и в такт',"hard");st.dl=G.el+6;st.ready=1})};
+MGR.stm=G=>{const st=G.st;st.ms++;G.vib([120,60,120]);G.glow(.8,'#ff2f55');G.at(.5,()=>G.glow(.25,'#ff2f55'));if(st.ms>=3){st.mode='x';st.over=1;return G.at(.9,()=>G.end('lost',{log:{cnt:st.c,of:st.n,near:st.near}}))}G.say(pick(G.g.l.miss),'осталось промахов: '+(2-st.ms+1),'hard')};
+MGR.stp=(G,d)=>{const st=G.st;if(!st.ready)return;if(st.wt==='hold'&&!d&&st.on){st.on=0;st.dl=G.el+1.5;MGR.stm(G)}else if(st.wt==='hold'&&d){st.on=1;st.dl=0;st.nb=G.el+.3;if(!st.nx)st.nx=G.el+rnd(5,9)}else if(st.wt==='rel'&&!d){st.wt='rest';st.on=0;st.dl=0;st.nx=G.el+rnd(2.2,6)}else if(st.wt==='rest'&&d){MGR.stm(G)}};
+MGR.stl=(G,dt,el)=>{const st=G.st;if(!st.ready)return;const cs=G.q('.stcl');if(cs)cs.style.transform=`rotate(${(Math.sin(el*2.2)*9).toFixed(1)}deg)`;
+ if(st.dl&&el>st.dl){st.dl=el+3.5;if(st.wt==='rel'){st.wt='hold';st.on=G.finger?1:0;st.nx=el+rnd(4,8);if(!st.on)st.dl=el+3;else st.dl=0}MGR.stm(G);if(st.mode!=='work')return}
+ if(st.wt==='hold'&&st.on&&el>=st.nb){st.c++;st.bpm=Math.min(150,st.bpm+st.up);st.nb=el+60/st.bpm;G.vib(32);G.tone(st.c%2?170:140,.09,.3);const p=G.q('#mgph');p.animate&&p.animate([{transform:'scale(1.012)'},{transform:'scale(1)'}],{duration:200});
+  if(st.c>=st.n){st.mode='x';st.over=1;return G.end('work',{sub:'До следующей сессии: '+TROPHY[st.tr][0]+'.',log:{cnt:st.c,miss:st.ms,near:st.near}})}
+  if(st.c%5===0&&el>(st.sq||0))G.say(String(st.c),'','hard');else if(Math.random()<.05){st.sq=el+3;G.say(pick(G.g.l.eyes),'','hard')}
+  if(!st.bk&&st.c>14&&Math.random()<.035){st.bk=1;st.c-=ri(3,6);st.sq=el+3;G.say(pick(G.g.l.back).replace('{n}',st.c),'','hard')}}
+ if(st.nx&&el>st.nx){if(st.wt==='hold'&&st.on){if(Math.random()<.32||!st.stops){st.nx=el+rnd(5,9);st.sq=el+3;G.say(pick(G.g.l.trick),'','hard')}else{st.stops--;st.wt='rel';st.nx=0;st.dl=el+1.35-G.d*.2;st.sq=el+4;G.say(pick(G.g.l.stop),'','hard');G.vib([260]);G.tone(220,.25,.25)}}
+  else if(st.wt==='rest'){st.wt='hold';st.on=0;st.nx=el+rnd(5,10);st.dl=el+3;st.sq=el+3;G.say(pick(G.g.l.go),'','hard');G.vib([40,40,40])}}};
 /*<MG*/
 /* жужжание: пила + квадрат через фильтр, дрожь громкости; растёт с силой пульта и с её шкалой */
 function mlSnd(a,p,h,stop){try{if(stop){if(a){a.g.gain.setTargetAtTime(0,a.c.currentTime,.05);setTimeout(()=>{try{a.c.close()}catch(e){}},300)}return null}
@@ -1284,7 +1351,7 @@ S.setup=err=>{app.innerHTML=`<div class="wrap" style="padding-top:calc(9vh + var
  $('#scast').onclick=()=>go('cast');$('#dm').onclick=()=>{D.link='demo';save();start()}};
 /* кто стоит на главной: личные героини, модель дня, свои, недавние */
 function heroes(){const out=[''],add=k=>{if(k&&PBY.has(k)&&!banned(k)&&PBY.get(k).imgs.length&&!out.includes(k))out.push(k)};
- ['ring','apai','rival','star','rebel','host'].forEach(t=>add(persKey(t)));add(D.motd.k);Object.keys(D.favM).sort((a,b)=>D.favM[b]-D.favM[a]).slice(0,5).forEach(add);
+ ['ring','apai','rival','star','rebel','host','bandit'].forEach(t=>add(persKey(t)));add(D.motd.k);Object.keys(D.favM).sort((a,b)=>D.favM[b]-D.favM[a]).slice(0,5).forEach(add);
  PERSONS.filter(p=>D.last[p.k]).sort((a,b)=>D.last[b.k].t-D.last[a.k].t).slice(0,3).forEach(p=>add(p.k));const on=out.filter(k=>!ofOn(k));return on.slice(0,14).concat(out.filter(ofOn))}
 const agoT=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'только что':m<60?m+' мин назад':m<1440?Math.floor(m/60)+' ч назад':m<2880?'вчера':Math.floor(m/1440)+' дн. назад'};
 function homePic(k){const m=PBY.get(k);if(!m)return null;const c=D.chars[k]||{},av=c.ava&&BYID.get(c.ava),ok=i=>i&&i.kind==='img'&&!vLocked(i.id)&&!mercyReserved(i),day=Math.floor(Date.now()/864e5);
@@ -1301,6 +1368,7 @@ function heroStat(k){if(ofOn(k))return{kk:'сегодня не она',b:'Вых
  const when=L?agoT(L.t):'',tm=ag.min>=1?fmtMin(ag.min)+' вместе':'';
  if(T==='rebel'){const lf=D.rebel.lastFin,d=lf?Math.max(1,Math.floor((Date.now()-lf)/864e5)):3;return{kk:'под запретом · '+d+'-й день',b:'Сломать её',s:tm||'ещё ни одной сессии',p:Math.min(100,d*18),f:()=>go('model',k)}}
  if(T==='star')return{kk:'ждёт тебя',b:D.star.give?'Сегодня она сдастся':'Взаимный запрет',s:`отказал ей ${D.star.ref||0} из 3 за неделю`,g:sgm(3,D.star.give?3:D.star.ref||0),p:(D.star.ref||0)/3*100,f:()=>go('model',k)};
+ if(T==='bandit'&&!own){const b=bdD(),v=b.lv||0,pc=bdPoc();return{kk:pc?'что-то ищет в сумке':'просто загорает',b:v<34?'Делает вид, что ни при чём':v<62?'В прошлый раз покраснела':v<86?'В прошлый раз запуталась в словах':'В прошлый раз почти призналась',s:pc?'в кармане: '+TROPHY[pc.i][0]:tm||'говорит, что вы почти не знакомы',p:v,f:()=>go('model',k)}}
  if(own)return{kk:'ты должен ей '+own,b:'Отработать долг',s:'держишь на её счёт',p:0,f:()=>wkStart(k)};
  return{kk:(T?CH[T].t:CH[charOf(k).type].t)+(D.motd.k===k?' · модель дня':''),b:when?'Последний раз: '+when:'Вы ещё не встречались',s:[tm,ag.e?ag.e+' '+plural(ag.e,'край','края','краёв'):'',PBY.get(k).imgs.length+' фото'].filter(Boolean).join(' · '),p:Math.min(100,(elo(k)-800)/6),f:()=>go('model',k)}}
 function optLabel(dur){const t=D.set.preset==='custom'?'свой темп':(PRESETS[D.set.preset]||PRESETS.fast).t.toLowerCase();return`${dur||D.set.dur} мин · ${{game:'игра',almost:'почти',free:'свободно'}[D.set.mode]||'игра'} · ${t}`}
@@ -1881,7 +1949,7 @@ flirt:{finYes:['Можно, милый. Ты заслужил.'],climax:['Смо
  for(const [t,o] of Object.entries(MORE)){PH[t]=PH[t]||{};for(const [k,a] of Object.entries(o))PH[t][k]=(PH[t][k]||(['tease','strict','brat','flirt'].includes(t)?(SH[k]||[]).slice():[])).concat(a)}}
 function sayFor(k,key,vars={}){const c=charOf(k),ch=c.type;const fill=t=>String(t).replace(/\{(\w+)\}/g,(_,x)=>x==='n'?nameOf(k):(vars[x]??''));
  if(key==='nightHello')return np(['Сегодня твоя ночь, Еркем. Апай сдаётся… но сначала помучаю тебя ещё чуть-чуть.','Ты прошёл весь путь, зайчик. Сегодня апай твоя.'],'night');
- if(ch==='rebel'&&sess&&sess.brk!==undefined){const st=sess.brk<40?1:sess.brk<80?2:3;const v=st>1&&PH.rebel[key+st];if(v&&v.length&&Math.random()<.85)return fill(np(v,ch+key))}
+ if(ch==='bandit'&&sess&&sess.bl!==undefined){const st=bdSt(sess),v=st>0&&PH.bandit[key+(st>2?3:st>1?(Math.random()<.5?2:3):2)];if(v&&v.length&&Math.random()<[0,.45,.7,.9][st])return fill(np(v,ch+key+st))}if(ch==='rebel'&&sess&&sess.brk!==undefined){const st=sess.brk<40?1:sess.brk<80?2:3;const v=st>1&&PH.rebel[key+st];if(v&&v.length&&Math.random()<.85)return fill(np(v,ch+key))}
  const my=c.my&&c.my[key];if(my){const a=my.split('\n').map(x=>x.trim()).filter(Boolean);if(a.length&&(MYC.some(x=>x[0]===key&&['beforeEdge','onEdge','afterRefusal','onPhoto','afterFinish','mercyOpen','mercySnap','mercyAfter'].includes(key))||Math.random()<.7))return fill(np(a,ch+key))}
  const sa=sess&&sess.ai[k]&&sess.ai[k][key];if(sa&&sa.length&&Math.random()<.6)return fill(np(sa,ch+key));
  const ca=c.ai&&c.ai[key];if(ca&&ca.length&&Math.random()<.5)return fill(np(ca,ch+key));
@@ -2078,7 +2146,7 @@ function bpmDraw(){const e=$('#bpmv');if(!e)return;const s=sess,p=s&&phase();e.t
 /* чем ближе край, тем теснее экран */
 function heatDraw(s){const v=$('#vgn'),st=$('#stage');if(!v||!st)return;const z=s.zl&&s.zl.st==='build',a=s.climax?100:z?s.zl.m:s.hold?100:s.ar||0,q=clamp((a-30)/70,0,1);if(Math.abs((s._hq??-1)-q)<.04)return;s._hq=q;v.style.opacity=D.set.visual?(q*.85).toFixed(2):0;st.style.transform=D.set.visual&&q>.1?`scale(${(1+q*.045).toFixed(3)})`:'';const u=1-q*.45;$('#play').style.setProperty('--ui2',(u*.85).toFixed(2))}
 function fibCard(line,sub){const pl=$('#play');if(!pl)return;pl.querySelectorAll('.fibc').forEach(x=>x.remove());const c=document.createElement('div');c.className='fibc';c.innerHTML=`<div class="her">${esc(line)}</div><em>${esc(sub)}</em>`;pl.append(c);speak(line);setTimeout(()=>c.remove(),3600)}
-function rgDraw(s){const r=$('#rgm'),t=$('#rgt');if(!r||!t)return;const T=s.P,pr=s.el/(s.opt.dur*600),p=T==='apai'?s.heat:T==='ring'?(s.zl?s.zl.m:(s.pulse-60)/1.15):T==='star'?s.vz:T==='rebel'?s.brk:T==='host'?(s.ready?100:s.bf):T==='rival'&&s.board?s.board.pos*5:pr;r.style.setProperty('--p',clamp(p||0,0,100).toFixed(0)+'%');if(t.textContent!==String(s.edges))t.textContent=s.edges}
+function rgDraw(s){const r=$('#rgm'),t=$('#rgt');if(!r||!t)return;const T=s.P,pr=s.el/(s.opt.dur*600),p=T==='apai'?s.heat:T==='ring'?(s.zl?s.zl.m:(s.pulse-60)/1.15):T==='star'?s.vz:T==='rebel'?s.brk:T==='host'?(s.ready?100:s.bf):T==='bandit'?s.bl:T==='rival'&&s.board?s.board.pos*5:pr;r.style.setProperty('--p',clamp(p||0,0,100).toFixed(0)+'%');if(t.textContent!==String(s.edges))t.textContent=s.edges}
 S.play=()=>{const s=sess;if(!s)return go('home',null,'replace');const k0=s.opt.pk||s.opt.pa||null,low=(D.set.lift||0)<46;
  app.innerHTML=`<div class="play ${D.set.visual?'':'novis'} ${D.set.hand==='right'?'rh':''} ${EGm()?'eg':D.set.edgeUI==='s'?'es':''} ${low?'low':''} ${s.P?'t-'+s.P:''}" id="play" style="${accVars(accOf(k0))};--ui:${clamp(D.set.uiA??.85,.3,1)};--ui2:.85;--txo:${clamp(D.set.txo??1,.3,1)}"><div class="pamb" id="pamb"></div><div class="stage" id="stage"><div class="phw" id="phw"><canvas id="cv"></canvas><canvas id="cvf"></canvas></div></div><div class="veil"></div><div class="vgk"></div><div class="vgn" id="vgn"></div><div class="vgb" id="vgb"></div>${s.P==='apai'?'<div class="fog" id="fog"></div>':''}${s.P==='rival'?'<div class="board" id="brd"></div>':''}
 <div class="cmd" id="cmd"><b id="ct"></b><small id="cs"></small></div><div class="lkd" id="lkd" hidden>${ico('heart')}</div><div class="ld" id="ld">Загрузка…</div>
@@ -2151,7 +2219,7 @@ function phaseIn(){const s=sess,p=phase(),pl=$('#play');if(!pl)return;if(s.tlI!=
  else if(p.k==='card'){cmd(String(p.txt||'').replace(/\{n\}/g,nameOf(curPk())),'',true,'card');Tempo.alert('go')}
  else{let t=s.arLine||say(p.say||(p.I<.35?'slow':p.I>.7?'fast':'go')),arL=!!s.arLine;s.arLine='';let _u=0,sub=tempoOn&&p.bpm&&!D.cal.own?p.bpm+' уд/мин':'';if(p.say==='hello'&&!s.memSaid){s.memSaid=true;const x=crossLine(curPk()),m=memLine(curPk()),pi=s.P?pxIntro(s):null;if(pi&&pi.t)t=pi.t;else if(x&&Math.random()<.85)t=x;else if(m&&Math.random()<.85)t=m;if(pi&&pi.sub)sub=pi.sub}if(!arL&&calmSkip(s,p)){$('#cs').textContent=sub;$('#cmd')?.classList.remove('tm')}else{cmd(t,sub,true);Tempo.alert('go')}
   const gap=s.opt.turbo?55000:150000;if(p.k==='go'&&!p.say&&!s.climax&&s.el>(s.opt.turbo?30000:90000)&&s.el-(s.lastWeak||-1e9)>gap&&Math.random()<(s.opt.turbo?.4:.2)){s.lastWeak=s.el;weakStrike()}}}
-function nextPhase(){const s=sess,p=phase();if(p.k==='stop'&&!p.cut){addPaint(curCh()==='kind'?32:18);moodAdd(2);if(!p.lock&&!p.dead)cmbUp(s);dlyHit('stops',1)}if(['stop','edge','trap','deny','chap'].includes(p.k)){s.restT=performance.now();s.predDone=false}if(s.P==='ring'&&s.ringMercy)s.ringMercy.phase++;s.i=Math.min(s.i+1,s.plan.length-1);s.phT=0;enterPhase()}
+function nextPhase(){const s=sess,p=phase();if(p.k==='stop'&&!p.cut){addPaint(curCh()==='kind'?32:18);moodAdd(2);if(!p.lock&&!p.dead)cmbUp(s);dlyHit('stops',1)}if(['stop','edge','trap','deny','chap'].includes(p.k)){s.restT=performance.now();s.predDone=false}if(s.P==='ring'&&s.ringMercy)s.ringMercy.phase++;if(s.P==='bandit')bdNext(s,p);s.i=Math.min(s.i+1,s.plan.length-1);s.phT=0;enterPhase()}
 function insertNext(arr){const s=sess;let prev=s.plan[s.i]?.k==='stop'||s.plan[s.i+1]?.k==='stop';const out=[];for(const p of arr){if(s.P==='ring'&&p.k==='stop'){if(prev||s.ringGoSinceStop<2||s.el-s.ringStopAt<25000)continue;p.d=p.dead?6:Math.min(4,p.d||4);prev=true}out.push(p)}s.plan.splice(s.i+1,0,...out)}
 function phaseTimeout(){const s=sess,p=phase();
  if(s.P&&pxTimeout(s,p))return;
@@ -2353,7 +2421,7 @@ for(const[k,v]of Object.entries(LX)){if(!PH[k])PH[k]={};for(const[q,a]of Object.
 const ALM={apai:{inc:.05,full:1,gone:.7,max:.95},rival:{inc:.08,full:.8,gone:1.4,max:.93},rebel:{inc:.06,full:1.1,gone:1,max:.98,st:1.08},star:{inc:.09,full:1.4,gone:.6,max:.92},ring:{inc:.06,full:.85,gone:1.1,max:.95},host:{inc:.07,full:.75,gone:1.2,max:.94}};
 const RLX={apai:['Всё, зай, хватит с неё. Теперь апай.','Нагулялся, хулиган? Иди к апай.','Ох, бай, после неё ты весь мой. Начнём.','Апай забирает своего зайчика обратно.'],ring:['Моя очередь, глупыш. Кольцо ждёт.','Отдохнул от неё? Теперь пульт у меня.','Писюлечка, к ноге. Теперь я.'],rival:['Смена игрока. Теперь я, застенчивый.','Ход переходит ко мне. Держись.','Ну что, после неё ты лёгкая добыча.'],star:['Коть, теперь я! Я так ждала.','Моя очередь… я специально для тебя старалась.','Коть, иди ко мне. Я соскучилась.'],rebel:['Ну и что, что не звал. Теперь я. Бесишь.','Наигрался с ней? Фыр. Теперь я.','Моя очередь. И не смотри так.']};
 for(const[k,v]of Object.entries(RLX)){if(!PH[k])PH[k]={};PH[k].relayIn=(PH[k].relayIn||[]).concat(v)}
-function relayKeys(){const ks=['apai','ring','rival','star','rebel'].map(persKey).filter(k=>k&&PBY.has(k)&&(PBY.get(k).imgs||[]).length);if(ks.length>=2)return ks;return visPool().slice(0,5).map(p=>p.k)}
+function relayKeys(){const ks=['apai','ring','rival','star','rebel','bandit'].map(persKey).filter(k=>k&&PBY.has(k)&&(PBY.get(k).imgs||[]).length);if(ks.length>=2)return ks;return visPool().slice(0,5).map(p=>p.k)}
 function relayStart(){const ks=relayKeys();if(ks.length<2)return toast('Нужно минимум 2 модели');Tempo.init();startSession({src:'mix',mode:'almost',dur:20,fc:'mid',bet:false,relay:true});const s=sess;if(!s)return;s.rk=ks.sort(()=>Math.random()-.5);s.rh={};for(const k of s.rk)s.rh[k]=hotGen(k);s.rIdx=0;const og=s.gen;s.gen=p=>{const k=s.rk[s.rIdx%s.rk.length],h=s.rh[k];return(h&&h())||og(p)};s.wheelPk=s.rk[0];s.q=[];fillQ();setTimeout(()=>{if(sess===s)cmd(sayFor(s.rk[0],'relayIn'),nameOf(s.rk[0])+' начинает',true,'edge')},1500)}
 function relayTick(s){if(!s.rk||s.climax||s.tb)return;const cur=s.rk[s.rIdx%s.rk.length];if(s.frame&&s.frame.it.m!==cur&&s.q.some(e=>e.it.m===cur&&!e.err)&&performance.now()-(s.rTry||0)>1500&&!['trap','vise'].includes(phase().k)){s.rTry=performance.now();while(s.q.length&&s.q[0].it.m!==cur)s.q.shift();nav(1)}const n=s.rk.length,i=Math.min(n*3,Math.floor(s.el/(s.opt.dur*60000/n)))%n;if(i===s.rIdx%n)return;s.rIdx=i;const k=s.rk[i];s.wheelPk=k;s.q=[];fillQ();cmd(sayFor(k,'relayIn'),nameOf(k)+' забирает тебя',true,'edge');Tempo.vib([40,30,40])}
 function almM(f){return ALM[charOf(f.it.m).type]||{inc:.07,full:1,gone:1,max:.95}}
@@ -2495,7 +2563,7 @@ function finChance(s){const k=curPk(),M=[];let p=baseFin(k);M.push([s.opt.src===
  add('Края',Math.min(9,s.edges*1.5));add('Не остановился до «стоп»',Math.min(18,(s.rides||0)*6));add('Срывы',-Math.min(24,(s.rideBr||0)*8));add('Её настроение',(s.mood-50)/5);add('Серия послушания',clamp((s.cmbMax||0)-2,0,6));
  add('Поверил обману',-(s.caught||0)*8);add('Модель дня',s.motd?5:0);add('Забота о тебе',s.opt.soft?10:0);add('Набор карточек',albFull(k)?5:0);add('Козырь',s.trump?15:0);add('Мини-игра',s.mgx&&s.mgx.fin||0);add('Её подарок',s.gift||0);add('Три карты',s.triB||0);
  if(s.P==='apai'&&s.contract){const ok=s.contract.every(c=>c.ok());s.contractOk=ok?1:0;add(ok?'Договор выполнен':'Договор провален',ok?15:s.opt.turbo?0:-10);if(s.harsh)add('Строгий режим',-15)}
- if(s.P==='rebel'&&s.brk!==undefined){const st=s.brk<40?0:s.brk<80?1:2;add(['Она не сломлена','Она сдаётся','Она сломлена'][st],[-20,0,20][st])}
+ if(s.P==='bandit'&&s.bl!==undefined)add(['Она просто загорает','Она краснеет','Она путается','Она поплыла'][bdSt(s)],[-10,0,8,16][bdSt(s)]);if(s.P==='rebel'&&s.brk!==undefined){const st=s.brk<40?0:s.brk<80?1:2;add(['Она не сломлена','Она сдаётся','Она сломлена'][st],[-20,0,20][st])}
  let force=null;if(s.honest)force=[100,'Честный вечер'];if(s.P==='host'&&!s.ready)force=[0,'Завтрак не готов'];if(s.abs)force=[0,vdNo()&&!D.abs.on?'Вердикт дня: нет':D.abs.on?'Ты на замке':'Финал проигран'];if(s.opt.vd)force=[100,'Вердикт дня: да'];
  p=force?force[0]:clamp(p,3,95);return{p,M,force}}
 function showWheel(){const s=sess;s.finalStarted=true;$('#fin').classList.remove('go');if(s.opt.warm)return warmEnd(s);if(finEarly(s))return finDeny(s);if(s.P!=='star'&&tbOk(s))return bkSigned()?tbGo(s):bkSign(s,()=>tbGo(s));
@@ -2856,7 +2924,7 @@ function pxInit(s){const T=s.P,t=s.t,a=D.ap;s.px={t1:rnd(200,300)*1000,t2:rnd(24
  if(T==='ring'){s.pulse=76;s.ringMercy={count:0,fakes:0,phase:0,nextRealAt:0};const R=[{id:'noSkip',t:'ни одного пролистывания'},{id:'ride',t:'не сорваться на «не останавливайся»'},{id:'noBeg',t:'ни одной мольбы'}];s.rules=R.sort(()=>Math.random()-.5).slice(0,2);s.sassT=-1e9}
  if(T==='star'){s.vz=20;if(D.star.give){s.starGive=1;D.star.give=0}}
  if(T==='rebel'){const lf=D.rebel.lastFin;s.banDays=lf?Math.max(1,Math.floor((Date.now()-lf)/864e5)):3;s.brk=Math.min(30,s.banDays*6);s.mood=Math.max(5,s.mood-s.banDays*2)}
- if(T==='host'){s.bf=0;s.ready=false}
+ if(T==='host'){s.bf=0;s.ready=false}if(T==='bandit')bdInit(s)
  if(T==='rival'){s.board={pos:0,tick:0,fav:null,turns:0,broken:false,final:false}}
  if(s.honest||s.opt.sub==='night'||T==='rival'){s.tricks=[];s.events=[]}
  if(T==='star'||T==='host')s.tricks=s.tricks.filter(x=>x.k!=='fakeFin');
@@ -2865,7 +2933,7 @@ function pxIntro(s){const T=s.P;if(!T)return null;let sub='';
  if(T==='apai'){sub='Договор: '+s.contract.map(c=>c.t).join(' и ')+(isFri()?' · Жұма кеші':'')+(s.harsh?' · строгий режим':'')+(s.honest?' · Честный вечер: сегодня без обмана':'')}
  if(T==='ring')sub='Правила: '+s.rules.map(r=>r.t).join(', ');
  if(T==='rebel')sub='Под запретом: '+s.banDays+'-й день';
- if(T==='host')sub='Финиша не будет, пока не готов завтрак';
+ if(T==='host')sub='Финиша не будет, пока не готов завтрак';if(T==='bandit'){sub='Она просто загорает';const l=bdEnter(s);if(l)return{t:l,sub}}
  if(T==='star'&&s.starGive)return{t:pick(PH.star.giveIn),sub:'Сегодня в финале она сдастся'};
  if(T==='rival')sub='Настолка: бросай кубики, когда она скажет';
  if(T==='apai'&&isFri()&&Math.random()<.5)return{t:pick(PH.apai.juma),sub};
@@ -2879,7 +2947,7 @@ function pxPills(s){const el=$('#sp');if(!el)return;if(s.opt&&s.opt.warm)return 
  else if(T==='ring'){if(s.zl)t='Залог';else{t='Пульс '+Math.round(s.pulse);col=s.pulse>=140?'#ff7c9c':s.pulse>=120?'#ffc04d':'#e3c4ff'}}
  else if(T==='star')t='На взводе';
  else if(T==='rebel'){const st=s.brk<40?0:s.brk<80?1:2;t=['Бесишь','Сопротивляется','Сломлена'][st];col=['#ff9bd4','#ffb8e0','#ffe0f2'][st]}
- else if(T==='host')t=s.ready?'Завтрак готов':'Завтрак';
+ else if(T==='host')t=s.ready?'Завтрак готов':'Завтрак';else if(T==='bandit'){const p=phase();t=p.bdl?'● эфир':['Загорает','Краснеет','Путается','Поплыла'][bdSt(s)];col=p.bdl?'#ff6b6b':['#ffd9b8','#ffc093','#ffa766','#ff8a3d'][bdSt(s)]}
  else if(T==='rival'){const b=s.board;t=`Ход ${b.pos}/20`+(b.tick?` · щекотка ${Math.round(b.tick)}%`:'')}
  el.hidden=!t;el.textContent=t;el.style.color=col;
  if(T==='rival'){const br=$('#brd');if(br)br.innerHTML=Array.from({length:20},(_,i)=>`<i style="background:${ZC[Math.floor(i/4)]};opacity:${i<s.board.pos?1:.3}">${i===s.board.pos?'●':''}</i>`).join('')}}
@@ -2887,10 +2955,10 @@ function pxPassive(s,dt,n){const T=s.P;if(!T)return;const p=phase(),sec=dt/1000;
  if(T==='apai'){s.heat=Math.max(0,s.heat-.06*sec);s.wiped=Math.max(0,s.wiped-.04*sec);const f=$('#fog');if(f)f.style.opacity=clamp(s.heat/100*.85-s.wiped,0,.85)}
  if(T==='ring'){const rest=['stop','deny','chap'].includes(p.k);if(s.hold)s.pulse=Math.min(175,s.pulse+2.4*sec);else{const tg=rest?72:70+(p.bpm||100)*.42+(s.wheel?0:4);s.pulse+=(tg-s.pulse)*Math.min(1,.15*sec)}}
  if(T==='host'&&!s.ready&&!['stop','chap'].includes(p.k)){s.bf=Math.min(100,s.bf+100/(s.opt.dur*60*.7)*sec)}
- if(T==='rebel')s.brk=clamp(s.brk,0,100);
+ if(T==='rebel')s.brk=clamp(s.brk,0,100);if(T==='bandit'){if(!['stop','chap'].includes(p.k))s.bl=clamp(s.bl+sec*(3/(s.opt.dur||6))*.9,0,100);if(p.bdl&&s.phT>9000&&!p.bdm&&Math.random()<sec*.12){p.bdm=1;cmd(pick(PH.bandit.liveMid),'она в эфире',true)}}
  for(const k of['t1','t2','t3'])s.px[k]-=dt;if((s.pp=(s.pp||0)+dt)>700){s.pp=0;pxPills(s)}}
 function choose(title,opts){return new Promise(r=>{setPause(true);const m=modal(`<p><b>${esc(title)}</b></p>${opts.map((o,i)=>`<button class="btn ${i?'ghost':'pri'}" data-i="${i}" style="text-align:left">${esc(o.t)}${o.sub?`<br><small>${esc(o.sub)}</small>`:''}</button>`).join('')}`);m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{m.remove();setPause(false);r(+b.dataset.i)})})}
-function pxActive(s,n){const T=s.P;if(!T)return false;const t=s.t,hi=t.bpmHi;
+function pxActive(s,n){const T=s.P;if(!T)return false;const t=s.t,hi=t.bpmHi;if(T==='bandit')return bdAct(s);
  if(T==='apai'&&s.heat>=98&&!s.broke&&!s.abs){s.broke=1;insertNext([{k:'fin',d:45,fake:false,apaiBreak:1}]);nextPhase();cmd(say('broke'),'Она сорвалась сама. Это правда.',true,'fin');return true}
  if(T==='ring'&&(s.pulse>=150||s.deadPending)&&s.el-s.ringStopAt>=25000&&s.ringGoSinceStop>=2){const dead=!!s.deadPending;s.deadPending=0;insertNext([{k:'stop',d:dead?6:2,dead:1,cut:1}]);nextPhase();cmd(say('dead'),'Пульс '+Math.round(s.pulse),true,'stop');return true}
  if(T==='star'&&s.px.t1<=0){s.px.t1=rnd(240,360)*1000;insertNext([{k:'rebel',d:45,bpm:Math.min(260,Math.round(hi*1.05))}]);nextPhase();return true}
@@ -2908,6 +2976,7 @@ function pxEdge(s,dur,p){const T=s.P;if(!T)return;if(p.k==='edge')s.cEdges++;
  if(T==='apai'){s.heat=Math.min(100,s.heat+dur*2.2+(p.k==='edge'?6:2));if(p.k==='edge')addPaint(6)}
  if(T==='star')s.vz=Math.min(100,s.vz+8+dur);
  if(T==='rebel')s.brk+=Math.min(20,dur*1.5)+(p.k==='edge'?10:0);
+ if(T==='bandit'){if(p.bdl){s.bdOn=0;p.bdl=0;insertNext([{k:'go',d:28,bpm:Math.min(260,Math.round(s.t.bpmHi*1.12)),I:1,task:pick(PH.bandit.liveBad)}]);setTimeout(()=>{if(sess===s&&!s.hold)nextPhase()},60)}else s.bl=clamp(s.bl+5+Math.min(9,dur*.6)+(p.k==='edge'?4:0),0,100)}
  if(T==='host'&&!s.ready)s.bf=Math.min(100,s.bf+4+dur*.6);
  if(T==='ring'){if(s.pulse>=150)s.deadPending=1}}
 async function ringMercyShow(s,real){const k=s.opt.pk||curPk(),pair=charOf(k).mercy||{},scene=$('#mercyScene'),photo=$('#mercyImage'),words=$('#mercyWords'),count=$('#mercyCount');if(!scene||!photo)return;s.ringMercyBusy=1;setPause(true);scene.hidden=false;scene.classList.remove('snap','real');scene.classList.add('zoom');$('#play').classList.add('mercy');words.textContent=eventLine(k,'mercyOpen')||'';count.textContent='5';const wait=ms=>new Promise(r=>setTimeout(r,ms)),alive=()=>sess===s&&s.ringMercyBusy;
@@ -2979,7 +3048,7 @@ function pxEnd(s,res,min,pk){const T=s.P,a=D.ap,k=apKey();D.prevSess={pk,t:Date.
   if(s.opt.sub==='night'&&!s.opt.gift&&(res==='finished'||res==='held')){a.night=(a.night||0)+1;a.nightReady=0;a.erkem=1;apRel(0);addLetter(k,LETA.confess)}
   const h=D.sessHist.slice(-3);if(h.length===3&&h.every(x=>x===k)&&a.loyalWeek!==weekKey()){a.loyalWeek=weekKey();D.tok++;addLetter(k,pick(LETA.loyal))}}
  else if(k&&pk!==k&&min>2&&!ofOn(k)){const rv=persOf(pk)==='ring';a.jeal=Math.min(10,(a.jeal||0)+(rv?3:1));if(Math.random()<(rv?.6:.3))addLetter(k,pick(LETA.jealous))}
- if(T==='rebel'&&res==='finished')D.rebel.lastFin=Date.now();
+ if(T==='bandit')bdEnd(s,res);if(T==='rebel'&&res==='finished')D.rebel.lastFin=Date.now();
  if(!a.nightReady&&k&&nightConds().every(c=>c[1]>=1))a.nightReady=1}
 function pxPrep(opt){const T=persOf(opt.pk);if(T==='ring')return dzPrep(opt);if(T!=='apai')return'';const a=D.ap,lock=a.lockWeek===weekKey(),lv=apLevel();
  const b=(v,t,dis,sub)=>`<button data-sub="${v}" ${dis?'disabled':''}>${t}${sub?`<br><small style="font-weight:600">${sub}</small>`:''}</button>`;
@@ -3044,7 +3113,7 @@ function bkDry(){return Math.max(0,dayDiff(bkDay(D.bk.fin),bkDay(Date.now()))-1)
 function bkLad(){return D.bk.full?100:LAD[Math.min(4,bkDry())]}
 function bkMods(o,s){const L=bkLad(),n=bkDry(),M=[[D.bk.full?'Ты вытерпел':n?n+' '+plural(n,'день','дня','дней')+' без финала':'Новый день',L,1]],fc=o&&o.fc||'mid',k=o&&(o.pk||o.pa)||null;let p=L;const add=(l,v)=>{v=Math.round(v);if(v){M.push([l,v]);p+=v}};
  if(L<100){add('Долг',-Math.min(10,D.debt||0));add(fc==='low'?'Скупой финал':'Щедрый финал',fc==='low'?-10:fc==='high'?10:0);add('Модель дня',k&&D.motd.k===k?5:0);add('Набор карточек',k&&albFull(k)?5:0);add('Забота о тебе',(o&&o.soft)||bbSoft()?10:0);
-  if(s){const P=s.tb?s.tb.P:s.P;add('Три карты',s.triB||0);add('Мини-игра',s.mgx&&s.mgx.fin||0);add('Её подарок',s.gift||0);add('Не остановился до «стоп»',Math.min(9,(s.rides||0)*3));add('Срывы',-Math.min(15,(s.rideBr||0)*5));if(P==='apai'&&s.contract){const ok=s.contract.every(c=>c.ok());s.contractOk=ok?1:0;add(ok?'Договор выполнен':'Договор провален',ok?10:s.opt.turbo?0:-5)}if(P==='rebel'&&s.brk!==undefined){const x=s.brk<40?0:s.brk<80?1:2;add(['Она не сломлена','','Она сломлена'][x],[-5,0,10][x])}}}
+  if(s){const P=s.tb?s.tb.P:s.P;add('Три карты',s.triB||0);add('Мини-игра',s.mgx&&s.mgx.fin||0);add('Её подарок',s.gift||0);add('Не остановился до «стоп»',Math.min(9,(s.rides||0)*3));add('Срывы',-Math.min(15,(s.rideBr||0)*5));if(P==='apai'&&s.contract){const ok=s.contract.every(c=>c.ok());s.contractOk=ok?1:0;add(ok?'Договор выполнен':'Договор провален',ok?10:s.opt.turbo?0:-5)}if(P==='bandit'&&s.bl!==undefined)add(['','','Она путается','Она поплыла'][bdSt(s)],[0,0,4,9][bdSt(s)]);if(P==='rebel'&&s.brk!==undefined){const x=s.brk<40?0:s.brk<80?1:2;add(['Она не сломлена','','Она сломлена'][x],[-5,0,10][x])}}}
  return{p:L>=100?100:clamp(p,5,95),M}}
 const fmtWhen=t=>new Date(t).toLocaleString('ru-RU',{weekday:'long',hour:'2-digit',minute:'2-digit'}).replace(/,? в /,', ');
 /* подпись шанса на странице подготовки */
@@ -3164,6 +3233,7 @@ let LIBT=Date.now();
 async function libRefresh(f){if(sess||OFFLINE||!D.link&&!D.lnk.length||D.link==='demo'||!f&&Date.now()-LIBT<20*6e4||navigator.onLine===false){if(f)toast(!D.link&&!D.lnk.length||D.link==='demo'?'В демо нечего проверять':sess?'Сейчас идёт сессия':'Нет интернета');return}LIBT=Date.now();const n0=BYID.size;try{await Promise.race([loadLib(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),40000))]);applyPersonal();const n=BYID.size-n0;if(n>0){toast('В папках новых файлов: '+n);if(!sess&&CUR&&CUR.name==='home')go('home',null,'replace')}else if(f)toast('Новых файлов нет: всё, что лежит в папках, уже здесь')}catch(e){console.warn(e);if(f)toast('MEGA не ответила. Попробуй чуть позже')}}
 /* лог обновлений */
 const NEWS=[
+['12.0','22 декабря',['Бандитка: личный характер. Всё «случайно», ничего не признаёт, а сама…','Она помнит: что ты отвечал, на чём остановились и что лежит у тебя в кармане','Мини-игра «Кража»: пока она отвернулась. Кадры под неё — в карточке или прямо перед стартом','Что будет, если поймает, узнаешь сам']],
 ['11.26','22 декабря',['«Пульт» Звёздочки сделан заново: вся картинка открыта, сила — пальцем по фото, ответы — свайпом','Каждая партия другая. Ставить на середину и ждать больше не поможет','Кадр для игры выбираешь сам, прямо перед стартом или в её карточке. Пульс ставится касанием и запоминается для каждого фото','Чем кончилось — отзовётся в следующей сессии с ней. Держится только последний исход','Плитка «Мини-игры» в «Играх»']],
 ['11.25','22 декабря',['Характер можно дать готовым персонажам: Библиотека → «Персонажи и папки» → характер → «Выбрать персонажей»']],
 ['11.24','22 декабря',['Общую ссылку MEGA можно убрать: Библиотека → «Персонажи и папки», в самом низу','Персонажи без папки не пропадают из списка: прогресс ждёт, пока дашь папку']],
@@ -3435,6 +3505,66 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(sess)se
 /* клавиатура телефона: Chrome не сжимает страницу, а накрывает низ — шторки с полем поднимаем над ней (при масштабе пальцами не трогаем) */
 if(window.visualViewport){const vv=visualViewport,kbF=()=>{const h=vv.scale>1.01?0:Math.round(innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--kb',(h>120?h:0)+'px')};vv.addEventListener('resize',kbF);vv.addEventListener('scroll',kbF)}
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e));
+/*BD>*/
+/* ================= Бандитка: личный характер (12.0) =================
+   Никогда не признаёт, что что-то происходит. s.bl — насколько она сама поплыла (0–100), стадии: загорает → краснеет → путается → поплыла.
+   D.bd — что она помнит: ответы, на чём остановились, был ли эфир. Карман — D.mg.st.poc. */
+PERS.bandit={f:['бандитка'],name:'Бандитка',full:'Бандитка',age:20,c:'#ff8a3d',seed:1040};PHX.bandit=[3264921875];
+CH.bandit={t:'Бандитка',c:'#ff8a3d',pers:1,fin:.32,cun:1.05,close:.2,thr:.5,rate:1.05,ps:1,mood:65,beg:.7,pro:'Чем дольше держишься, тем сильнее поплывёт она сама',con:'Ничего не признаёт: «какой финал? я просто рядом сижу»',feat:'Всё «случайно». Помнит, на чём остановились, и что лежит у тебя в кармане'};
+PH.bandit={
+ hello:['Ой, бандит! А я тут просто загораю. Совсем случайно рядом.','Привет, бандит. Шезлонг свободен. Чисто случайно — соседний.','О, ты. Я как раз не тебя ждала. Садись.','Кукурузу будешь? Нет? А чего тогда такой красный?','Бандит! Смотри, какое море. На море смотри, говорю.','Ты без крема? Сгоришь. Ну… я предупредила.','Я сегодня ничего такого не планирую. Честно. Купальник просто такой.','Подвинься. Нет, не настолько. Обратно.'],
+ go:['Так и лежи. Хорошо лежишь.','Я просто поправляю лямку. Продолжай.','Что? Я ничего. Море слушаю.','Ровненько, бандит. Как волны.','Это очередь так двигается, я ни при чём.','Не смотри так. Это… ткань такая.','Ты чего дышишь так? Жарко, да?','Я вообще-то читаю. Ну и что, что вверх ногами.','Случайно задела. И ещё раз случайно.','Ты такой тихий. Подозрительно тихий.','Мне песок попал. Помоги… хотя нет, я сама. Смотри.','Обычный пляжный день, да, бандит?'],
+ slow:['Тише-тише, люди смотрят.','Медленнее. Мы же просто отдыхаем.','Куда спешишь? Солнце ещё высоко.','Плавненько. Как будто ничего.'],fast:['Ой, волна большая! Быстрее!','Давай живее, пока никто не идёт.','Быстрее, бандит. Это спорт. Пляжный.','Наперегонки? Я считаю, ты бежишь.'],
+ stop:['Замри, люди смотрят! …Нет, взгляд оставь. То есть убери. Ой.','Стоп. Спасатель идёт.','Тсс. Семья с надувным кругом.','Руки на виду, бандит. Мы загораем.','Стоп! Я кукурузу уронила.','Замри. Меня узнали. Улыбаемся.','Всё, тихо. Делай скучное лицо.'],
+ edge:['Ты сейчас какой-то… на грани чего-то. Чего — не знаю.','А спорим, ещё чуть-чуть — и ты покраснеешь?','Давай, бандит, до самого… горизонта.','Ближе. К воде, я имею в виду. Ближе.','Дойди до края. Пирса. А ты о чём подумал?'],
+ edgeDone:['Ой, что это с тобой? Перегрелся?','Ты весь красный. Это солнце, да? Скажи, что солнце.','Дыши. Я просто рядом села.','Хи… я же ничего не делала.','Какой ты… стойкий. Для загорающего.','Воды принести? Или кукурузы?','Всё-всё, отвернулась. Почти.'],
+ hold:['Терпишь? А что терпишь? Расскажи.','Вот так и сиди. Я на тебя крем намажу. Мысленно.','Не шевелись, у тебя на плече чайка. Шучу.'],holdLong:['Ничего себе. Ты там живой?','Я уже досчитала до… сбилась. Из-за тебя.'],holdShort:['И всё? Я даже очки снять не успела.'],
+ finNo:['Финал? Какой финал? Я просто рядом сижу, хихи.','Я сказала «можно»? Это я про мороженое!','Ой, солнце село. Пора собираться. Жалко, да?','Нет-нет. Что скажут подписчики?','А что ты имеешь в виду? Я не понимаю. Совсем.','Завтра, бандит. Может быть. Если будешь загорать прилично.','Я бы разрешила. Но я не знаю, о чём ты.'],
+ finYes:['Ладно, бандит. Только я ничего не видела.','Можно. Я отвернулась. Почти.','Тсс… можно. Пока никто не смотрит. Кроме меня.'],climax:['Я просто держу тебя за руку. Просто держу.','Смотри на меня. На меня, бандит.','Ой… кажется, я сама сейчас…','Никто не видит. Только я.'],finDone:['Ну вот. А я говорила — перегрелся.','Это всё солнце. Мы так и договоримся.','Хи… бандит. Никому.'],
+ test:['Проверка: улыбнись так, будто ничего не происходит.'],joke:['Шутка! Ты бы видел своё лицо.','Поверил! Бандит, ты прелесть.'],begYes:['Ой, ну не смотри так… ладно.','Только потому, что ты смешно краснеешь.'],begNo:['Что «можно»? Мороженое? Можно.','Просишь? А что просишь? Скажи словами.','Я не понимаю, о чём ты. Повтори. Помедленнее.','Кукурузу? Конечно, можно!'],close:['Полотенцем прикрою. От солнца.'],
+ vdNo:['Колесо сказало «нет»? Ну вот и загораем.'],tz:['Сегодня, говорят, можно. А что можно — не уточнили.','Ты сегодня везучий, бандит. Не выдавай нас раньше времени.'],weakFast:['Ой, ты на этой прямо замер. Быстрее?','Случайно листнула. Прямо на твою любимую. Бывает.'],
+ almostNo:['Чуть не… что? Я ничего не заметила.','Рано, бандит. Солнце ещё высоко.','Ой, почти! Почти что — не скажу.'],almostYes:['Ладно, смотри. Недолго.','Ветер халат распахнул. А, я же его забыла.'],almostGone:['Всё, облако.','Представление окончено. Какое представление?'],
+ dhClear:['Всё, бандит, мы в расчёте. За что — не помню.'],dhLetter:['Бандит, ты мне должен {n}. За кукурузу. Да, это дорогая кукуруза.'],dhJeal:['У другой отрабатывал? А мой шезлонг пустой стоял. +1.'],care:['Эй. Без шуток: болит — значит, хватит. Отдыхай, я рядом посижу.'],
+ noticeLike:['Лайкнул? Я случайно так встала, между прочим.','О, сердечко. Подписчик ты мой единственный.'],relayIn:['Подвинься, дорогая, у меня шезлонг забронирован. Привет, бандит.','Моя очередь! Я совершенно случайно мимо шла.'],
+ folk:['Замри! Прямо на нас идут.','Стоп-стоп. Делай вид, что мы незнакомы.','Тихо. Женщина с кукурузой.'],folkOk:['Фу-ух. Никто ничего. Продолжаем… загорать.','Прошли. У тебя такое лицо было!'],corn:['Так, перерыв. Кукурузу будешь?','А давай просто на море посмотрим. Просто. На море.','Ой, забыла: я же приличная. Начнём сначала.'],
+ live:['Привет, котики! Я в эфире. Бандит, улыбайся.','Так, тихо. Я в прямом эфире. Ты — просто сосед.'],liveMid:['Пишут: «Кто этот красный?» Никто, котики!','Спрашивают, почему я запинаюсь. Связь плохая!','Двести человек смотрят, а я чувствую только один взгляд.'],liveOk:['Всем пока! …Выключила. Ты это сделал нарочно, да? Весь эфир.','Никто не понял. Я сама почти не поняла.'],liveBad:['Ой, котики, это… чайка. Всё, пока-пока! Бандит!!','Нас заметили в комментариях. Теперь быстрее, пока не набежали.'],
+ blush:['…Перестань. Я же… у меня лямка.','Так, это нечестно. Краснеть должен ты.','Я? Ничего я не… солнце просто.'],blushNo:['Ха! Слабовато. Смотри, как надо.','Мило. Попробуй ещё, когда сам перестанешь краснеть.'],
+ pocket:['Что это у тебя торчит? Знакомый цвет…','Ты руку из кармана не вынимаешь. Замёрзла?','У меня такое чувство, что я чего-то сегодня не досчиталась.','Не проверяй карман каждую минуту. Это заметно. То есть мне всё равно.'],melt:['Бандит… я, кажется, забыла, что хотела сказать.','Хорошо. Ладно. Это не случайно. Ничего из этого не случайно.','Только не останавливайся. Я про… про море. Нет. Не про море.'],
+ back:['Так, на чём мы остановились? А. Ты был красный.','Опять ты на моём пляже. Какое совпадение. Третье за неделю.'],
+ go2:['Я… что я говорила? Не важно. Продолжай.','Ты нарочно так смотришь.','Лямка опять. Сама. Правда сама.','Мне тоже жарко. Очень. Это погода.','Давай ты не будешь так дышать. Или будешь.'],go3:['Не останавливайся, бандит.','Я больше не притворяюсь. Ну… почти.','Смотри на меня. Только на меня.','Тише. Я сама слышу, как у меня сердце.','Если спросят — это ты начал.'],
+ stop2:['Стоп. Мне самой надо выдохнуть.','Замри… и я замру. Кто первый шевельнётся.'],stop3:['Стой. Нет, правда, стой. Я не готова, чтобы это кончилось.','Подожди. Дай посмотрю на тебя.'],
+ edgeDone2:['Ой. Я задержала дыхание вместе с тобой. Зачем?','Хватит быть таким… таким. Понял?'],edgeDone3:['Вот так… да. Ой. Я вслух?','Ещё раз такое сделаешь — и я всё признаю.'],
+ finNo3:['Нет… потому что тогда ты уйдёшь. Останься ещё.','Я бы сказала «да». Но мне нравится, как ты терпишь. Вот. Сказала.'],finNo2:['Нет. И не потому, что не хочу. То есть… кукуруза стынет.']};
+{const X={apai:['Ты был у взрослой тётеньки? То-то спина прямая.','«Зайчик»? Серьёзно? Ты же бандит.'],ring:['Говорят, тебя там пультом щёлкают. А я просто рядом лежу. И работает же.','Кольцо? Я думала, ты на море был.'],rival:['В кубики играл? У меня игра проще: кто первый покраснеет.'],star:['У неё тоже камера? Конкуренция на пляже, ужас.','Она тебя «коть» зовёт? Мило. А я тебя раскусила.'],rebel:['Та, что вечно бесится? Я её угощала кукурузой. Взяла.'],host:['Завтраком накормили? А десерт — ко мне. Мороженое, я имею в виду.']};PAIR.bandit=X;
+ for(const[k,a]of Object.entries({apai:['На пляже был, хулиган? Ох, бай, и песок принёс. И улыбку эту.'],ring:['Загорелый, глупыш. С кем это ты лежал рядом «случайно»?'],rival:['От воровки сбежал? Проверь карманы, застенчивый.'],star:['Коть, ты был у этой, с пляжа? У неё подписчиков больше, но я же лучше…'],rebel:['Песок в кроссовках. Кукурузой пахнешь. Бесишь.'],host:['Весь в креме для загара, зай. Полотенце повесь.']}))PAIR[k].bandit=a}
+PGEN.bandit={other:['Где пропадал, бандит? Я твой шезлонг полотенцем заняла. Случайно.'],same:['Опять на мой пляж? Какое совпадение.','Снова ты. Я даже не удивилась. Чуть-чуть обрадовалась.'],ignored:['Опять к ней? А я тут, между прочим, просто загораю. Одна. Просто говорю.']};
+DLP.bandit={hold:'Продержись на краю {n} секунд. Просто так, без причины.',stops:'Замри {n} раз, когда скажу. Люди же ходят.',like:'Лайкни {n} моих фото. Я не просила, если что.',deny:'Закончи сегодня без финала. Какого финала? Вот именно.'};
+CLL.bandit={in:'Алло, бандит? Я случайно набрала.',on:'О, взял. Ну… раз взял — минутку помолчим. Громко.',off:'Всё, батарейка. Или ветер. Пока!',rej:'Сбросил? Это связь. Точно связь. Ладно.',warn:'Кто там? Скажи, что ты на пляже.',jeal:'Поговорил? Уши красные. Проверим, от чего.',good:'Правильно. Море важнее.'};
+TBL.bandit={ask:['Бандит, ты уже весь красный. Сыграем? Просто так. На финал. То есть на кукурузу.'],sit:['Банк растёт, пока держишься. А я просто рядом сижу и мешаю.'],hold:['Не отвлекайся. Я лямку поправляю.','Держишься? А если вот так?','Ой, случайно. И ещё раз ой.'],save:['Забрал? Осторожный. Для вора.','Фух. Я сама испугалась.','Ещё? Ну же, бандит, ты же рисковый.'],bust:['Ой. Волной смыло.','Упс. А я говорила: не смотри на меня.'],back:['Дай пять любимых на хранение, и я ничего не видела.'],again:['Спрятала в сумку. На замок. Теперь точно на замок.'],last:['Осталось только время. Два дня. Без моря.'],lost:['Пляж закрыт, бандит. До завтра.'],left:['Полотенцем накрою до утра. Банк.'],stay:['Уже уходишь? Солнце же ещё.','Останься. Плюс пять. За красивые уши.'],cash:['Ну давай. Я пальцы скрестила. За кого — не скажу.'],win:['Можно, бандит. Я отвернулась. Вру.'],ban:['Два дня в тени. Я приду проверять. Случайно.'],safe:['Лежат в сумке. И не надейся: я слежу.']};
+DHD.bandit='Отработка на пляже: края гасят 2, а выдержанный «эфир» — ещё 2.';RLX.bandit=PH.bandit.relayIn;ALM.bandit={inc:.07,full:.9,gone:1.2,max:.94};
+/* что она спрашивает и помнит */
+const BDQ=[['море','Ты больше море или горы?',['Море','Горы'],['Помню-помню: море. Поэтому ты здесь, а не из-за меня.','Горный мальчик на моём пляже. Интересно, почему.']],['рано','Ты сова или жаворонок?',['Сова','Жаворонок'],['Сова. Конечно. Все бандиты работают по ночам.','Жаворонок… То есть утром ты ещё опаснее?']],['слад','Сладкое или солёное?',['Сладкое','Солёное'],['Сладкое, говорил. Поэтому щуришься на меня?','Солёное. Как море. Запомнила.']],['перв','Кто должен первым заговорить?',['Я','Ты'],['Ты говорил, что заговоришь первым. Жду третий день.','Ну вот, первая говорю опять я. Как ты и хотел.']],['смел','Ты смелый или только выглядишь?',['Смелый','Только выгляжу'],['Смелый, да? А уши всё равно красные.','Честный. Это даже хуже. Мне нравится.']],['секр','Умеешь хранить секреты?',['Умею','Проболтаюсь'],['Секреты хранишь… А в кармане что?','Болтун. Значит, эфир при тебе не включаю. Ну или включаю.']]];
+const bdD=()=>D.bd=Object.assign({q:{},lv:0,live:0,n:0},D.bd||{}),bdSt=s=>s.bl<34?0:s.bl<62?1:s.bl<86?2:3,bdPoc=()=>D.mg&&D.mg.st&&D.mg.st.poc;
+function bdInit(s){const b=bdD();b.n++;s.bl=Math.min(30,Math.round(b.lv*.3))+(bdPoc()?10:0);Object.assign(s.px,{t1:rnd(55,95)*1000,t2:rnd(85,150)*1000,t3:rnd(40,75)*1000});s.bdL=s.opt.dur>=5&&!s.abs&&b.live!==1&&Math.random()<.4?rnd(.35,.6)*s.opt.dur*6e4:0;b.live=s.bdL?1:0;s.bdSh=Math.random()<.5?0:1}
+function bdEnter(s){const b=bdD(),q=Object.keys(b.q);if(bdPoc()&&Math.random()<.45)return pick(PH.bandit.pocket);if(q.length&&Math.random()<.4){const k=pick(q),x=BDQ.find(y=>y[0]===k);if(x)return x[3][b.q[k]]}return b.n>2&&Math.random()<.35?pick(PH.bandit.back):null}
+/* раз в тик: люди, «случайно», эфир, вопрос. Порядок и время каждый раз другие */
+function bdAct(s){const t=s.t,hi=t.bpmHi,p=phase();if(p.k!=='go'||p.task||s.hold)return false;
+ if(s.bdL&&s.el>s.bdL){s.bdL=0;s.bdOn=1;insertNext([{k:'go',d:ri(28,45),bpm:Math.max(40,Math.round(t.bpmLo*1.02)),I:0,bdl:1,task:pick(PH.bandit.live)}]);nextPhase();cmd(phase().task,'Не дойди до края, пока она в эфире',true,'edge');return true}
+ if(s.px.t1<=0){s.px.t1=rnd(70,130)*1000;insertNext([{k:'stop',d:ri(4,11),bdf:1,task:pick(PH.bandit.folk)}]);nextPhase();return true}
+ if(s.px.t3<=0){s.px.t3=rnd(110,190)*1000;const b=bdD(),q=BDQ.filter(x=>b.q[x[0]]===undefined);
+  if(q.length&&Math.random()<.6){const x=pick(q);choose(x[1],x[2].map(z=>({t:z}))).then(i=>{if(sess!==s)return;b.q[x[0]]=i;save();s.bl=clamp(s.bl+5,0,100);cmd(pick(['Запомнила. Не знаю зачем.','Ага. Просто спросила.','Интересненько…']),'',true)});return true}
+  const O=[['Сказать, что она сама красная',1],['Молча смотреть в глаза',0],['Попросить намазать спину',1],['Спросить, где её халат',0]].sort(()=>Math.random()-.5).slice(0,2);if(O[0][1]===O[1][1])O[1][1]^=1;
+  choose('Она отвлеклась. Смутишь её?',O.map(z=>({t:z[0]}))).then(i=>{if(sess!==s)return;if(O[i][1]===s.bdSh){s.bl=clamp(s.bl+16,0,100);moodAdd(6);cmd(pick(PH.bandit.blush),'Она отвела глаза',true)}else{insertNext([{k:'go',d:30,bpm:Math.min(260,Math.round(hi*1.1)),I:1}]);nextPhase();cmd(pick(PH.bandit.blushNo),'Темп вверх',true,'edge')}if(Math.random()<.4)s.bdSh^=1});return true}
+ if(s.px.t2<=0){s.px.t2=rnd(130,220)*1000;if(s.bl>=86&&!s.bdM){s.bdM=1;s.gift=(s.gift||0)+5;cmd(pick(PH.bandit.melt),'Она больше не притворяется',true,'fin');return true}
+  if(bdPoc()&&Math.random()<.5){s.bl=clamp(s.bl+7,0,100);cmd(pick(PH.bandit.pocket),'',true);return true}
+  if(s.bl>30&&s.bl<80&&Math.random()<.6){insertNext([{k:'go',d:ri(16,26),bpm:t.bpmLo,I:0,task:pick(PH.bandit.corn)}]);s.bl=Math.max(0,s.bl-6);nextPhase();return true}}
+ return false}
+/* фаза кончилась: эфир выдержан или люди прошли */
+function bdNext(s,p){const say_=(k,sub,c)=>setTimeout(()=>{if(sess===s&&!s.hold&&!s.wheel&&!s.paused)cmd(pick(PH.bandit[k]),sub,true,c)},350);
+ if(p.bdl&&s.bdOn){s.bdOn=0;s.bl=clamp(s.bl+18,0,100);moodAdd(8);s.gift=(s.gift||0)+4;if(s.dhK&&D.debt>0){const y=Math.min(2,D.dh[s.dhK]||0,D.debt);D.debt-=y;s.debtPaid+=y}say_('liveOk','Эфир выдержан','fin')}
+ else if(p.bdf&&!p.cut){s.bl=clamp(s.bl+4,0,100);if(Math.random()<.6)say_('folkOk','')}}
+function bdEnd(s,res){const b=bdD();b.lv=clamp(Math.round(s.bl||0),0,100);const p=bdPoc();if(p&&!p.k)delete D.mg.st.poc}
+/*<BD*/
 window.__arena={get MG(){return MG},MGS,mgOpen,mgFxOf,mgLeft,psOpen,psClose,lightbox,endSession,startSession,relayStart,Cache,get LAST(){return LAST},get PH(){return PH},get SH(){return SH},almHit,almTick,get D(){return D},get sess(){return sess},get PERSONS(){return PERSONS},get SUGG(){return SUGG},norm,buildPlan,go,AI,eraseAt,holdStart,holdEnd,nav,memLine,weakStrike,vidShare,get PBY(){return PBY},get BYID(){return BYID},makeGen,persOf,ADG,albKeys,MV};
 $('#rg .gl').innerHTML=ico('dots');ringBind();uiRoot();
 Cache.init().then(()=>{window.arenaUp=1;snapOnce();if(!hd())history.replaceState({name:'home',root:1,d:0},'');start()}).catch(e=>window.arenaFail&&arenaFail(e&&e.message));
