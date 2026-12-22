@@ -512,7 +512,7 @@ body[data-s=play] .toast{top:calc(72px + var(--st))}
 <script>
 {
 'use strict';
-const LS='arena.v1';const VER='11.23',VERD='21 декабря';
+const LS='arena.v1';const VER='11.24',VERD='21 декабря';
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1457,7 +1457,7 @@ S.char=k=>{const p=PBY.get(k);if(!p)return go('home',null,'replace');const c=cha
 const fLab=f=>f.startsWith('L:')?'своя ссылка':'папка из общей ссылки',lnkOf=k=>D.lnk.filter(l=>l.k===k),lnkId=()=>Date.now().toString(36)+ri(10,99);
 function castSum(){const n=D.lnk.length;return n?n+' '+plural(n,'своя папка','свои папки','своих папок')+(D.lnk.some(l=>LNKE[l.id])?' · есть ошибка':''):'дать каждой свою папку MEGA'}
 const heroK=t=>persKey(t)||'g_'+t;
-function castList(){const L=Object.keys(PERS).map(heroK),S=new Set(L);PERSONS.slice().sort((a,b)=>nameOf(a.k).localeCompare(nameOf(b.k))).forEach(p=>{if(!S.has(p.k)&&!D.lnk.some(l=>l.k===p.k&&l.ch)){S.add(p.k);L.push(p.k)}});D.lnk.forEach(l=>{if(!l.ch&&!S.has(l.k)){S.add(l.k);L.push(l.k)}});return L}
+function castList(){const L=Object.keys(PERS).map(heroK),S=new Set(L);PERSONS.slice().sort((a,b)=>nameOf(a.k).localeCompare(nameOf(b.k))).forEach(p=>{if(!S.has(p.k)&&!D.lnk.some(l=>l.k===p.k&&l.ch)){S.add(p.k);L.push(p.k)}});[...D.lnk.filter(l=>!l.ch).map(l=>l.k),...Object.keys(NM0),...Object.keys(D.cast)].forEach(k=>{if(!S.has(k)&&!D.hideP[k]&&!k.startsWith('c_')){S.add(k);L.push(k)}});return L}
 const castNm=k=>{const t=Object.keys(PERS).find(t=>heroK(t)===k);return t?PERS[t].name:nameOf(k)};
 function castSt(k){const L=lnkOf(k),p=PBY.get(k),e=L.some(l=>LNKE[l.id]),n=p?p.imgs.length+' фото'+(p.items.length>p.imgs.length?' · '+(p.items.length-p.imgs.length)+' видео':''):'';return(L.length?(L.length>1?L.length+' '+plural(L.length,'своя папка','свои папки','своих папок'):'своя папка'):p?'из общей ссылки':'папки нет')+(n?' · '+n:'')+(e?' · ссылка не открылась':'')}
 /* файлов уже нет в прежнем месте, но та же папка могла прийти копией: узнать фото по имени и размеру */
@@ -1486,8 +1486,11 @@ S.cast=()=>{accent(null);ambient(null);const row=(a,v,b,c,w)=>`<button class="li
  app.innerHTML=back('Персонажи и папки')+`<div class="wrap"><p class="hint">Имя, характер и прогресс живут в Арене. Папка — только откуда брать фото, её название ни на что не влияет.</p>
  <h2>Персонажи</h2>${castList().map(k=>row('data-ck',k,castNm(k),castSt(k),lnkOf(k).length?'link':PBY.has(k)?'user':'plus')).join('')}
  <h2>Характеры</h2><p class="hint">Можно несколько папок: каждая станет отдельной моделью с этим характером.</p>${STD.map(t=>{const L=D.lnk.filter(l=>l.ch===t);return row('data-ct',t,CH[t].t,L.length?L.map(l=>nameOf(l.k)).join(', '):'папок нет',L.length?'link':'plus')}).join('')}
+ ${D.link&&D.link!=='demo'?`<h2>Общая ссылка</h2><p class="hint">Нужна только тем, у кого ещё нет своей папки${castNo().length?': '+esc(castNo().map(castNm).join(', ')):'. Таких не осталось, можно убрать'}.</p><button class="btn ghost" id="cdrop">Убрать общую ссылку</button>`:''}
  <details class="grp" style="margin-top:18px"><summary>${ico('link')}<span><b>Где взять ссылку</b></span>${ico('r','c')}</summary><div class="gin"><ol class="how" style="margin-top:10px"><li>В MEGA у папки: «Поделиться» → «Получить ссылку», целиком, с ключом после <b>#</b>.</li><li>Или открой общую ссылку в браузере, зайди в нужную папку и скопируй адрес.</li><li>Ссылки хранятся только на этом телефоне.</li></ol></div></details></div>`;bind();
- app.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>castSheet(b.dataset.ck));app.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>chSheet(b.dataset.ct));setDock(null)};
+ app.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>castSheet(b.dataset.ck));app.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>chSheet(b.dataset.ct));setDock(null);
+ const cd=$('#cdrop');if(cd)cd.onclick=async()=>{const N=castNo();if(cd.disabled||!await ask('Убрать общую ссылку из Арены? '+(N.length?'Без фото останутся, пока не дашь им папку: '+N.map(castNm).join(', ')+'. ':'')+'Прогресс и лайки сохранятся, в MEGA ничего не изменится.','Убрать'))return;cd.disabled=true;const old=D.link;D.link='';save();if(!D.lnk.length){FOLDERS=[];rebuild()}else try{await castReload()}catch(e){D.link=old;save();toast(megaHuman(e));cd.disabled=false;return}toast('Общая ссылка убрана');go('cast',null,'none')}};
+const castNo=()=>PERSONS.filter(p=>!D.lnk.some(l=>l.k===p.k)).map(p=>p.k);
 S.sugg=()=>{app.innerHTML=back('Одна и та же?')+`<div class="wrap" id="sl"></div>`;bind();
  const draw=()=>{const w=$('#sl');if(!w)return;if(!SUGG.length){w.innerHTML=empty('ok','Проверять нечего','Похожих имён больше нет.');return}
   w.innerHTML='<p class="hint" style="margin-top:0">Имена почти совпадают. Если это одна модель, склей: рейтинг и статистика станут общими.</p>'+SUGG.map(([a,b],i)=>`<div class="card"><div class="row">${[a,b].map(x=>`<button data-go="model" data-arg="${esc(x)}" style="text-align:center"><span class="gt" data-av="${esc(x)}" style="display:block;border-radius:16px"></span><b style="display:block;margin-top:7px">${esc(nameOf(x))}</b><small>${esc(PBY.get(x)?.folders.join(', '))}</small></button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn ghost sm" style="margin:0" data-no="${i}">Разные</button><button class="btn pri sm" style="margin:0" data-yes="${i}">Склеить</button></div></div>`).join('');bind();
@@ -3057,6 +3060,7 @@ let LIBT=Date.now();
 async function libRefresh(f){if(sess||OFFLINE||!D.link&&!D.lnk.length||D.link==='demo'||!f&&Date.now()-LIBT<20*6e4||navigator.onLine===false){if(f)toast(!D.link&&!D.lnk.length||D.link==='demo'?'В демо нечего проверять':sess?'Сейчас идёт сессия':'Нет интернета');return}LIBT=Date.now();const n0=BYID.size;try{await Promise.race([loadLib(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),40000))]);applyPersonal();const n=BYID.size-n0;if(n>0){toast('В папках новых файлов: '+n);if(!sess&&CUR&&CUR.name==='home')go('home',null,'replace')}else if(f)toast('Новых файлов нет: всё, что лежит в папках, уже здесь')}catch(e){console.warn(e);if(f)toast('MEGA не ответила. Попробуй чуть позже')}}
 /* лог обновлений */
 const NEWS=[
+['11.24','22 декабря',['Общую ссылку MEGA можно убрать: Библиотека → «Персонажи и папки», в самом низу','Персонажи без папки не пропадают из списка: прогресс ждёт, пока дашь папку']],
 ['11.23','22 декабря',['У героинь теперь только прозвища, имён в приложении больше нет','Лайки, которые потеряли свой файл после переименования папки, снова на месте']],
 ['11.22','22 декабря',['Персонажи отдельно, папки отдельно: Библиотека → «Персонажи и папки». Каждой можно дать свою ссылку MEGA, и не одну','Папки можно дать и характеру: каждая станет отдельной моделью','Названия папок больше ни на что не влияют, прогресс и лайки после переименования вернулись на место','У Бандитки теперь своё имя']],
 ['11.21','22 декабря',['Статистика уходит сама: при входе, после сессии и пока Арена открыта, кнопку нажимать не нужно','В неё добавились дневник по дням, рейтинги, лайки и время по каждой модели, место выхода из сессии','Самое долгое удержание за сессию больше не пишется нулём']],
